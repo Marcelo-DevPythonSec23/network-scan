@@ -1,0 +1,601 @@
+"""Tests for target validation and DNS-to-IPv4 resolution."""
+
+import socket
+import os
+import sys
+import tempfile
+import threading
+import unittest
+from argparse import Namespace
+from contextlib import redirect_stderr, redirect_stdout
+from concurrent.futures import Future
+from io import StringIO
+from types import SimpleNamespace
+from unittest.mock import MagicMock, call, patch
+
+import main
+from CLI.parser import parse_args
+from discovery.dns import resolve_ipv4
+from discovery.result import ScanResult
+from knowledge.models import PortEntry
+from knowledge.database import KnowledgeDatabase
+from knowledge.repository import PortRepository
+
+
+class TargetValidationTests(unittest.TestCase):
+    def parse_target(self, target: str) -> str:
+        with patch.object(sys, "argv", ["main.py", target]):
+            with redirect_stderr(StringIO()):
+                return parse_args().target
+
+    def test_accepts_hostname(self):
+        self.assertEqual(self.parse_target("www.example.com"), "www.example.com")
+
+    def test_accepts_ipv4(self):
+        self.assertEqual(self.parse_target("127.0.0.1"), "127.0.0.1")
+
+    def test_rejects_url(self):
+        with self.assertRaises(SystemExit):
+            self.parse_target("https://example.com")
+
+    def test_rejects_invalid_ipv4(self):
+        with self.assertRaises(SystemExit):
+            self.parse_target("999.999.999.999")
+
+
+class DnsResolutionTests(unittest.TestCase):
+    def test_ipv4_target_does_not_call_system_resolver(self):
+        with patch("discovery.dns.socket.getaddrinfo") as getaddrinfo:
+            self.assertEqual(resolve_ipv4("127.0.0.1"), ("127.0.0.1",))
+        getaddrinfo.assert_not_called()
+
+    @patch("discovery.dns.socket.getaddrinfo")
+    def test_hostname_returns_unique_addresses_in_resolver_order(self, getaddrinfo):
+        getaddrinfo.return_value = [
+            (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("203.0.113.10", 0)),
+            (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("203.0.113.11", 0)),
+            (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("203.0.113.10", 0)),
+        ]
+        self.assertEqual(
+            resolve_ipv4("example.com"), ("203.0.113.10", "203.0.113.11")
+        )
+        getaddrinfo.assert_called_once_with(
+            "example.com", None, family=socket.AF_INET, type=socket.SOCK_STREAM
+        )
+
+    @patch("discovery.dns.socket.getaddrinfo", return_value=[])
+    def test_hostname_empty_records_raises_gaierror(self, _getaddrinfo):
+        with self.assertRaises(socket.gaierror):
+            resolve_ipv4("example.com")
+
+
+class MainTargetFlowTests(unittest.TestCase):
+    def test_help_does_not_print_startup_banner(self):
+        output = StringIO()
+        with patch.object(sys, "argv", ["main.py", "--help"]):
+            with redirect_stdout(output), self.assertRaises(SystemExit):
+                main.main()
+
+        self.assertIn("usage: main.py", output.getvalue())
+        self.assertNotIn("NETWORK SCANNER", output.getvalue())
+
+    @patch("main.scan_port", return_value=ScanResult("192.0.2.1", 443, "tcp", "open"))
+    @patch("main.resolve_ipv4", return_value=("192.0.2.1",))
+    @patch(
+        "main.parse_args",
+        return_value=Namespace(
+            target="192.0.2.1", port=443, timeout=1.0, mode="tcp",
+            profile="default", update_knowledge=False, verbose=False,
+            concurrency=10,
+        ),
+    )
+    def test_banner_is_printed_before_scan_results(self, _parse_args, _resolve, _scan):
+        output = StringIO()
+        with redirect_stdout(output):
+            status = main.main()
+
+        self.assertEqual(status, 0)
+        self.assertIn("NETWORK SCANNER", output.getvalue())
+        self.assertLess(
+            output.getvalue().index("NETWORK SCANNER"),
+            output.getvalue().index("TCP/443: open"),
+        )
+
+    def test_tcp_communication_command_uses_session_and_keeps_banner_off_stdout(self):
+        args = Namespace(
+            command="connect", host="127.0.0.1", port=80, timeout=3.0,
+            connect_timeout=1.5, receive_timeout=4.0,
+            source_address=None, source_port=None,
+        )
+        session = SimpleNamespace(
+            remote_endpoint=("127.0.0.1", 80),
+            local_endpoint=("127.0.0.1", 40000),
+            set_timeout=MagicMock(),
+        )
+        stdout = StringIO()
+        stderr = StringIO()
+        with (
+            patch("main.parse_args", return_value=args),
+            patch("main.connect_tcp") as connect,
+            patch("main.interactive_bridge") as bridge,
+            redirect_stdout(stdout),
+            redirect_stderr(stderr),
+        ):
+            connect.return_value.__enter__.return_value = session
+            status = main.main()
+
+        self.assertEqual(status, 0)
+        connect.assert_called_once_with(
+            "127.0.0.1", 80, 1.5, source_address=None, source_port=None
+        )
+        session.set_timeout.assert_called_once_with(4.0)
+        bridge.assert_called_once_with(session, 4.0)
+        self.assertEqual(stdout.getvalue(), "")
+        self.assertIn("NETWORK SCANNER", stderr.getvalue())
+
+    def test_communication_subcommands_dispatch(self):
+        # 1. listen
+        listen_args = Namespace(
+            command="listen", bind_address="127.0.0.1", port=4444, timeout=5.0,
+            connect_timeout=None, receive_timeout=None,
+        )
+        mock_listener = MagicMock()
+        mock_listener.getsockname.return_value = ("127.0.0.1", 4444)
+        mock_session = MagicMock()
+        mock_session.remote_endpoint = ("127.0.0.1", 50000)
+
+        with (
+            patch("main.parse_args", return_value=listen_args),
+            patch("main.tcp_listener") as mock_tcp_l,
+            patch("main.accept_tcp_session", return_value=mock_session),
+            patch("main.interactive_bridge") as mock_bridge,
+            redirect_stdout(StringIO()),
+            redirect_stderr(StringIO()),
+        ):
+            mock_tcp_l.return_value.__enter__.return_value = mock_listener
+            mock_session.__enter__.return_value = mock_session
+            self.assertEqual(main.main(), 0)
+            mock_bridge.assert_called_once_with(mock_session, 5.0)
+
+        # 2. udp-connect
+        udp_c_args = Namespace(
+            command="udp-connect", host="127.0.0.1", port=53, timeout=5.0,
+            receive_timeout=2.0, source_address=None, source_port=None,
+        )
+        udp_session = MagicMock()
+        udp_session.remote_endpoint = ("127.0.0.1", 53)
+        udp_session.local_endpoint = ("127.0.0.1", 50001)
+
+        with (
+            patch("main.parse_args", return_value=udp_c_args),
+            patch("main.connect_udp") as mock_udp_c,
+            patch("main.interactive_bridge") as mock_bridge,
+            redirect_stdout(StringIO()),
+            redirect_stderr(StringIO()),
+        ):
+            mock_udp_c.return_value.__enter__.return_value = udp_session
+            self.assertEqual(main.main(), 0)
+            mock_bridge.assert_called_once_with(udp_session, 2.0)
+
+        # 3. udp-listen
+        udp_l_args = Namespace(
+            command="udp-listen", bind_address="127.0.0.1", port=53, timeout=5.0,
+            receive_timeout=None,
+        )
+        udp_l_session = MagicMock()
+        udp_l_session.local_endpoint = ("127.0.0.1", 53)
+
+        with (
+            patch("main.parse_args", return_value=udp_l_args),
+            patch("main.udp_listener") as mock_udp_l,
+            patch("main.interactive_bridge") as mock_bridge,
+            redirect_stdout(StringIO()),
+            redirect_stderr(StringIO()),
+        ):
+            mock_udp_l.return_value.__enter__.return_value = udp_l_session
+            self.assertEqual(main.main(), 0)
+            mock_bridge.assert_called_once_with(udp_l_session, 5.0)
+
+        # 4. unsupported command
+        bad_cmd_args = Namespace(command="invalid-cmd", timeout=1.0)
+        with (
+            patch("main.parse_args", return_value=bad_cmd_args),
+            redirect_stdout(StringIO()),
+            redirect_stderr(StringIO()),
+        ):
+            self.assertEqual(main.main(), 2)
+
+    def test_communication_errors_are_reported_without_a_traceback(self):
+        args = Namespace(
+            command="connect", host="127.0.0.1", port=80, timeout=1.0,
+            connect_timeout=None, receive_timeout=None,
+            source_address=None, source_port=None,
+        )
+        errors = StringIO()
+        with (
+            patch("main.parse_args", return_value=args),
+            patch("main.connect_tcp", side_effect=main.NetworkError("connection failed")),
+            redirect_stderr(errors),
+        ):
+            status = main.main()
+
+        self.assertEqual(status, 1)
+        self.assertIn("network error: connection failed", errors.getvalue())
+        self.assertNotIn("Traceback", errors.getvalue())
+
+    def test_communication_ctrl_c_returns_130_without_traceback(self):
+        args = Namespace(
+            command="connect", host="127.0.0.1", port=80, timeout=1.0,
+            connect_timeout=None, receive_timeout=None,
+            source_address=None, source_port=None,
+        )
+        errors = StringIO()
+        with (
+            patch("main.parse_args", return_value=args),
+            patch("main.connect_tcp", side_effect=KeyboardInterrupt),
+            redirect_stderr(errors),
+        ):
+            status = main.main()
+
+        self.assertEqual(status, 130)
+        self.assertIn("communication interrupted", errors.getvalue())
+        self.assertNotIn("Traceback", errors.getvalue())
+
+    @patch("main.scan_port")
+    @patch("main.resolve_ipv4", return_value=("203.0.113.10", "203.0.113.11"))
+    @patch(
+        "main.parse_args",
+        return_value=Namespace(
+            target="example.com", port=443, timeout=1.0, mode="tcp",
+            profile="default", update_knowledge=False, verbose=False,
+        ),
+    )
+    def test_scans_each_address_and_keeps_original_target(
+        self, _parse_args, _resolve, scan_port
+    ):
+        scan_port.side_effect = lambda host, port, _timeout: ScanResult(
+            host, port, "tcp", "open"
+        )
+        output = StringIO()
+        with redirect_stdout(output):
+            status = main.main()
+
+        self.assertEqual(status, 0)
+        self.assertEqual(
+            scan_port.call_args_list,
+            [call("203.0.113.10", 443, 1.0), call("203.0.113.11", 443, 1.0)],
+        )
+        self.assertIn("target: example.com", output.getvalue())
+
+    @patch("main.fetch_iana_ports")
+    @patch("main.scan_port")
+    @patch("main.resolve_ipv4", return_value=("192.0.2.1",))
+    @patch(
+        "main.parse_args",
+        return_value=Namespace(
+            target="example.com", port=None, timeout=1.0, mode="tcp",
+            profile="web", update_knowledge=False, verbose=False,
+        ),
+    )
+    def test_profile_scan_reads_local_database_without_calling_api(
+        self, _parse_args, _resolve, scan_port, fetch_iana_ports
+    ):
+        with tempfile.TemporaryDirectory() as temp_directory:
+            database_path = os.path.join(temp_directory, "knowledge.sqlite3")
+            scan_port.side_effect = lambda host, port, _timeout: ScanResult(
+                host, port, "tcp", "open"
+            )
+            output = StringIO()
+            with patch.dict(os.environ, {"NETWORK_SCANNER_DB_PATH": database_path}):
+                with redirect_stdout(output):
+                    status = main.main()
+
+        self.assertEqual(status, 0)
+        self.assertEqual(
+            [call.args[1] for call in scan_port.call_args_list], [80, 443, 8080, 8443]
+        )
+        fetch_iana_ports.assert_not_called()
+
+    @patch(
+        "main.fetch_iana_ports",
+        return_value=(PortEntry(8443, "tcp", "https-alt", "HTTPS alternate"),),
+    )
+    @patch(
+        "main.parse_args",
+        return_value=Namespace(
+            target=None, port=None, timeout=1.0, mode="tcp", profile="default",
+            update_knowledge=True, verbose=False,
+        ),
+    )
+    def test_update_operation_stores_source_data_locally(
+        self, _parse_args, fetch_iana_ports
+    ):
+        with tempfile.TemporaryDirectory() as temp_directory:
+            database_path = os.path.join(temp_directory, "knowledge.sqlite3")
+            output = StringIO()
+            with patch.dict(os.environ, {"NETWORK_SCANNER_DB_PATH": database_path}):
+                with redirect_stdout(output):
+                    status = main.main()
+                with KnowledgeDatabase(database_path) as database:
+                    records = PortRepository(database).get_port_knowledge(8443, "tcp")
+
+        self.assertEqual(status, 0)
+        self.assertEqual(records, (PortEntry(8443, "tcp", "https-alt", "HTTPS alternate"),))
+        fetch_iana_ports.assert_called_once_with()
+
+    @patch("main.resolve_ipv4", side_effect=socket.gaierror("not found"))
+    @patch(
+        "main.parse_args",
+        return_value=Namespace(
+            target="missing.example", port=443, timeout=1.0, mode="tcp",
+            profile="default", update_knowledge=False, verbose=False,
+        ),
+    )
+    def test_dns_failure_returns_error_without_scanning(self, _parse_args, _resolve):
+        error_output = StringIO()
+        output = StringIO()
+        with redirect_stderr(error_output), redirect_stdout(output), patch(
+            "main.scan_port"
+        ) as scan_port:
+            status = main.main()
+
+        self.assertEqual(status, 2)
+        self.assertIn("NETWORK SCANNER", output.getvalue())
+        self.assertIn("could not resolve missing.example", error_output.getvalue())
+        scan_port.assert_not_called()
+
+    @patch("main.scan_port", return_value=ScanResult("192.0.2.1", 443, "tcp", "open"))
+    @patch("main.resolve_ipv4", return_value=("192.0.2.1",))
+    @patch(
+        "main.parse_args",
+        return_value=Namespace(
+            target="example.com", port=443, timeout=1.0, mode="tcp",
+            profile="default", update_knowledge=False, verbose=False,
+            os_fingerprint=True,
+        ),
+    )
+    def test_os_request_reports_unknown_without_inventing_a_candidate(
+        self, _parse_args, _resolve, _scan
+    ):
+        output = StringIO()
+        with redirect_stdout(output):
+            status = main.main()
+
+        self.assertEqual(status, 0)
+        self.assertIn("OS fingerprint (192.0.2.1): unknown", output.getvalue())
+        self.assertIn("no OS-specific evidence collected", output.getvalue())
+
+    @patch(
+        "main.scan_port",
+        return_value=ScanResult(
+            "192.0.2.1", 22, "tcp", "unknown", "connection timed out", reason="timeout"
+        ),
+    )
+    @patch("main.resolve_ipv4", return_value=("192.0.2.1",))
+    @patch(
+        "main.parse_args",
+        return_value=Namespace(
+            target="192.0.2.1", port=22, timeout=1.0, mode="tcp",
+            profile="default", update_knowledge=False, verbose=True,
+        ),
+    )
+    def test_verbose_prints_reason_and_detail(self, _parse_args, _resolve, _scan):
+        output = StringIO()
+        with redirect_stdout(output):
+            status = main.main()
+
+        self.assertEqual(status, 0)
+        self.assertIn("reason: timeout", output.getvalue())
+        self.assertIn("detail: connection timed out", output.getvalue())
+
+    def test_probe_jobs_limit_workers_and_pass_timeout(self):
+        submitted = []
+        first = Future()
+        first.set_result(ScanResult("192.0.2.1", 80, "tcp", "open"))
+        second = Future()
+        second.set_result(ScanResult("192.0.2.1", 443, "tcp", "closed"))
+        futures = iter((first, second))
+
+        with patch("main.ThreadPoolExecutor") as executor_type:
+            executor = executor_type.return_value.__enter__.return_value
+
+            def submit(probe, host, port, timeout):
+                submitted.append((host, port, timeout))
+                return next(futures)
+
+            executor.submit.side_effect = submit
+            outcomes = list(
+                main._run_probe_jobs(
+                    lambda *_args: None,
+                    (("192.0.2.1", 80), ("192.0.2.1", 443)),
+                    timeout=2.5,
+                    concurrency=12,
+                )
+            )
+
+        executor_type.assert_called_once_with(max_workers=2)
+        self.assertEqual(
+            submitted,
+            [("192.0.2.1", 80, 2.5), ("192.0.2.1", 443, 2.5)],
+        )
+        self.assertEqual([outcome[1] for outcome in outcomes], [80, 443])
+        self.assertTrue(all(isinstance(outcome[2], ScanResult) for outcome in outcomes))
+
+    def test_probe_jobs_keep_submission_order_when_completion_order_differs(self):
+        second_finished = threading.Event()
+
+        def probe(host, port, _timeout):
+            if port == 80:
+                self.assertTrue(second_finished.wait(timeout=2))
+            else:
+                second_finished.set()
+            return ScanResult(host, port, "tcp", "open")
+
+        outcomes = list(
+            main._run_probe_jobs(
+                probe,
+                (("192.0.2.1", 80), ("192.0.2.1", 443)),
+                timeout=1.0,
+                concurrency=2,
+            )
+        )
+
+        self.assertEqual([outcome[1] for outcome in outcomes], [80, 443])
+        self.assertTrue(all(isinstance(outcome[2], ScanResult) for outcome in outcomes))
+
+    def test_probe_job_exception_isolated_and_later_results_are_kept(self):
+        failed = Future()
+        failed.set_exception(RuntimeError("unexpected probe failure"))
+        succeeded = Future()
+        succeeded.set_result(ScanResult("192.0.2.1", 443, "tcp", "open"))
+        futures = iter((failed, succeeded))
+
+        with patch("main.ThreadPoolExecutor") as executor_type:
+            executor = executor_type.return_value.__enter__.return_value
+            executor.submit.side_effect = lambda *_args: next(futures)
+            outcomes = list(
+                main._run_probe_jobs(
+                    lambda *_args: None,
+                    (("192.0.2.1", 22), ("192.0.2.1", 443)),
+                    timeout=1.0,
+                    concurrency=2,
+                )
+            )
+
+        self.assertIsInstance(outcomes[0][2], RuntimeError)
+        self.assertIsInstance(outcomes[1][2], ScanResult)
+
+    @patch(
+        "main._run_probe_jobs",
+        return_value=iter(
+            (
+                ("192.0.2.1", 22, RuntimeError("worker failure")),
+                ("192.0.2.1", 443, ScanResult("192.0.2.1", 443, "tcp", "open")),
+            )
+        ),
+    )
+    @patch("main.resolve_ipv4", return_value=("192.0.2.1",))
+    @patch(
+        "main.parse_args",
+        return_value=Namespace(
+            target="192.0.2.1", port=22, timeout=1.0, mode="tcp",
+            profile="default", update_knowledge=False, verbose=False,
+            concurrency=10,
+        ),
+    )
+    def test_main_reports_worker_failure_and_continues_other_results(
+        self, _parse_args, _resolve, _run_jobs
+    ):
+        output = StringIO()
+        errors = StringIO()
+        with redirect_stdout(output), redirect_stderr(errors):
+            status = main.main()
+
+        self.assertEqual(status, 1)
+        self.assertIn("TCP/443: open", output.getvalue())
+        self.assertIn("TCP/22 probe worker failed", errors.getvalue())
+
+    @patch("main.resolve_ipv4", return_value=("192.0.2.1",))
+    @patch("main._run_probe_jobs", side_effect=KeyboardInterrupt)
+    @patch(
+        "main.parse_args",
+        return_value=Namespace(
+            target="192.0.2.1", port=443, timeout=1.0, mode="tcp",
+            profile="default", update_knowledge=False, verbose=False,
+            concurrency=10,
+        ),
+    )
+    def test_scan_ctrl_c_returns_130_without_traceback(
+        self, _parse_args, _run_jobs, _resolve
+    ):
+        errors = StringIO()
+        output = StringIO()
+        with redirect_stdout(output), redirect_stderr(errors):
+            status = main.main()
+
+        self.assertEqual(status, 130)
+        self.assertIn("scan interrupted", errors.getvalue())
+        self.assertNotIn("Traceback", errors.getvalue())
+
+    @patch("main.resolve_ipv4", return_value=("192.0.2.1",))
+    @patch(
+        "main.parse_args",
+        return_value=Namespace(
+            target="192.0.2.1", port=None, timeout=1.0, mode="tcp",
+            profile="nonexistent", update_knowledge=False, verbose=False,
+            concurrency=10,
+        ),
+    )
+    def test_unknown_profile_prints_error_and_returns_2(
+        self, _parse_args, _resolve
+    ):
+        errors = StringIO()
+        output = StringIO()
+        with redirect_stdout(output), redirect_stderr(errors):
+            status = main.main()
+
+        self.assertEqual(status, 2)
+        self.assertIn("error: unknown profile 'nonexistent'", errors.getvalue())
+
+    @patch("main.resolve_ipv4", return_value=("192.0.2.1",))
+    @patch(
+        "main.parse_args",
+        return_value=Namespace(
+            target="192.0.2.1", port=None, timeout=1.0, mode="udp",
+            profile="database", update_knowledge=False, verbose=False,
+            concurrency=10,
+        ),
+    )
+    def test_profile_with_no_ports_prints_error_and_returns_2(
+        self, _parse_args, _resolve
+    ):
+        errors = StringIO()
+        output = StringIO()
+        with redirect_stdout(output), redirect_stderr(errors):
+            status = main.main()
+
+        self.assertEqual(status, 2)
+        self.assertIn("error: profile 'database' has no ports for udp", errors.getvalue())
+
+    @patch(
+        "main.fetch_iana_ports",
+        side_effect=main.KnowledgeSourceError("download failed"),
+    )
+    @patch(
+        "main.parse_args",
+        return_value=Namespace(
+            target=None, port=None, timeout=1.0, mode="tcp",
+            profile="default", update_knowledge=True, verbose=False,
+        ),
+    )
+    def test_update_knowledge_failure_prints_error_and_returns_2(
+        self, _parse_args, _fetch
+    ):
+        errors = StringIO()
+        output = StringIO()
+        with redirect_stdout(output), redirect_stderr(errors):
+            status = main.main()
+
+        self.assertEqual(status, 2)
+        self.assertIn("error: could not update local port knowledge: download failed", errors.getvalue())
+
+    def test_probe_jobs_handles_none_or_negative_concurrency_safely(self):
+        f = Future()
+        f.set_result(ScanResult("192.0.2.1", 80, "tcp", "open"))
+        with patch("main.ThreadPoolExecutor") as executor_type:
+            executor = executor_type.return_value.__enter__.return_value
+            executor.submit.return_value = f
+            for invalid_concurrency in (None, 0, -5):
+                outcomes = list(
+                    main._run_probe_jobs(
+                        lambda *_args: None,
+                        (("192.0.2.1", 80),),
+                        timeout=1.0,
+                        concurrency=invalid_concurrency,  # type: ignore[arg-type]
+                    )
+                )
+                self.assertEqual(len(outcomes), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

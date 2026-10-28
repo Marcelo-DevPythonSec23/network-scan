@@ -1,0 +1,316 @@
+# Network Scanner
+
+Ferramenta experimental em Python para aprender sobre reconhecimento de rede. O
+MVP atual aceita um endereço IPv4 ou hostname, resolve hostnames para IPv4 e
+faz probes simples de portas TCP ou UDP.
+
+Use somente em hosts e redes para os quais você tenha autorização explícita.
+
+## Estado atual
+
+- Banner ASCII próprio exibido em azul no terminal ao iniciar uma execução após
+  validar os argumentos; saídas redirecionadas ficam sem códigos ANSI.
+- Entrada pela linha de comando com validação de IPv4/hostname, porta e timeout.
+- Resolução de hostname pelo resolver do sistema, limitada a endereços IPv4.
+- Varredura concorrente dos pares IP/porta, com até 10 workers por padrão e
+  máximo configurável de 128.
+- Perfis de portas em SQLite local (`default`, `web`, `database` e `mail`).
+- Atualização manual dos registros de serviço/porta a partir do CSV da IANA.
+- Probe TCP com resultado `open`, `closed` ou `unknown`; o motivo de `unknown`
+  pode ser `timeout`, `connection_reset` ou `socket_error`.
+- Probe UDP que diferencia resposta, ICMP de porta inalcançável e ausência de
+  resposta (`open|filtered`).
+- Comunicação básica separada do scanner: cliente TCP/UDP, listener TCP de uma
+  conexão e listener UDP com resposta ao último peer observado.
+- Lista pequena de portas padrão; também é possível escolher uma porta.
+- Resultados retornados como `ScanResult` e apresentados pelo `main.py`.
+
+Ainda não há descoberta de hosts, detecção de serviços, fingerprinting de SO,
+topologia, verificações de segurança, relatórios ou varredura de ranges. Esses
+itens são etapas futuras, não funcionalidades disponíveis hoje.
+
+`--os-fingerprint` pode ser usado para solicitar uma linha de avaliação junto
+ao scan. No estado atual ela sempre informa `unknown`: os probes TCP/UDP medem
+estados de portas, mas não coletam sinais de pacote necessários para inferir o
+SO. A opção torna explícita essa ausência e não identifica o sistema remoto.
+
+## Requisitos e instalação
+
+Requer Python 3.10 ou mais recente. O projeto usa apenas a biblioteca padrão;
+não há dependências externas para instalar.
+
+Clone ou baixe o projeto e execute os comandos a partir da pasta que contém
+`main.py`.
+
+## Uso
+
+### Argumentos disponíveis
+
+| Argumento | Função |
+|---|---|
+| `-p`, `--port` | Verifica uma porta específica. |
+| `-t`, `--timeout` | Define o timeout do probe. |
+| `--concurrency` | Define o máximo de probes concorrentes (1–128; padrão 10). |
+| `-m`, `--mode` | Seleciona `tcp` ou `udp`. |
+| `--profile` | Seleciona um perfil local de portas. |
+| `--update-knowledge` | Atualiza a base local com registros da IANA. |
+| `--os-fingerprint` | Solicita a linha de avaliação de SO; atualmente retorna `unknown`, pois ainda não há coleta de sinais. |
+| `-v`, `--verbose` | Mostra detalhes disponíveis do probe. |
+
+Também é possível consultar a ajuda no terminal:
+
+```bash
+python3 main.py --help
+```
+
+Varredura TCP das portas padrão:
+
+```bash
+python3 main.py 192.168.1.10
+```
+
+Verificar uma porta TCP específica (sem consultar a base de perfis):
+
+```bash
+python3 main.py 192.168.1.10 --port 443
+```
+
+Executar até 20 probes em paralelo:
+
+```bash
+python3 main.py example.com --profile web --concurrency 20
+```
+
+Resolver um hostname e verificar TCP/443 em cada endereço IPv4 retornado:
+
+```bash
+python3 main.py example.com --port 443
+```
+
+Escolher um perfil local:
+
+```bash
+python3 main.py example.com --profile web
+python3 main.py 192.168.1.10 --profile database
+```
+
+Atualizar os registros IANA armazenados localmente:
+
+```bash
+python3 main.py --update-knowledge
+```
+
+Probe UDP em uma porta específica, com timeout de dois segundos:
+
+```bash
+python3 main.py 192.168.1.10 --mode udp --port 53 --timeout 2
+```
+
+Mostrar detalhes disponíveis:
+
+```bash
+python3 main.py 192.168.1.10 --verbose
+```
+
+Solicitar também o estado atual da avaliação de SO (ainda inconclusiva):
+
+```bash
+python3 main.py 192.168.1.10 --os-fingerprint
+```
+
+## Comunicação de rede
+
+Os comandos de comunicação trocam bytes diretamente e são separados dos probes
+de discovery. Eles não interpretam HTTP, FTP, SMTP ou outro protocolo de
+aplicação. As opções de cada comando estão em `python3 main.py COMMAND --help`.
+
+Cliente TCP interativo:
+
+```bash
+python3 main.py connect 127.0.0.1 4444 --timeout 30
+```
+
+Listener TCP para uma conexão por vez. Abra um terminal e execute:
+
+```bash
+python3 main.py listen 4444
+```
+
+Em outro terminal, conecte ao listener:
+
+```bash
+python3 main.py connect 127.0.0.1 4444
+```
+
+Cliente e listener UDP:
+
+```bash
+python3 main.py udp-listen 4444
+python3 main.py udp-connect 127.0.0.1 4444
+```
+
+Listeners vinculam `127.0.0.1` por padrão, ficando acessíveis somente na
+máquina local. Para um laboratório autorizado, um endereço de bind pode ser
+escolhido explicitamente, por exemplo `--bind-address 0.0.0.0`, que aceita
+conexões pelas interfaces IPv4 disponíveis.
+
+Clientes aceitam `--source-address` e `--source-port` para selecionar o endpoint
+local. `--source-port` aceita `0` para deixar o sistema escolher uma porta ou
+uma porta entre 1 e 65535; portas privilegiadas podem exigir permissões do
+sistema operacional. `--timeout` define o timeout base (30 segundos por padrão).
+Nos comandos TCP, `--connect-timeout` pode substituir esse valor para o
+handshake/aceitação e `--receive-timeout` para a inatividade na sessão. UDP não
+tem handshake e usa `--receive-timeout`. A resolução DNS usa o resolver do
+sistema e não está limitada por esses valores. Se um timeout de conexão ou
+recepção ocorrer, a CLI mostra o erro e fecha o socket.
+
+TCP é um fluxo: limites de chamadas de escrita/leitura não correspondem a
+mensagens. UDP preserva datagramas: cada leitura enviada pelo terminal é
+transportada como um datagrama de até 4096 bytes. O cliente UDP seleciona um
+peer sem handshake e só envia quando recebe dados de stdin. O listener UDP
+mostra a origem no stderr e direciona respostas digitadas ao remetente do
+datagrama recebido mais recentemente.
+
+A ponte usa stdin/stdout binários, sem decodificar ou modificar o payload. O
+status e o banner dos comandos de comunicação vão para stderr, mantendo stdout
+disponível para os bytes recebidos. Em TCP, EOF em stdin encerra o lado de envio
+e permite receber a resposta final; `Ctrl+C` encerra a sessão. No UDP client,
+EOF envia os dados pendentes e aguarda um datagrama de resposta até o timeout.
+O listener TCP aceita uma única conexão; o UDP listener atende datagramas de
+forma sequencial. O modo interativo requer stdin compatível com o selector da
+plataforma; terminais POSIX são suportados diretamente.
+
+O listener TCP define `SO_REUSEADDR` antes do bind para facilitar a reutilização
+do endereço local após encerrar e reiniciar o listener. Isso não habilita
+clientes simultâneos nem encaminhamento de portas.
+
+Não há TLS, proxy, forwarding, IPv6, autenticação ou execução remota de comandos.
+Use os listeners apenas em interfaces/redes autorizadas.
+
+O target aceita IPv4 ou hostname, mas não URL completa. Hostnames são resolvidos
+pelo sistema operacional; somente endereços IPv4 são usados nesta versão. Se
+houver vários endereços, todos são consultados e duplicatas são removidas. A
+saída mantém o hostname original junto ao IP utilizado. Os resultados são
+apresentados na ordem de IPs e portas selecionados, mesmo quando os probes
+terminam em outra ordem. IPv6 não é suportado. `--port` aceita um único número
+entre 1 e 65535 e ignora a base local. Sem essa opção, o perfil selecionado
+fornece as portas consultadas.
+
+`--concurrency` aceita de 1 a 128 workers e usa 10 por padrão. O número efetivo
+de workers não excede a quantidade de probes pendentes. Cada probe continua
+usando o timeout configurado por `--timeout`; esse limite se aplica ao socket de
+cada probe, não à duração total da varredura. Se uma tarefa levantar uma exceção
+inesperada, a CLI reporta o erro para aquele IP/porta, continua apresentando os
+demais resultados e termina com código 1. Erros de socket esperados são
+convertidos pelo probe em `ScanResult` como antes.
+
+O perfil `default` preserva a lista pequena anterior. `web`, `database` e `mail`
+são conjuntos locais de portas por protocolo. Eles são inicializados no SQLite
+na primeira execução; a CLI ainda não oferece comandos para editar perfis.
+
+O banco fica em `~/.network-scanner/knowledge.sqlite3`. Para usar outro caminho,
+defina `NETWORK_SCANNER_DB_PATH`. A base padrão é criada localmente e não exige
+internet. Somente `--update-knowledge` acessa a fonte externa.
+
+## Arquitetura atual
+
+```text
+CLI/parser.py       argumentos e validação de target/opções
+main.py             coordena scan, comunicação e apresentação
+network/__init__.py pacote isolado para comunicação TCP/UDP
+discovery/dns.py    resolução do target para IPv4
+discovery/result.py formato compartilhado ScanResult
+discovery/tcp.py    probe TCP
+discovery/udp.py    probe UDP
+fingerprint/OS.py  modelos para representar avaliação e evidências de SO
+network/client.py   criação de sessões TCP/UDP cliente
+network/server.py   listeners TCP/UDP e aceitação de um peer TCP
+network/session.py  envio/recebimento de bytes e ciclo de vida do socket
+network/interactive.py ponte de stdin/stdout com selector
+network/errors.py   erros esperados da camada de comunicação
+knowledge/api.py    download e validação do CSV IANA
+knowledge/database.py schema SQLite e perfis iniciais
+knowledge/repository.py consultas e substituição transacional dos dados IANA
+knowledge/models.py modelo de entrada da base
+knowledge/profiles.json perfis locais usados na seleção de portas
+```
+
+Fluxo dos dados:
+
+```text
+atualização: IANA CSV → validação → transação SQLite
+scan:        CLI → perfil/repositório local → resolução IPv4 → ThreadPoolExecutor
+             → probes TCP/UDP → ScanResult → terminal em ordem de submissão
+communication: CLI command → network client/listener → NetworkSession
+               → interactive byte bridge → stdout/stderr
+```
+
+Os módulos de discovery não imprimem resultados. A apresentação fica no
+orquestrador por enquanto; poderá ser separada quando houver outros formatos de
+saída que justifiquem essa responsabilidade.
+
+## Interpretação e limitações
+
+- TCP `open` significa que a conexão foi estabelecida; `closed` significa que
+  a conexão foi recusada; timeout e outros erros ficam como `unknown`. O campo
+  `reason` categoriza timeout, reset da conexão ou erro de socket; `detail`
+  pode conter a classe e mensagem da exceção original. `reason` é opcional para
+  manter compatibilidade com resultados construídos sem essa informação.
+- UDP não tem handshake. Uma resposta indica `open`; um ICMP de porta
+  inalcançável indica `closed`; silêncio até o timeout é `open|filtered`, não
+  uma confirmação de que a porta está aberta ou fechada. Nesse caso, `reason`
+  pode ser `timeout`, sem alterar o estado UDP.
+- O probe UDP envia um datagrama vazio. Alguns serviços ignoram esse pacote ou
+  esperam uma mensagem específica, então a ausência de resposta é comum.
+- A fonte externa é o [registro de nomes de serviços e portas da IANA](https://www.iana.org/assignments/service-names-port-numbers).
+  Ele oferece CSV, XML, HTML e texto simples, mas não uma API REST; o cliente usa o CSV oficial
+  e não roda durante um scan. Os registros de protocolo da IANA podem ser
+  reutilizados sob [CC0](https://www.iana.org/help/licensing-terms).
+- Um serviço registrado pela IANA é uma atribuição, não evidência de que esse
+  serviço esteja ativo na porta observada. O perfil `default` é uma escolha
+  local de varredura e não é gerado automaticamente pelo registro.
+- A atualização valida o CSV inteiro antes de substituir as linhas da fonte
+  IANA numa transação SQLite. Falhas de download, parsing ou gravação preservam
+  os registros IANA anteriores.
+- Resultados dependem de firewall, rota, permissões e comportamento do host
+  remoto. Este MVP não faz detecção de serviço e não deve ser tratado como uma
+  avaliação completa de segurança.
+- `--os-fingerprint` não executa probes adicionais. TTL recebido, opções TCP,
+  MSS, window scale, timestamps e campos IP como DF/IP ID não são coletados
+  pelos sockets usados atualmente; por isso, nenhuma família ou versão de SO é
+  inferida. TTL observado também pode ter sido decrementado por roteadores e
+  não identifica sozinho um sistema operacional. Os campos/protocolos são
+  definidos nos padrões [IPv4](https://www.rfc-editor.org/rfc/rfc791.html),
+  [TCP](https://www.rfc-editor.org/rfc/rfc9293.html) e extensões TCP
+  [Window Scale/Timestamps](https://www.rfc-editor.org/rfc/rfc7323.html).
+- Os perfis iniciais são dados de configuração e não uma lista abrangente de
+  serviços.
+
+## Testes
+
+Os testes automatizados usam `unittest`. Testes unitários simulam sockets; testes
+de integração usam somente loopback (`127.0.0.1`), sem hosts externos:
+
+```bash
+python3 -m unittest discover -s tests
+```
+
+Eles cobrem validação de IPv4/hostname, concorrência, parsing dos comandos de
+comunicação, sessões TCP/UDP e trocas locais em loopback; resolução simulada
+(sem depender de DNS externo), persistência SQLite, parsing da fonte, rollback,
+consulta de perfis offline e estados básicos dos probes. Nenhum teste depende
+da Internet. Uma checagem manual complementar pode usar um host de laboratório autorizado com
+uma porta TCP conhecida como aberta e outra fechada, além de probes UDP com e
+sem resposta. Resultados UDP sem resposta devem permanecer inconclusivos.
+
+## Roadmap
+
+1. Criar uma interface para administrar perfis e registros locais.
+2. Implementar descoberta de hosts.
+3. Acrescentar identificação de serviços observados com evidências e confiança.
+4. Adicionar observações HTTP/HTTPS em módulo próprio.
+5. Evoluir para análise de SO, relações de comunicação e topologia lógica.
+6. Considerar verificações de segurança e relatórios após consolidar a coleta.
+
+O roadmap é uma direção de trabalho; itens futuros não fazem parte da versão
+atual.

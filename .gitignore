@@ -1,0 +1,23 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local database
+*.sqlite3
+
+# Local development history
+DEVELOPMENT_HISTORY.md
+
+# Testing & Coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Environments & IDEs
+.env
+.venv
+env/
+venv/
+.vscode/
+.idea/
