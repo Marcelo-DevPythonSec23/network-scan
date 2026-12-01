@@ -15,7 +15,11 @@ import main
 from CLI.parser import parse_args
 from knowledge.database import KnowledgeDatabase, builtin_profile_names
 from knowledge.models import PortEntry
-from knowledge.repository import PortRepository, ProfileNotFoundError
+from knowledge.repository import (
+    BuiltinProfileError,
+    PortRepository,
+    ProfileNotFoundError,
+)
 
 
 class ProfileParserTests(unittest.TestCase):
@@ -113,6 +117,19 @@ class ProfileRepositoryTests(unittest.TestCase):
             self.repository.add_profile_port("web", "tcp", 0)
         with self.assertRaises(ValueError):
             self.repository.remove_profile_port("web", "tcp", 65536)
+
+    def test_data_layer_rejects_unsafe_profile_names(self):
+        for name in (
+            "bad name", "web'", 'web"', "web;drop", "--web", "../web",
+            "web/1", "x\x00drop", "a" * 65,
+        ):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                self.repository.create_profile(name)
+
+    def test_data_layer_refuses_to_delete_builtin_profiles(self):
+        for name in ("default", "web", "database", "mail"):
+            with self.subTest(name=name), self.assertRaises(BuiltinProfileError):
+                self.repository.delete_profile(name)
 
     def test_deleting_a_profile_removes_its_port_associations(self):
         self.assertTrue(self.repository.create_profile("lab"))
@@ -307,6 +324,51 @@ class ProfileCommandTests(unittest.TestCase):
             status, stdout, _stderr = self._run(args, db_path)
             self.assertEqual(status, 0)
             self.assertIn("no local records for 8443/tcp", stdout)
+
+    def test_knowledge_lookup_escapes_control_characters_from_records(self):
+        with tempfile.TemporaryDirectory() as directory:
+            db_path = self._database(directory)
+
+            def prepare(repository):
+                repository.replace_iana_entries(
+                    (
+                        PortEntry(
+                            443, "tcp", "evil\x1b[31m", "line\nbreak\x07"
+                        ),
+                    )
+                )
+
+            args = Namespace(
+                command="knowledge", knowledge_action="lookup",
+                port=443, protocol="tcp", verbose=False,
+            )
+            status, stdout, _stderr = self._run(args, db_path, prepare)
+
+        self.assertEqual(status, 0)
+        self.assertIn("\\x1b", stdout)
+        self.assertIn("\\x0a", stdout)
+        self.assertIn("\\x07", stdout)
+        self.assertNotIn("\x1b", stdout)
+        self.assertNotIn("\x07", stdout)
+        self.assertEqual(len(stdout.rstrip("\n").splitlines()), 2)
+
+    def test_profiles_list_escapes_untrusted_profile_names(self):
+        with tempfile.TemporaryDirectory() as directory:
+            db_path = self._database(directory)
+
+            def prepare(repository):
+                with repository.database.connection:
+                    repository.database.connection.execute(
+                        "INSERT INTO profiles (name) VALUES (?)", ("bad\x1b[31m",)
+                    )
+
+            status, stdout, _stderr = self._run(
+                self._args("list"), db_path, prepare
+            )
+
+        self.assertEqual(status, 0)
+        self.assertIn("bad\\x1b[31m", stdout)
+        self.assertNotIn("\x1b", stdout)
 
     def test_database_errors_are_reported_without_traceback(self):
         with tempfile.TemporaryDirectory() as directory:

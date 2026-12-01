@@ -23,7 +23,11 @@ from discovery.udp import scan_udp_port
 from fingerprint.OS import OSFingerprint
 from knowledge.api import KnowledgeSourceError, fetch_iana_ports
 from knowledge.database import KnowledgeDatabase, builtin_profile_names
-from knowledge.repository import PortRepository
+from knowledge.repository import (
+    BuiltinProfileError,
+    PortRepository,
+    ProfileNotFoundError,
+)
 from network.client import connect_tcp, connect_udp
 from network.errors import NetworkError
 from network.interactive import interactive_bridge
@@ -40,6 +44,18 @@ _FILE_DESCRIPTOR_ERROR = (
     "error: too many open files during scan; reduce --concurrency or increase "
     "the file descriptor limit (ulimit -n)"
 )
+
+# Service names and descriptions can come from an external registry (IANA).
+# Escape control characters so they cannot inject ANSI sequences or new lines
+# into the operator's terminal (SEC3-001).
+_TERMINAL_ESCAPES = {
+    code: f"\\x{code:02x}"
+    for code in (*range(0x20), 0x7F, *range(0x80, 0xA0))
+}
+
+
+def _safe_terminal_text(value: str) -> str:
+    return value.translate(_TERMINAL_ESCAPES)
 
 
 def _run_ordered_jobs(
@@ -204,20 +220,16 @@ def _run_profiles(args: argparse.Namespace) -> int:
         with KnowledgeDatabase() as database:
             repository = PortRepository(database)
             if action == "list":
-                names = repository.get_profiles()
-                if not names:
-                    print("no local profiles")
-                    return 0
-                for name in names:
+                for name in repository.get_profiles():
                     tcp = len(repository.get_ports(name, "tcp"))
                     udp = len(repository.get_ports(name, "udp"))
-                    print(f"{name}: {tcp} tcp, {udp} udp")
+                    print(f"{_safe_terminal_text(name)}: {tcp} tcp, {udp} udp")
                 return 0
 
             if action == "show":
                 if not repository.profile_exists(args.name):
                     return _print_unknown_profile(args.name)
-                print(f"profile: {args.name}")
+                print(f"profile: {_safe_terminal_text(args.name)}")
                 for protocol in ("tcp", "udp"):
                     ports = repository.get_ports(args.name, protocol)
                     rendered = ", ".join(str(port) for port in ports) or "(none)"
@@ -281,6 +293,14 @@ def _run_profiles(args: argparse.Namespace) -> int:
                 f"error: unsupported profiles action {action!r}", file=sys.stderr
             )
             return 2
+    except BuiltinProfileError as exc:
+        print(
+            f"error: built-in profile {str(exc)!r} cannot be deleted",
+            file=sys.stderr,
+        )
+        return 2
+    except ProfileNotFoundError as exc:
+        return _print_unknown_profile(str(exc))
     except (OSError, sqlite3.Error, ValueError) as exc:
         print(
             f"error: could not access local profile knowledge: {exc}",
@@ -307,8 +327,13 @@ def _run_knowledge(args: argparse.Namespace) -> int:
         return 0
     print(f"{args.port}/{args.protocol}:")
     for entry in entries:
-        detail = f" - {entry.description}" if entry.description else ""
-        print(f"  {entry.service}{detail}")
+        service = _safe_terminal_text(entry.service)
+        detail = (
+            f" - {_safe_terminal_text(entry.description)}"
+            if entry.description
+            else ""
+        )
+        print(f"  {service}{detail}")
     return 0
 
 

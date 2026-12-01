@@ -1,20 +1,35 @@
 """Queries and transactional updates for port knowledge."""
 
+import re
 import sqlite3
 from datetime import datetime, timezone
 
-from knowledge.database import KnowledgeDatabase
+from knowledge.database import KnowledgeDatabase, builtin_profile_names
 from knowledge.models import PortEntry, PortProtocol
+
+_PROFILE_NAME_PATTERN = re.compile(
+    r"[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?"
+)
 
 
 class ProfileNotFoundError(LookupError):
     """Raised when a profile operation references a profile that does not exist."""
 
 
+class BuiltinProfileError(PermissionError):
+    """Raised when an operation would delete a profile shipped with the app."""
+
+
 def _validate_profile_name(name: str) -> None:
-    if not isinstance(name, str) or not name or name != name.strip():
+    """Apply the same name invariant at the data layer and in the CLI (SEC3-002)."""
+    if (
+        not isinstance(name, str)
+        or not 1 <= len(name) <= 64
+        or not _PROFILE_NAME_PATTERN.fullmatch(name)
+    ):
         raise ValueError(
-            "profile name must be a non-empty string without surrounding spaces"
+            "profile name must start and end with a letter or digit, contain only "
+            "letters, digits, '_' or '-', and be at most 64 characters"
         )
 
 
@@ -55,8 +70,14 @@ class PortRepository:
         return True
 
     def delete_profile(self, name: str) -> bool:
-        """Delete a profile and its port associations; return False if absent."""
+        """Delete a profile and its port associations; return False if absent.
+
+        Built-in profiles are protected at the data layer, so callers other than
+        the CLI cannot remove a profile that would be silently re-seeded.
+        """
         _validate_profile_name(name)
+        if name in builtin_profile_names():
+            raise BuiltinProfileError(name)
         with self.database.connection:
             cursor = self.database.connection.execute(
                 "DELETE FROM profiles WHERE name = ?", (name,)
@@ -81,6 +102,10 @@ class PortRepository:
                     (profile, protocol, port),
                 )
             except sqlite3.IntegrityError:
+                # A foreign-key failure can only mean the profile disappeared
+                # between the check and the insert; report it as such (VAL3-002).
+                if not self.profile_exists(profile):
+                    raise ProfileNotFoundError(profile)
                 return False
         return True
 

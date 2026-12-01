@@ -217,7 +217,13 @@ python3 main.py knowledge lookup 443 tcp
 
 Um registro da IANA descreve uma atribuição de serviço, não prova de que o
 serviço esteja ativo na porta observada. Se a base ainda não tiver sido
-atualizada, o comando informa que não há registros locais.
+atualizada, o comando informa que não há registros locais. Caracteres de
+controle vindos dos registros (por exemplo, sequências ANSI) são exibidos de
+forma escapada para não alterar o terminal.
+
+Editar um perfil embutido é uma decisão consciente: o novo conjunto passa a ser
+usado pelo scan com `--profile` até que outra edição seja feita. A exclusão
+continua bloqueada tanto na CLI quanto na camada de dados.
 
 ## Comunicação de rede
 

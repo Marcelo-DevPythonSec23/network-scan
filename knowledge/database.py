@@ -169,14 +169,13 @@ class KnowledgeDatabase:
         profiles = _load_builtin_profiles()
         with self.connection:
             for profile, protocols in profiles.items():
-                exists = self.connection.execute(
-                    "SELECT 1 FROM profiles WHERE name = ?", (profile,)
-                ).fetchone()
-                if exists is not None:
-                    continue
-                self.connection.execute(
-                    "INSERT INTO profiles (name) VALUES (?)", (profile,)
+                # INSERT OR IGNORE is atomic, unlike a SELECT-then-INSERT that
+                # another writer could invalidate in between (SEC3-003).
+                cursor = self.connection.execute(
+                    "INSERT OR IGNORE INTO profiles (name) VALUES (?)", (profile,)
                 )
+                if cursor.rowcount == 0:
+                    continue
                 port_records = [
                     (profile, protocol, port)
                     for protocol, ports in protocols.items()
