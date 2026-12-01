@@ -1,8 +1,8 @@
 # Network Scanner
 
 Ferramenta experimental em Python para aprender sobre reconhecimento de rede. O
-MVP atual aceita um endereço IPv4 ou hostname, resolve hostnames para IPv4 e
-faz probes simples de portas TCP ou UDP.
+MVP atual aceita um endereço IPv4 ou hostname, resolve hostnames para IPv4, faz
+probes simples de portas TCP ou UDP e descobre hosts alcançáveis em blocos IPv4.
 
 Use somente em hosts e redes para os quais você tenha autorização explícita.
 
@@ -23,11 +23,15 @@ Use somente em hosts e redes para os quais você tenha autorização explícita.
 - Comunicação básica separada do scanner: cliente TCP/UDP, listener TCP de uma
   conexão e listener UDP com resposta ao último peer observado.
 - Lista pequena de portas padrão; também é possível escolher uma porta.
+- Descoberta de hosts IPv4 por alcançabilidade TCP no comando `discover`, para
+  um endereço, hostname ou bloco CIDR de até 1024 endereços.
 - Resultados retornados como `ScanResult` e apresentados pelo `main.py`.
 
-Ainda não há descoberta de hosts, detecção de serviços, fingerprinting de SO,
-topologia, verificações de segurança, relatórios ou varredura de ranges. Esses
-itens são etapas futuras, não funcionalidades disponíveis hoje.
+Ainda não há detecção de serviços, fingerprinting de SO, topologia, verificações
+de segurança, relatórios ou scan de portas sobre um bloco CIDR. A descoberta de
+hosts cobre um bloco, mas o scan de portas continua aceitando um único alvo
+(resolvido para um ou mais endereços IPv4). Esses itens são etapas futuras, não
+funcionalidades disponíveis hoje.
 
 `--os-fingerprint` pode ser usado para solicitar uma linha de avaliação junto
 ao scan. No estado atual ela sempre informa `unknown`: os probes TCP/UDP medem
@@ -117,6 +121,49 @@ Solicitar também o estado atual da avaliação de SO (ainda inconclusiva):
 ```bash
 python3 main.py 192.168.1.10 --os-fingerprint
 ```
+
+## Descoberta de hosts
+
+O comando `discover` procura hosts alcançáveis em um endereço IPv4, hostname ou
+bloco CIDR. A alcançabilidade é medida apenas por TCP: uma conexão aceita ou
+recusada (RST) prova que o host respondeu. Esse comando faz parte do produto e
+não executa scan de portas.
+
+```bash
+python3 main.py discover 192.168.1.0/24
+```
+
+Escolher as portas usadas como sinal e mostrar também os hosts sem resposta:
+
+```bash
+python3 main.py discover 192.168.1.10 --ports 22,80,443 --timeout 1 -v
+```
+
+Opções do comando:
+
+| Argumento | Função |
+|---|---|
+| `target` | IPv4, hostname ou CIDR com até 1024 endereços. |
+| `--ports` | Lista de portas TCP separadas por vírgula (até 32; padrão `22,80,443`). |
+| `--timeout` | Timeout por probe em segundos (padrão 1). |
+| `--concurrency` | Máximo de hosts sondados ao mesmo tempo (1–128; padrão 10). |
+| `-v`, `--verbose` | Mostra também os hosts classificados como `unresponsive`. |
+
+Sem `-v`, apenas hosts com resposta são impressos em stdout; o resumo
+(`N host(s) up out of M scanned`) vai para stderr. A saída é determinística e
+segue a ordem dos endereços no bloco.
+
+Um resultado `up` significa que houve resposta em pelo menos uma porta: conexão
+aceita (`open`) ou recusada (`closed (RST)`). As portas são tentadas em ordem e
+a primeira resposta encerra os testes daquele host. `unresponsive` significa que
+nenhuma porta respondeu nem recusou dentro do timeout — o host pode estar
+desligado ou um firewall pode descartar os probes; o comando não afirma que o
+host esteja inativo. ICMP, ARP e SYN scan não são usados.
+
+O limite de 1024 endereços evita varreduras acidentais de blocos grandes. Para
+blocos maiores, reduza o escopo explicitamente; o limite não é configurável
+nesta versão. Use o comando somente em redes para as quais você tem autorização
+explícita.
 
 ## Comunicação de rede
 
@@ -220,6 +267,7 @@ main.py             coordena scan, comunicação e apresentação
 network/__init__.py pacote isolado para comunicação TCP/UDP
 discovery/dns.py    resolução do target para IPv4
 discovery/result.py formato compartilhado ScanResult
+discovery/hosts.py  descoberta de hosts IPv4 por alcançabilidade TCP
 discovery/tcp.py    probe TCP
 discovery/udp.py    probe UDP
 fingerprint/OS.py  modelos para representar avaliação e evidências de SO
@@ -241,6 +289,8 @@ Fluxo dos dados:
 atualização: IANA CSV → validação → transação SQLite
 scan:        CLI → perfil/repositório local → resolução IPv4 → ThreadPoolExecutor
              → probes TCP/UDP → ScanResult → terminal em ordem de submissão
+discovery:   CLI discover → expansão de IPv4/hostname/CIDR → ThreadPoolExecutor
+             → alcançabilidade TCP → HostResult → terminal + resumo em stderr
 communication: CLI command → network client/listener → NetworkSession
                → interactive byte bridge → stdout/stderr
 ```
@@ -262,6 +312,10 @@ saída que justifiquem essa responsabilidade.
   pode ser `timeout`, sem alterar o estado UDP.
 - O probe UDP envia um datagrama vazio. Alguns serviços ignoram esse pacote ou
   esperam uma mensagem específica, então a ausência de resposta é comum.
+- `discover` usa TCP connect como sinal de alcançabilidade. Aceitar ou recusar
+  (RST) prova que o host respondeu; silêncio em todas as portas é
+  `unresponsive` e não prova que o host está desligado. Firewalls que descartam
+  os probes produzem o mesmo resultado de um host inativo.
 - Probes UDP em portas de amplificadores conhecidos, como DNS, NTP e memcached,
   podem gerar respostas e um volume de tráfego desproporcional ao datagrama
   enviado (amplificação). Execute esses probes somente contra alvos e portas
@@ -302,19 +356,22 @@ python3 -m unittest discover -s tests
 Eles cobrem validação de IPv4/hostname, concorrência, parsing dos comandos de
 comunicação, sessões TCP/UDP e trocas locais em loopback; resolução simulada
 (sem depender de DNS externo), persistência SQLite, parsing da fonte, rollback,
-consulta de perfis offline e estados básicos dos probes. Nenhum teste depende
-da Internet. Uma checagem manual complementar pode usar um host de laboratório autorizado com
+consulta de perfis offline, estados básicos dos probes e descoberta de hosts
+(expansão de IPv4/hostname/CIDR, classificação `up`/`unresponsive`, limite de
+endereços e portas, além de alcançabilidade real em loopback). Nenhum teste
+depende da Internet. Uma checagem manual complementar pode usar um host de laboratório autorizado com
 uma porta TCP conhecida como aberta e outra fechada, além de probes UDP com e
 sem resposta. Resultados UDP sem resposta devem permanecer inconclusivos.
 
 ## Roadmap
 
+Concluído: descoberta de hosts IPv4 por alcançabilidade TCP (comando `discover`).
+
 1. Criar uma interface para administrar perfis e registros locais.
-2. Implementar descoberta de hosts.
-3. Acrescentar identificação de serviços observados com evidências e confiança.
-4. Adicionar observações HTTP/HTTPS em módulo próprio.
-5. Evoluir para análise de SO, relações de comunicação e topologia lógica.
-6. Considerar verificações de segurança e relatórios após consolidar a coleta.
+2. Acrescentar identificação de serviços observados com evidências e confiança.
+3. Adicionar observações HTTP/HTTPS em módulo próprio.
+4. Evoluir para análise de SO, relações de comunicação e topologia lógica.
+5. Considerar verificações de segurança e relatórios após consolidar a coleta.
 
 O roadmap é uma direção de trabalho; itens futuros não fazem parte da versão
 atual.

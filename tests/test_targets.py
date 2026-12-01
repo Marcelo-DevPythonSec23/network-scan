@@ -446,33 +446,45 @@ class MainTargetFlowTests(unittest.TestCase):
         self.assertIn("detail: connection timed out", output.getvalue())
 
     def test_probe_jobs_limit_workers_and_pass_timeout(self):
-        submitted = []
-        first = Future()
-        first.set_result(ScanResult("192.0.2.1", 80, "tcp", "open"))
-        second = Future()
-        second.set_result(ScanResult("192.0.2.1", 443, "tcp", "closed"))
-        futures = iter((first, second))
+        calls = []
+        prepared = iter(
+            (
+                ScanResult("192.0.2.1", 80, "tcp", "open"),
+                ScanResult("192.0.2.1", 443, "tcp", "closed"),
+            )
+        )
 
-        with patch("main.ThreadPoolExecutor") as executor_type:
-            executor = executor_type.return_value
+        class RecordingExecutor:
+            max_workers = None
 
-            def submit(probe, host, port, timeout):
-                submitted.append((host, port, timeout))
-                return next(futures)
+            def __init__(self, max_workers):
+                RecordingExecutor.max_workers = max_workers
 
-            executor.submit.side_effect = submit
+            def submit(self, run, item):
+                result = Future()
+                result.set_result(run(item))
+                return result
+
+            def shutdown(self, wait=True, cancel_futures=False):
+                return None
+
+        def probe(host, port, timeout):
+            calls.append((host, port, timeout))
+            return next(prepared)
+
+        with patch("main.ThreadPoolExecutor", RecordingExecutor):
             outcomes = list(
                 main._run_probe_jobs(
-                    lambda *_args: None,
+                    probe,
                     (("192.0.2.1", 80), ("192.0.2.1", 443)),
                     timeout=2.5,
                     concurrency=12,
                 )
             )
 
-        executor_type.assert_called_once_with(max_workers=2)
+        self.assertEqual(RecordingExecutor.max_workers, 2)
         self.assertEqual(
-            submitted,
+            calls,
             [("192.0.2.1", 80, 2.5), ("192.0.2.1", 443, 2.5)],
         )
         self.assertEqual([outcome[1] for outcome in outcomes], [80, 443])

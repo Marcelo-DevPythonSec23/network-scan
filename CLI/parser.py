@@ -6,9 +6,12 @@ import math
 import re
 import sys
 
+from discovery.hosts import DEFAULT_DISCOVERY_PORTS
+
 
 DEFAULT_CONCURRENCY = 10
 MAX_CONCURRENCY = 128
+MAX_DISCOVERY_PORTS = 32
 
 
 def _target(value: str) -> str:
@@ -35,6 +38,37 @@ def _target(value: str) -> str:
             "target must be an IPv4 address or hostname; URLs and IPv6 are not accepted"
         )
     return hostname
+
+
+def _discovery_target(value: str) -> str:
+    """Accept an IPv4 address, hostname or IPv4 CIDR for host discovery."""
+    if "/" in value:
+        try:
+            return str(ipaddress.IPv4Network(value, strict=False))
+        except ValueError as exc:
+            raise argparse.ArgumentTypeError(
+                "discovery target must be an IPv4 address, hostname or IPv4 CIDR"
+            ) from exc
+    return _target(value)
+
+
+def _port_list(value: str) -> tuple[int, ...]:
+    """Parse a comma-separated port list, preserving order and removing repeats."""
+    parts = [part.strip() for part in value.split(",")]
+    if any(not part for part in parts):
+        raise argparse.ArgumentTypeError(
+            "ports must be a comma-separated list of port numbers"
+        )
+    ports: list[int] = []
+    for part in parts:
+        port = _port(part)
+        if port not in ports:
+            ports.append(port)
+    if len(ports) > MAX_DISCOVERY_PORTS:
+        raise argparse.ArgumentTypeError(
+            f"discovery accepts at most {MAX_DISCOVERY_PORTS} ports"
+        )
+    return tuple(ports)
 
 
 def _positive_float(value: str) -> float:
@@ -110,7 +144,7 @@ def _parse_scan_args(arguments: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Scan TCP or UDP ports on an IPv4 address or hostname.",
         epilog=(
-            "Communication commands: connect HOST PORT, listen PORT, "
+            "Commands: discover TARGET, connect HOST PORT, listen PORT, "
             "udp-connect HOST PORT, udp-listen PORT. "
             "Use 'COMMAND --help' for command options."
         ),
@@ -170,6 +204,43 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
     )
     commands = parser.add_subparsers(dest="command", required=True)
 
+    discovery = commands.add_parser(
+        "discover",
+        help="discover reachable IPv4 hosts using TCP probes",
+        description=(
+            "Discover reachable IPv4 hosts in an address, hostname or CIDR "
+            "block. A refused connection proves the host is reachable."
+        ),
+    )
+    discovery.add_argument(
+        "target", type=_discovery_target,
+        help="IPv4 address, hostname or IPv4 CIDR (at most 1024 addresses)",
+    )
+    discovery.add_argument(
+        "--ports", type=_port_list, default=DEFAULT_DISCOVERY_PORTS,
+        metavar="PORTS",
+        help=(
+            "comma-separated TCP ports used as reachability signals "
+            f"(default: {','.join(str(port) for port in DEFAULT_DISCOVERY_PORTS)})"
+        ),
+    )
+    discovery.add_argument(
+        "--timeout", type=_positive_float, default=1.0,
+        help="timeout per probe in seconds (default: 1)",
+    )
+    discovery.add_argument(
+        "--concurrency", type=_concurrency, default=DEFAULT_CONCURRENCY,
+        metavar="N",
+        help=(
+            f"maximum concurrent hosts, 1-{MAX_CONCURRENCY} "
+            f"(default: {DEFAULT_CONCURRENCY})"
+        ),
+    )
+    discovery.add_argument(
+        "-v", "--verbose",
+        action="store_true", help="also show hosts that did not respond",
+    )
+
     tcp_client = commands.add_parser("connect", help="connect to a TCP endpoint")
     tcp_client.add_argument("host", type=_target, help="IPv4 address or hostname")
     tcp_client.add_argument("port", type=_port)
@@ -211,9 +282,9 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """Parse a communication subcommand or the backwards-compatible scan CLI."""
+    """Parse a subcommand (discover/communication) or the scan CLI."""
     arguments = list(sys.argv[1:] if argv is None else argv)
-    communication_commands = {"connect", "listen", "udp-connect", "udp-listen"}
-    if arguments and arguments[0] in communication_commands:
+    subcommands = {"discover", "connect", "listen", "udp-connect", "udp-listen"}
+    if arguments and arguments[0] in subcommands:
         return _parse_communication_args(arguments)
     return _parse_scan_args(arguments)

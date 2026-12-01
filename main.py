@@ -16,6 +16,7 @@ from typing import Callable
 from CLI.banner import show_banner
 from CLI.parser import DEFAULT_CONCURRENCY, parse_args
 from discovery.dns import resolve_ipv4
+from discovery.hosts import discover_host, expand_target
 from discovery.result import ScanResult
 from discovery.tcp import scan_port
 from discovery.udp import scan_udp_port
@@ -41,6 +42,42 @@ _FILE_DESCRIPTOR_ERROR = (
 )
 
 
+def _run_ordered_jobs(
+    run: Callable[[object], object],
+    items: Sequence[object],
+    concurrency: int,
+) -> Iterator[tuple[object, object]]:
+    """Run ``run(item)`` concurrently, yielding outcomes in submission order.
+
+    Worker exceptions are returned with their item so one unexpected failure
+    does not discard the successful results of the rest of the batch. The
+    number of workers never exceeds the number of pending items.
+    """
+    if not items:
+        return
+
+    effective_concurrency = (
+        DEFAULT_CONCURRENCY
+        if concurrency is None or concurrency <= 0
+        else concurrency
+    )
+    workers = max(1, min(effective_concurrency, len(items)))
+    executor = ThreadPoolExecutor(max_workers=workers)
+    try:
+        futures = [executor.submit(run, item) for item in items]
+        for item, future in zip(items, futures):
+            try:
+                yield item, future.result()
+            except Exception as exc:
+                yield item, exc
+    finally:
+        if hasattr(executor, "shutdown"):
+            try:
+                executor.shutdown(wait=False, cancel_futures=True)
+            except TypeError:
+                pass
+
+
 def _run_probe_jobs(
     probe: Probe,
     jobs: Sequence[tuple[str, int]],
@@ -49,38 +86,34 @@ def _run_probe_jobs(
 ) -> Iterator[ProbeOutcome]:
     """Run probes concurrently and yield each outcome in submission order.
 
-    Probe exceptions are returned with their target/port so one unexpected
-    worker failure does not discard successful results from the rest of the
-    batch. Expected socket errors are converted to ScanResult by the probe
-    modules, but file-descriptor exhaustion (EMFILE/ENFILE) is deliberately
-    raised by the probes instead of being reported as port state; it must
-    reach the caller so it can be surfaced as a scanner condition.
+    Expected socket errors are converted to ScanResult by the probe modules,
+    but file-descriptor exhaustion (EMFILE/ENFILE) is deliberately raised by
+    the probes instead of being reported as port state; it must reach the
+    caller so it can be surfaced as a scanner condition.
     """
-    if not jobs:
-        return
+    job_list = tuple(jobs)
 
-    effective_concurrency = (
-        DEFAULT_CONCURRENCY
-        if concurrency is None or concurrency <= 0
-        else concurrency
-    )
-    workers = max(1, min(effective_concurrency, len(jobs)))
-    executor = ThreadPoolExecutor(max_workers=workers)
-    try:
-        futures = [
-            executor.submit(probe, host, port, timeout) for host, port in jobs
-        ]
-        for (host, port), future in zip(jobs, futures):
-            try:
-                yield host, port, future.result()
-            except Exception as exc:
-                yield host, port, exc
-    finally:
-        if hasattr(executor, "shutdown"):
-            try:
-                executor.shutdown(wait=False, cancel_futures=True)
-            except TypeError:
-                pass
+    def run(job: object) -> ScanResult:
+        host, port = job  # type: ignore[misc]
+        return probe(host, port, timeout)
+
+    for job, outcome in _run_ordered_jobs(run, job_list, concurrency):
+        host, port = job  # type: ignore[misc]
+        yield host, port, outcome
+
+
+def _run_host_jobs(
+    hosts: Sequence[str],
+    ports: tuple[int, ...],
+    timeout: float,
+    concurrency: int,
+) -> Iterator[tuple[str, object]]:
+    """Run host discovery concurrently, yielding each host and its outcome."""
+
+    def run(host: object) -> object:
+        return discover_host(str(host), ports, timeout)
+
+    return _run_ordered_jobs(run, tuple(hosts), concurrency)
 
 
 def update_knowledge() -> int:
@@ -97,6 +130,60 @@ def update_knowledge() -> int:
     logger.info("port knowledge update completed: %d records", count)
     print(f"Updated local port knowledge with {count} IANA entries.")
     return 0
+
+
+def _run_discovery(args: argparse.Namespace) -> int:
+    """Discover reachable IPv4 hosts and report only observed evidence."""
+    try:
+        hosts = expand_target(args.target)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    except (socket.gaierror, OSError) as exc:
+        print(f"error: could not resolve {args.target}: {exc}", file=sys.stderr)
+        return 2
+
+    if not hosts:
+        print(f"error: no hosts to scan for {args.target}", file=sys.stderr)
+        return 2
+
+    up_hosts = 0
+    worker_failed = False
+    try:
+        for host, outcome in _run_host_jobs(
+            hosts, tuple(args.ports), args.timeout, args.concurrency
+        ):
+            if isinstance(outcome, Exception):
+                if isinstance(outcome, OSError) and outcome.errno in {
+                    errno.EMFILE,
+                    errno.ENFILE,
+                }:
+                    print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+                    return 1
+                worker_failed = True
+                print(
+                    f"error: discovery worker failed for {host}: "
+                    f"{type(outcome).__name__}: {outcome}",
+                    file=sys.stderr,
+                )
+                continue
+
+            if outcome.state == "up":
+                up_hosts += 1
+                print(f"{host} up ({outcome.evidence})", flush=True)
+            elif getattr(args, "verbose", False):
+                print(f"{host} unresponsive ({outcome.evidence})", flush=True)
+    except OSError as exc:
+        if exc.errno not in {errno.EMFILE, errno.ENFILE}:
+            raise
+        print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        print("\nhost discovery interrupted", file=sys.stderr, flush=True)
+        os._exit(130)
+
+    print(f"{up_hosts} host(s) up out of {len(hosts)} scanned", file=sys.stderr)
+    return 1 if worker_failed else 0
 
 
 def _run_communication(args: argparse.Namespace) -> int:
@@ -177,6 +264,9 @@ def main() -> int:
     )
     command = getattr(args, "command", None)
     show_banner(stream=sys.stderr if command else None)
+    if command == "discover":
+        logger.info("starting host discovery for %s", args.target)
+        return _run_discovery(args)
     if command is not None:
         logger.info("starting network communication command %s", command)
         return _run_communication(args)
