@@ -209,9 +209,15 @@ def _run_discovery(args: argparse.Namespace) -> int:
             if rows is not None:
                 rows.append(host_row(outcome))
             elif outcome.state == "up":
-                print(f"{host} up ({outcome.evidence})", flush=True)
+                print(
+                    f"{host} up ({_safe_terminal_text(outcome.evidence)})",
+                    flush=True,
+                )
             elif getattr(args, "verbose", False):
-                print(f"{host} unresponsive ({outcome.evidence})", flush=True)
+                print(
+                    f"{host} unresponsive ({_safe_terminal_text(outcome.evidence)})",
+                    flush=True,
+                )
     except OSError as exc:
         if exc.errno not in {errno.EMFILE, errno.ENFILE}:
             raise
@@ -760,7 +766,9 @@ def main() -> int:
                 if result.reason:
                     print(f"  reason: {result.reason}")
                 if result.detail:
-                    print(f"  detail: {result.detail}")
+                    print(
+                        f"  detail: {_safe_terminal_text(result.detail)}"
+                    )
     except OSError as exc:
         if exc.errno not in {errno.EMFILE, errno.ENFILE}:
             raise

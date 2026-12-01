@@ -6,10 +6,12 @@ from pathlib import Path
 import socket
 import sys
 import unittest
+from argparse import Namespace
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from unittest.mock import MagicMock, patch
 
+import main
 from CLI.parser import parse_args
 from CLI.banner import BLUE, RESET, show_banner
 from discovery.result import ScanResult
@@ -307,6 +309,53 @@ class UdpProbeTests(unittest.TestCase):
         for invalid in ("filtered", "up", "down", ""):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 ScanResult("192.0.2.1", 80, "tcp", invalid)  # type: ignore[arg-type]
+
+
+class ScanFlowTests(unittest.TestCase):
+    """Scan text output, including escaping of probe detail in verbose mode."""
+
+    def _run(self, args, outcomes=None):
+        stdout, stderr = StringIO(), StringIO()
+        with (
+            patch.object(main, "parse_args", return_value=args),
+            patch.object(main, "resolve_ipv4", return_value=("127.0.0.1",)),
+            patch.object(main, "_run_probe_jobs"),
+            patch.object(main, "show_banner"),
+            redirect_stdout(stdout),
+            redirect_stderr(stderr),
+        ):
+            main._run_probe_jobs.return_value = iter(outcomes or ())
+            status = main.main()
+        return status, stdout.getvalue(), stderr.getvalue()
+
+    def _args(self, verbose=False):
+        return Namespace(
+            command=None,
+            target="127.0.0.1",
+            port=9,
+            timeout=1.0,
+            concurrency=10,
+            mode="tcp",
+            profile="default",
+            update_knowledge=False,
+            os_fingerprint=False,
+            verbose=verbose,
+            format="text",
+        )
+
+    def test_verbose_detail_is_escaped_in_scan_text_output(self):
+        # SEC6-002: control characters in detail must not reach the terminal.
+        outcomes = (
+            (
+                "127.0.0.1",
+                9,
+                ScanResult("127.0.0.1", 9, "tcp", "closed", detail="reset\x1b[31m"),
+            ),
+        )
+        status, stdout, _stderr = self._run(self._args(verbose=True), outcomes)
+        self.assertEqual(status, 0)
+        self.assertIn("detail: reset\\x1b[31m", stdout)
+        self.assertNotIn("\x1b", stdout)
 
 
 if __name__ == "__main__":

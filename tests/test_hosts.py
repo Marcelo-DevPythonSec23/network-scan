@@ -298,6 +298,19 @@ class DiscoveryFlowTests(unittest.TestCase):
         self.assertIn("unresponsive (no signal)", stdout)
         self.assertIn("0 host(s) up out of 1 scanned", stderr)
 
+    def test_evidence_is_escaped_in_discover_text_output(self):
+        # SEC6-001: control characters in evidence must not reach the terminal.
+        outcomes = (
+            (
+                "192.168.1.1",
+                HostResult("192.168.1.1", "up", 80, "TCP/80 open\x1b[31m"),
+            ),
+        )
+        status, stdout, _stderr = self._run(self._args(), outcomes)
+        self.assertEqual(status, 0)
+        self.assertIn("TCP/80 open\\x1b[31m", stdout)
+        self.assertNotIn("\x1b", stdout)
+
     def test_worker_failure_is_reported_and_does_not_hide_other_hosts(self):
         outcomes = (
             ("192.168.1.1", RuntimeError("worker failure")),

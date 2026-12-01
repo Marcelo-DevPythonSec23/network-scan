@@ -72,6 +72,7 @@ Clone ou baixe o projeto e execute os comandos a partir da pasta que contém
 | `--update-knowledge` | Atualiza a base local com registros da IANA. |
 | `--os-fingerprint` | Solicita a linha de avaliação de SO; atualmente retorna `unknown`, pois ainda não há coleta de sinais. |
 | `-v`, `--verbose` | Mostra detalhes disponíveis do probe. |
+| `--format` | `text` (padrão), `json` ou `csv`; JSON/CSV em stdout, diagnóstico em stderr. |
 
 Também é possível consultar a ajuda no terminal:
 
@@ -449,7 +450,7 @@ internet. Somente `--update-knowledge` acessa a fonte externa.
 
 ```text
 CLI/parser.py       argumentos e validação de target/opções
-CLI/output.py       serialização de resultados em text/json/csv
+CLI/output.py       serialização de resultados em JSON e CSV
 main.py             coordena scan, comunicação e apresentação
 network/__init__.py pacote isolado para comunicação TCP/UDP
 discovery/dns.py    resolução do target para IPv4
