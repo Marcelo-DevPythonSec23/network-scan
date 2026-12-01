@@ -93,6 +93,18 @@ class ParserTests(unittest.TestCase):
             with self.subTest(command=command), self.assertRaises(SystemExit):
                 self.parse(*command)
 
+    def test_source_port_help_mentions_privileged_port_requirement(self):
+        for command in ("connect", "udp-connect"):
+            with self.subTest(command=command):
+                output = StringIO()
+                with patch.object(sys, "argv", ["main.py", command, "--help"]):
+                    with redirect_stdout(output), self.assertRaises(SystemExit) as raised:
+                        parse_args()
+                self.assertEqual(raised.exception.code, 0)
+                self.assertIn("1-1023", output.getvalue())
+                self.assertIn("root", output.getvalue())
+                self.assertIn("CAP_NET_BIND_SERVICE", output.getvalue())
+
     def test_default_help_option_works(self):
         output = StringIO()
         with patch.object(sys, "argv", ["main.py", "--help"]):

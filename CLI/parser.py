@@ -175,7 +175,10 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
     tcp_client.add_argument("port", type=_port)
     _add_communication_timeouts(tcp_client, tcp=True)
     tcp_client.add_argument("--source-address", type=_ipv4_address)
-    tcp_client.add_argument("--source-port", type=_source_port)
+    tcp_client.add_argument(
+        "--source-port", type=_source_port,
+        help="local source port (ports 1-1023 require root or CAP_NET_BIND_SERVICE)",
+    )
 
     tcp_server = commands.add_parser("listen", help="accept one TCP client")
     tcp_server.add_argument("port", type=_port)
@@ -190,7 +193,10 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
     udp_client.add_argument("port", type=_port)
     _add_communication_timeouts(udp_client, tcp=False)
     udp_client.add_argument("--source-address", type=_ipv4_address)
-    udp_client.add_argument("--source-port", type=_source_port)
+    udp_client.add_argument(
+        "--source-port", type=_source_port,
+        help="local source port (ports 1-1023 require root or CAP_NET_BIND_SERVICE)",
+    )
 
     udp_server = commands.add_parser("udp-listen", help="receive and reply to UDP datagrams")
     udp_server.add_argument("port", type=_port)
