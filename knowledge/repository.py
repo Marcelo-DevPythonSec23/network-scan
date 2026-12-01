@@ -1,14 +1,14 @@
 """Queries and transactional updates for port knowledge."""
 
-import re
 import sqlite3
 from datetime import datetime, timezone
 
 from knowledge.database import KnowledgeDatabase, builtin_profile_names
-from knowledge.models import PortEntry, PortProtocol
-
-_PROFILE_NAME_PATTERN = re.compile(
-    r"[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?"
+from knowledge.models import (
+    MAX_PROFILE_NAME_LENGTH,
+    PROFILE_NAME_PATTERN,
+    PortEntry,
+    PortProtocol,
 )
 
 
@@ -24,12 +24,13 @@ def _validate_profile_name(name: str) -> None:
     """Apply the same name invariant at the data layer and in the CLI (SEC3-002)."""
     if (
         not isinstance(name, str)
-        or not 1 <= len(name) <= 64
-        or not _PROFILE_NAME_PATTERN.fullmatch(name)
+        or not 1 <= len(name) <= MAX_PROFILE_NAME_LENGTH
+        or not PROFILE_NAME_PATTERN.fullmatch(name)
     ):
         raise ValueError(
             "profile name must start and end with a letter or digit, contain only "
-            "letters, digits, '_' or '-', and be at most 64 characters"
+            "letters, digits, '_' or '-', and be at most "
+            f"{MAX_PROFILE_NAME_LENGTH} characters"
         )
 
 

@@ -7,6 +7,7 @@ import re
 import sys
 
 from discovery.hosts import DEFAULT_DISCOVERY_PORTS
+from knowledge.models import MAX_PROFILE_NAME_LENGTH, PROFILE_NAME_PATTERN
 
 
 DEFAULT_CONCURRENCY = 10
@@ -114,13 +115,11 @@ def _ipv4_address(value: str) -> str:
 
 
 def _profile_name(value: str) -> str:
-    if (
-        not 1 <= len(value) <= 64
-        or not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?", value)
-    ):
+    if not 1 <= len(value) <= MAX_PROFILE_NAME_LENGTH or not PROFILE_NAME_PATTERN.fullmatch(value):
         raise argparse.ArgumentTypeError(
             "profile name must start and end with a letter or digit, contain only "
-            "letters, digits, '_' or '-', and be at most 64 characters"
+            "letters, digits, '_' or '-', and be at most "
+            f"{MAX_PROFILE_NAME_LENGTH} characters"
         )
     return value
 
