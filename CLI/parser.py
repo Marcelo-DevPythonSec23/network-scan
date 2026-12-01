@@ -364,7 +364,10 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
     )
     services.add_argument(
         "-v", "--verbose", action="store_true",
-        help="also show evidence and limitations for every probed port",
+        help=(
+            "also show the limitations of each identification "
+            "(evidence is always shown)"
+        ),
     )
 
     tcp_client = commands.add_parser("connect", help="connect to a TCP endpoint")

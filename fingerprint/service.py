@@ -19,7 +19,7 @@ import socket
 from dataclasses import dataclass
 from typing import Literal
 
-ServiceConfidence = Literal["high", "medium", "low"]
+ServiceConfidence = Literal["high", "medium"]
 ServiceState = Literal["identified", "unidentified", "unreachable"]
 
 DEFAULT_SERVICE_PORTS = (22, 80, 443)
@@ -36,6 +36,14 @@ _LIMITATIONS = (
     "passive banner only: no application request was sent",
     "a missing or unrecognized banner does not prove the port is unused",
 )
+
+
+class BannerTimeout(TimeoutError):
+    """The TCP connection succeeded but no banner arrived before the timeout.
+
+    Separating this from a connect timeout keeps a silent but reachable service
+    from being reported as ``unreachable`` (VAL4-003).
+    """
 
 # Banner signatures ordered from most to least specific. ``high`` confidence
 # means the marker is protocol-specific; ``medium`` means a greeting that
@@ -111,7 +119,7 @@ class ServiceIdentification:
             raise ValueError(f"unsupported protocol: {self.protocol}")
         if self.state not in {"identified", "unidentified", "unreachable"}:
             raise ValueError(f"unsupported service state: {self.state}")
-        if self.confidence not in {None, "high", "medium", "low"}:
+        if self.confidence not in {None, "high", "medium"}:
             raise ValueError(f"unsupported service confidence: {self.confidence}")
 
         evidence = tuple(self.evidence)
@@ -177,10 +185,12 @@ def grab_banner(
         sock.settimeout(timeout)
         chunks: list[bytes] = []
         total = 0
+        timed_out = False
         while total < max_bytes:
             try:
                 chunk = sock.recv(min(1024, max_bytes - total))
             except (socket.timeout, TimeoutError):
+                timed_out = True
                 break
             if not chunk:
                 break
@@ -188,7 +198,10 @@ def grab_banner(
             total += len(chunk)
             if b"\n" in b"".join(chunks):
                 break
-        return b"".join(chunks)
+        data = b"".join(chunks)
+        if not data and timed_out:
+            raise BannerTimeout(f"no banner within {timeout:g}s (read timeout)")
+        return data
 
 
 def identify_service(
@@ -197,6 +210,14 @@ def identify_service(
     """Probe one TCP port and report the observed banner and its interpretation."""
     try:
         banner = grab_banner(host, port, timeout)
+    except BannerTimeout as exc:
+        return ServiceIdentification(
+            host,
+            port,
+            "tcp",
+            "unidentified",
+            evidence=(ServiceEvidence("banner", str(exc)),),
+        )
     except ConnectionRefusedError:
         return ServiceIdentification(
             host,
@@ -233,7 +254,9 @@ def identify_service(
             port,
             "tcp",
             "unidentified",
-            evidence=(ServiceEvidence("banner", f"no banner within {timeout:g}s"),),
+            evidence=(
+                ServiceEvidence("banner", "peer closed before sending a banner"),
+            ),
         )
 
     service, confidence, description = _classify(banner)

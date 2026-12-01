@@ -20,6 +20,7 @@ from CLI.parser import (
 from fingerprint.service import (
     MAX_BANNER_BYTES,
     MAX_BANNER_PREVIEW,
+    BannerTimeout,
     ServiceEvidence,
     ServiceIdentification,
     grab_banner,
@@ -125,10 +126,26 @@ class IdentifyServiceTests(unittest.TestCase):
         self.assertIsNone(result.confidence)
         self.assertIn("unrecognized banner", result.evidence[0].observation)
 
-    def test_empty_banner_stays_unidentified_and_labels_the_timeout(self):
+    def test_peer_close_is_reported_separately_from_a_read_timeout(self):
         result = self.identify(b"", timeout=0.5)
         self.assertEqual(result.state, "unidentified")
-        self.assertIn("no banner within 0.5s", result.evidence[0].observation)
+        self.assertIn("peer closed before sending a banner", result.evidence[0].observation)
+
+    def test_read_timeout_after_connect_stays_unidentified(self):
+        with patch(
+            "fingerprint.service.grab_banner",
+            side_effect=BannerTimeout("no banner within 0.5s (read timeout)"),
+        ):
+            result = identify_service("127.0.0.1", 22, 0.5)
+        self.assertEqual(result.state, "unidentified")
+        self.assertIn("read timeout", result.evidence[0].observation)
+
+    def test_confidence_low_is_rejected_by_the_model(self):
+        with self.assertRaises(ValueError):
+            ServiceIdentification(
+                "127.0.0.1", 22, "tcp", "identified", "ssh", "low",
+                evidence=(ServiceEvidence("banner", "x"),),
+            )
 
     def test_banner_preview_is_bounded(self):
         result = self.identify(b"X" * (MAX_BANNER_PREVIEW + 50) + b"\n")
@@ -241,10 +258,18 @@ class GrabBannerLoopbackTests(unittest.TestCase):
         finally:
             thread.join(timeout=2.0)
 
-    def test_grab_banner_returns_empty_for_a_silent_peer(self):
+    def test_grab_banner_returns_empty_when_the_peer_closes(self):
         port, thread = self._serve(b"")
         try:
             self.assertEqual(grab_banner("127.0.0.1", port, 0.2), b"")
+        finally:
+            thread.join(timeout=2.0)
+
+    def test_grab_banner_raises_banner_timeout_for_a_silent_peer(self):
+        port, thread = self._serve(b"", close_after=False)
+        try:
+            with self.assertRaises(BannerTimeout):
+                grab_banner("127.0.0.1", port, 0.2)
         finally:
             thread.join(timeout=2.0)
 

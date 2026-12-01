@@ -251,7 +251,7 @@ python3 main.py services 192.168.1.10 --ports 22,80 --timeout 2 -v
 | `--ports` | Lista de portas TCP separadas por vírgula (até 32; padrão `22,80,443`). |
 | `--timeout` | Timeout de conexão/leitura em segundos (padrão 2; máximo 30). |
 | `--concurrency` | Máximo de probes simultâneos (1–128; padrão 10). |
-| `-v`, `--verbose` | Mostra evidência e limitações de todas as portas. |
+| `-v`, `--verbose` | Mostra as limitações de cada identificação; a evidência é sempre exibida. |
 
 Estados possíveis:
 
@@ -266,6 +266,10 @@ O resumo (`N service(s) identified out of M probed`) vai para stderr. O comando
 não usa o número da porta como prova de serviço e não envia requisições de
 aplicação; HTTP/HTTPS e outros protocolos que exigem o cliente falar primeiro
 ficam para um incremento posterior.
+
+A evidência de banner mostra a primeira linha recebida, truncada em 120
+caracteres; uma quebra de linha encerra a amostra, e a leitura total é limitada
+a 4096 bytes. Caracteres de controle são escapados na saída.
 
 ## Comunicação de rede
 
