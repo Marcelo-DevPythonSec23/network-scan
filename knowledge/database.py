@@ -9,6 +9,46 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 
+def _validate_profile_data(profiles: object) -> dict[str, dict[str, list[int]]]:
+    """Validate the bundled profile definition before it reaches the database."""
+    if not isinstance(profiles, dict):
+        raise ValueError("profiles.json must contain an object of profiles")
+    validated: dict[str, dict[str, list[int]]] = {}
+    for profile, protocols in profiles.items():
+        if not isinstance(profile, str) or not profile.strip():
+            raise ValueError("profile names must be non-empty strings")
+        if not isinstance(protocols, dict):
+            raise ValueError(f"invalid protocol map for profile {profile}")
+        validated_protocols: dict[str, list[int]] = {}
+        for protocol, ports in protocols.items():
+            if protocol not in {"tcp", "udp"} or not isinstance(ports, list):
+                raise ValueError(f"invalid port list for profile {profile}")
+            validated_ports: list[int] = []
+            for port in ports:
+                if (
+                    isinstance(port, bool)
+                    or not isinstance(port, int)
+                    or not 1 <= port <= 65535
+                ):
+                    raise ValueError(f"invalid port in profile {profile}: {port!r}")
+                validated_ports.append(port)
+            validated_protocols[protocol] = validated_ports
+        validated[profile] = validated_protocols
+    return validated
+
+
+def _load_builtin_profiles() -> dict[str, dict[str, list[int]]]:
+    profiles_path = Path(__file__).with_name("profiles.json")
+    return _validate_profile_data(
+        json.loads(profiles_path.read_text(encoding="utf-8"))
+    )
+
+
+def builtin_profile_names() -> tuple[str, ...]:
+    """Return the profile names shipped with the application, sorted."""
+    return tuple(sorted(_load_builtin_profiles()))
+
+
 def _reject_percent_encoded_separators(override: str) -> None:
     """Reject URL-encoded traversal sequences in the override (SEC-015).
 
@@ -119,34 +159,34 @@ class KnowledgeDatabase:
         logger.info("local port knowledge database ready")
 
     def _seed_profiles(self) -> None:
-        profiles_path = Path(__file__).with_name("profiles.json")
-        profiles = json.loads(profiles_path.read_text(encoding="utf-8"))
-        profile_records = []
-        port_records = []
-        for profile, protocols in profiles.items():
-            if not isinstance(profile, str) or not profile.strip():
-                raise ValueError("profile names must be non-empty strings")
-            profile_records.append((profile,))
-            for protocol, ports in protocols.items():
-                if protocol not in {"tcp", "udp"} or not isinstance(ports, list):
-                    raise ValueError(f"invalid port list for profile {profile}")
-                for port in ports:
-                    if (
-                        isinstance(port, bool)
-                        or not isinstance(port, int)
-                        or not 1 <= port <= 65535
-                    ):
-                        raise ValueError(f"invalid port in profile {profile}: {port!r}")
-                    port_records.append((profile, protocol, port))
+        """Add bundled profiles that do not exist yet, never overwriting user edits.
+
+        Seeding runs per profile: an existing profile (including a built-in one the
+        user has edited) is left untouched, while a newly introduced bundled
+        profile is added on the next open. This keeps edits made with the
+        ``profiles`` command from being resurrected on every connection.
+        """
+        profiles = _load_builtin_profiles()
         with self.connection:
-            self.connection.executemany(
-                "INSERT OR IGNORE INTO profiles (name) VALUES (?)", profile_records
-            )
-            self.connection.executemany(
-                """INSERT OR IGNORE INTO profile_ports
-                   (profile, protocol, port) VALUES (?, ?, ?)""",
-                port_records,
-            )
+            for profile, protocols in profiles.items():
+                exists = self.connection.execute(
+                    "SELECT 1 FROM profiles WHERE name = ?", (profile,)
+                ).fetchone()
+                if exists is not None:
+                    continue
+                self.connection.execute(
+                    "INSERT INTO profiles (name) VALUES (?)", (profile,)
+                )
+                port_records = [
+                    (profile, protocol, port)
+                    for protocol, ports in protocols.items()
+                    for port in ports
+                ]
+                self.connection.executemany(
+                    """INSERT OR IGNORE INTO profile_ports
+                       (profile, protocol, port) VALUES (?, ?, ?)""",
+                    port_records,
+                )
 
     def close(self) -> None:
         self.connection.close()

@@ -22,7 +22,7 @@ from discovery.tcp import scan_port
 from discovery.udp import scan_udp_port
 from fingerprint.OS import OSFingerprint
 from knowledge.api import KnowledgeSourceError, fetch_iana_ports
-from knowledge.database import KnowledgeDatabase
+from knowledge.database import KnowledgeDatabase, builtin_profile_names
 from knowledge.repository import PortRepository
 from network.client import connect_tcp, connect_udp
 from network.errors import NetworkError
@@ -192,6 +192,126 @@ def _run_discovery(args: argparse.Namespace) -> int:
     return 1 if worker_failed else 0
 
 
+def _print_unknown_profile(name: str) -> int:
+    print(f"error: unknown profile {name!r}", file=sys.stderr)
+    return 2
+
+
+def _run_profiles(args: argparse.Namespace) -> int:
+    """List, inspect or edit local port profiles."""
+    action = args.profile_action
+    try:
+        with KnowledgeDatabase() as database:
+            repository = PortRepository(database)
+            if action == "list":
+                names = repository.get_profiles()
+                if not names:
+                    print("no local profiles")
+                    return 0
+                for name in names:
+                    tcp = len(repository.get_ports(name, "tcp"))
+                    udp = len(repository.get_ports(name, "udp"))
+                    print(f"{name}: {tcp} tcp, {udp} udp")
+                return 0
+
+            if action == "show":
+                if not repository.profile_exists(args.name):
+                    return _print_unknown_profile(args.name)
+                print(f"profile: {args.name}")
+                for protocol in ("tcp", "udp"):
+                    ports = repository.get_ports(args.name, protocol)
+                    rendered = ", ".join(str(port) for port in ports) or "(none)"
+                    print(f"{protocol}: {rendered}")
+                return 0
+
+            if action == "create":
+                if repository.create_profile(args.name):
+                    print(f"profile {args.name!r} created")
+                    return 0
+                print(f"error: profile {args.name!r} already exists", file=sys.stderr)
+                return 1
+
+            if action == "delete":
+                if args.name in builtin_profile_names():
+                    print(
+                        f"error: built-in profile {args.name!r} cannot be deleted",
+                        file=sys.stderr,
+                    )
+                    return 2
+                if repository.delete_profile(args.name):
+                    print(f"profile {args.name!r} deleted")
+                    return 0
+                return _print_unknown_profile(args.name)
+
+            if action in {"add", "remove"}:
+                if not repository.profile_exists(args.name):
+                    return _print_unknown_profile(args.name)
+                if action == "add":
+                    if repository.add_profile_port(
+                        args.name, args.protocol, args.port
+                    ):
+                        print(
+                            f"port {args.port}/{args.protocol} added to profile "
+                            f"{args.name!r}"
+                        )
+                        return 0
+                    print(
+                        f"error: port {args.port}/{args.protocol} already present "
+                        f"in profile {args.name!r}",
+                        file=sys.stderr,
+                    )
+                    return 1
+
+                if repository.remove_profile_port(
+                    args.name, args.protocol, args.port
+                ):
+                    print(
+                        f"port {args.port}/{args.protocol} removed from profile "
+                        f"{args.name!r}"
+                    )
+                    return 0
+                print(
+                    f"error: port {args.port}/{args.protocol} is not present in "
+                    f"profile {args.name!r}",
+                    file=sys.stderr,
+                )
+                return 1
+
+            print(
+                f"error: unsupported profiles action {action!r}", file=sys.stderr
+            )
+            return 2
+    except (OSError, sqlite3.Error, ValueError) as exc:
+        print(
+            f"error: could not access local profile knowledge: {exc}",
+            file=sys.stderr,
+        )
+        return 2
+
+
+def _run_knowledge(args: argparse.Namespace) -> int:
+    """Inspect local service/port records without treating them as live evidence."""
+    try:
+        with KnowledgeDatabase() as database:
+            entries = PortRepository(database).get_port_knowledge(
+                args.port, args.protocol
+            )
+    except (OSError, sqlite3.Error, ValueError) as exc:
+        print(
+            f"error: could not read local port knowledge: {exc}", file=sys.stderr
+        )
+        return 2
+
+    if not entries:
+        print(f"no local records for {args.port}/{args.protocol}")
+        return 0
+    print(f"{args.port}/{args.protocol}:")
+    for entry in entries:
+        detail = f" - {entry.description}" if entry.description else ""
+        print(f"  {entry.service}{detail}")
+    return 0
+
+
 def _run_communication(args: argparse.Namespace) -> int:
     """Run one interactive communication mode and translate expected errors."""
     if args.command in {"listen", "udp-listen"}:
@@ -273,6 +393,12 @@ def main() -> int:
     if command == "discover":
         logger.info("starting host discovery for %s", args.target)
         return _run_discovery(args)
+    if command == "profiles":
+        logger.info("administering local profiles: %s", args.profile_action)
+        return _run_profiles(args)
+    if command == "knowledge":
+        logger.info("looking up local port knowledge")
+        return _run_knowledge(args)
     if command is not None:
         logger.info("starting network communication command %s", command)
         return _run_communication(args)

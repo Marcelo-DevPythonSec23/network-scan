@@ -113,6 +113,18 @@ def _ipv4_address(value: str) -> str:
         raise argparse.ArgumentTypeError("address must be an IPv4 address") from exc
 
 
+def _profile_name(value: str) -> str:
+    if (
+        not 1 <= len(value) <= 64
+        or not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?", value)
+    ):
+        raise argparse.ArgumentTypeError(
+            "profile name must start and end with a letter or digit, contain only "
+            "letters, digits, '_' or '-', and be at most 64 characters"
+        )
+    return value
+
+
 def _port(value: str) -> int:
     try:
         number = int(value)
@@ -155,8 +167,8 @@ def _parse_scan_args(arguments: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Scan TCP or UDP ports on an IPv4 address or hostname.",
         epilog=(
-            "Commands: discover TARGET, connect HOST PORT, listen PORT, "
-            "udp-connect HOST PORT, udp-listen PORT. "
+            "Commands: discover TARGET, profiles, knowledge, connect HOST PORT, "
+            "listen PORT, udp-connect HOST PORT, udp-listen PORT. "
             "Use 'COMMAND --help' for command options."
         ),
     )
@@ -255,6 +267,55 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
         action="store_true", help="also show hosts that did not respond",
     )
 
+    profiles = commands.add_parser(
+        "profiles",
+        help="list and administer local port profiles",
+        description=(
+            "List, inspect and edit the local port profiles stored in SQLite. "
+            "Built-in profiles can be edited but not deleted."
+        ),
+    )
+    profile_commands = profiles.add_subparsers(
+        dest="profile_action", required=True
+    )
+    profile_commands.add_parser(
+        "list", help="list profiles with their tcp/udp port counts"
+    )
+    profile_show = profile_commands.add_parser(
+        "show", help="show the ports of one profile"
+    )
+    profile_show.add_argument("name", type=_profile_name)
+    profile_create = profile_commands.add_parser(
+        "create", help="create an empty profile"
+    )
+    profile_create.add_argument("name", type=_profile_name)
+    profile_delete = profile_commands.add_parser(
+        "delete", help="delete a profile that is not built in"
+    )
+    profile_delete.add_argument("name", type=_profile_name)
+    for action, help_text in (
+        ("add", "add a port to a profile"),
+        ("remove", "remove a port from a profile"),
+    ):
+        port_command = profile_commands.add_parser(action, help=help_text)
+        port_command.add_argument("name", type=_profile_name)
+        port_command.add_argument("protocol", choices=("tcp", "udp"))
+        port_command.add_argument("port", type=_port)
+
+    knowledge = commands.add_parser(
+        "knowledge",
+        help="inspect local port records",
+        description="Inspect the local service/port records learned from IANA.",
+    )
+    knowledge_commands = knowledge.add_subparsers(
+        dest="knowledge_action", required=True
+    )
+    knowledge_lookup = knowledge_commands.add_parser(
+        "lookup", help="show local service records for a port"
+    )
+    knowledge_lookup.add_argument("port", type=_port)
+    knowledge_lookup.add_argument("protocol", choices=("tcp", "udp"))
+
     tcp_client = commands.add_parser("connect", help="connect to a TCP endpoint")
     tcp_client.add_argument("host", type=_target, help="IPv4 address or hostname")
     tcp_client.add_argument("port", type=_port)
@@ -298,7 +359,10 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse a subcommand (discover/communication) or the scan CLI."""
     arguments = list(sys.argv[1:] if argv is None else argv)
-    subcommands = {"discover", "connect", "listen", "udp-connect", "udp-listen"}
+    subcommands = {
+        "discover", "profiles", "knowledge", "connect", "listen",
+        "udp-connect", "udp-listen",
+    }
     if arguments and arguments[0] in subcommands:
         return _parse_communication_args(arguments)
     return _parse_scan_args(arguments)

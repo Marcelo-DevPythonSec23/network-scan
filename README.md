@@ -14,7 +14,9 @@ Use somente em hosts e redes para os quais você tenha autorização explícita.
 - Resolução de hostname pelo resolver do sistema, limitada a endereços IPv4.
 - Varredura concorrente dos pares IP/porta, com até 10 workers por padrão e
   máximo configurável de 128.
-- Perfis de portas em SQLite local (`default`, `web`, `database` e `mail`).
+- Perfis de portas em SQLite local (`default`, `web`, `database` e `mail`),
+  com comandos para listar, criar, editar e excluir perfis.
+- Consulta dos registros de serviço/porta armazenados localmente.
 - Atualização manual dos registros de serviço/porta a partir do CSV da IANA.
 - Probe TCP com resultado `open`, `closed` ou `unknown`; o motivo de `unknown`
   pode ser `timeout`, `connection_reset` ou `socket_error`.
@@ -172,6 +174,51 @@ nesta versão. O teto de 300 segundos por probe limita quanto tempo sockets pode
 ficar ocupados em uma execução. Use o comando somente em redes para as quais
 você tem autorização explícita.
 
+## Perfis e registros locais
+
+O comando `profiles` administra os perfis de portas guardados no SQLite local.
+Listar os perfis e as quantidades de portas por protocolo:
+
+```bash
+python3 main.py profiles list
+```
+
+Ver as portas de um perfil:
+
+```bash
+python3 main.py profiles show web
+```
+
+Criar um perfil vazio, adicionar e remover portas:
+
+```bash
+python3 main.py profiles create lab
+python3 main.py profiles add lab tcp 9000
+python3 main.py profiles remove lab tcp 9000
+```
+
+Excluir um perfil criado pelo usuário:
+
+```bash
+python3 main.py profiles delete lab
+```
+
+Os perfis embutidos (`default`, `web`, `database`, `mail`) podem receber e perder
+portas, mas não podem ser excluídos. As alterações valem apenas para a base
+local e não mudam `knowledge/profiles.json`. Nomes de perfil usam letras,
+dígitos, `_` e `-`, com até 64 caracteres.
+
+O comando `knowledge` consulta os registros de serviço/porta que já estiverem na
+base local, sem acessar a internet:
+
+```bash
+python3 main.py knowledge lookup 443 tcp
+```
+
+Um registro da IANA descreve uma atribuição de serviço, não prova de que o
+serviço esteja ativo na porta observada. Se a base ainda não tiver sido
+atualizada, o comando informa que não há registros locais.
+
 ## Comunicação de rede
 
 Os comandos de comunicação trocam bytes diretamente e são separados dos probes
@@ -260,7 +307,10 @@ convertidos pelo probe em `ScanResult` como antes.
 
 O perfil `default` preserva a lista pequena anterior. `web`, `database` e `mail`
 são conjuntos locais de portas por protocolo. Eles são inicializados no SQLite
-na primeira execução; a CLI ainda não oferece comandos para editar perfis.
+quando ainda não existem e podem ser editados com o comando `profiles`; uma
+edição feita pelo usuário não é sobrescrita nas execuções seguintes. Perfis
+novos acrescentados ao arquivo `knowledge/profiles.json` em versões futuras são
+incluídos na próxima abertura do banco.
 
 O banco fica em `~/.network-scanner/knowledge.sqlite3`. Para usar outro caminho,
 defina `NETWORK_SCANNER_DB_PATH`. A base padrão é criada localmente e não exige
@@ -285,7 +335,7 @@ network/interactive.py ponte de stdin/stdout com selector
 network/errors.py   erros esperados da camada de comunicação
 knowledge/api.py    download e validação do CSV IANA
 knowledge/database.py schema SQLite e perfis iniciais
-knowledge/repository.py consultas e substituição transacional dos dados IANA
+knowledge/repository.py consultas, edição de perfis e substituição transacional dos dados IANA
 knowledge/models.py modelo de entrada da base
 knowledge/profiles.json perfis locais usados na seleção de portas
 ```
@@ -294,6 +344,9 @@ Fluxo dos dados:
 
 ```text
 atualização: IANA CSV → validação → transação SQLite
+perfis:      CLI profiles → validação do nome/protocolo/porta → transação SQLite
+             → perfis e associações de porta → terminal
+consulta:    CLI knowledge → repositório local → registros de serviço/porta
 scan:        CLI → perfil/repositório local → resolução IPv4 → ThreadPoolExecutor
              → probes TCP/UDP → ScanResult → terminal em ordem de submissão
 discovery:   CLI discover → expansão de IPv4/hostname/CIDR → ThreadPoolExecutor
@@ -350,6 +403,11 @@ saída que justifiquem essa responsabilidade.
   [Window Scale/Timestamps](https://www.rfc-editor.org/rfc/rfc7323.html).
 - Os perfis iniciais são dados de configuração e não uma lista abrangente de
   serviços.
+- Editar um perfil altera somente a base local; `knowledge/profiles.json`
+  permanece intacto. Perfis embutidos não podem ser excluídos, e alterações
+  futuras nesse arquivo não sobrescrevem perfis que já existem no banco.
+- `profiles` e `knowledge` não acessam a rede. A atualização dos registros da
+  IANA continua sendo uma ação explícita de `--update-knowledge`.
 
 ## Testes
 
@@ -365,20 +423,22 @@ comunicação, sessões TCP/UDP e trocas locais em loopback; resolução simulad
 (sem depender de DNS externo), persistência SQLite, parsing da fonte, rollback,
 consulta de perfis offline, estados básicos dos probes e descoberta de hosts
 (expansão de IPv4/hostname/CIDR, classificação `up`/`unresponsive`, limite de
-endereços e portas, além de alcançabilidade real em loopback). Nenhum teste
-depende da Internet. Uma checagem manual complementar pode usar um host de laboratório autorizado com
+endereços e portas, além de alcançabilidade real em loopback). Os testes de
+administração cobrem criação, edição e exclusão de perfis, proteção dos perfis
+embutidos, persistência entre aberturas do banco e consulta de registros
+locais. Nenhum teste depende da Internet. Uma checagem manual complementar pode usar um host de laboratório autorizado com
 uma porta TCP conhecida como aberta e outra fechada, além de probes UDP com e
 sem resposta. Resultados UDP sem resposta devem permanecer inconclusivos.
 
 ## Roadmap
 
-Concluído: descoberta de hosts IPv4 por alcançabilidade TCP (comando `discover`).
+Concluído: descoberta de hosts IPv4 por alcançabilidade TCP (comando `discover`)
+e administração de perfis/registros locais (comandos `profiles` e `knowledge`).
 
-1. Criar uma interface para administrar perfis e registros locais.
-2. Acrescentar identificação de serviços observados com evidências e confiança.
-3. Adicionar observações HTTP/HTTPS em módulo próprio.
-4. Evoluir para análise de SO, relações de comunicação e topologia lógica.
-5. Considerar verificações de segurança e relatórios após consolidar a coleta.
+1. Acrescentar identificação de serviços observados com evidências e confiança.
+2. Adicionar observações HTTP/HTTPS em módulo próprio.
+3. Evoluir para análise de SO, relações de comunicação e topologia lógica.
+4. Considerar verificações de segurança e relatórios após consolidar a coleta.
 
 O roadmap é uma direção de trabalho; itens futuros não fazem parte da versão
 atual.
