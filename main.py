@@ -371,9 +371,16 @@ def _run_http(args: argparse.Namespace) -> int:
             else:
                 label = outcome.state
             evidence = "; ".join(item.observation for item in outcome.evidence)
+            # An observed HTTPS response must not read as an authenticated one
+            # (SEC5-001): the marker is shown even without --verbose.
+            trust_note = (
+                " [cert not validated]"
+                if outcome.scheme == "https" and outcome.state == "observed"
+                else ""
+            )
             print(
                 f"{scheme.upper()}/{port}: {label} ({host}) - "
-                f"{_safe_terminal_text(evidence)}",
+                f"{_safe_terminal_text(evidence)}{trust_note}",
                 flush=True,
             )
             if getattr(args, "verbose", False):
@@ -387,7 +394,8 @@ def _run_http(args: argparse.Namespace) -> int:
                     tls = outcome.tls
                     fingerprint = tls.certificate_sha256 or "no certificate"
                     print(
-                        f"  tls: {_safe_terminal_text(tls.version)}; "
+                        f"  tls (observed, not validated): "
+                        f"{_safe_terminal_text(tls.version)}; "
                         f"cipher {_safe_terminal_text(tls.cipher)}; "
                         f"sha256 {_safe_terminal_text(fingerprint)}",
                         flush=True,

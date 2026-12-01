@@ -518,7 +518,12 @@ saída que justifiquem essa responsabilidade.
 - `http` fala HTTP ou HTTPS conforme `--scheme`, nunca conforme a porta. Ele não
   segue redirecionamentos, não lê corpo e não valida a cadeia de certificados:
   uma resposta `observed` descreve o que o servidor devolveu, não que o
-  certificado seja confiável ou que o conteúdo seja seguro.
+  certificado seja confiável ou que o conteúdo seja seguro. Por isso a saída
+  HTTPS traz `[cert not validated]` mesmo sem `-v`.
+- Em `http`, `--concurrency` e `--timeout` se multiplicam: até 128 probes
+  simultâneos segurando sockets por até 30 s. Em máquinas com `ulimit -n` baixo,
+  reduza ambos. O esgotamento de descritores é reportado como condição local,
+  não como estado do alvo.
 
 ## Testes
 

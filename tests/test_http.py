@@ -441,8 +441,26 @@ class HttpFlowTests(unittest.TestCase):
 
         self.assertEqual(status, 0)
         self.assertIn("header: Server: lab", stdout)
-        self.assertIn("tls: TLSv1.3", stdout)
+        self.assertIn("tls (observed, not validated): TLSv1.3", stdout)
         self.assertIn("limitation: certificate chain is not validated", stdout)
+
+    def test_observed_https_marks_the_certificate_as_unvalidated_without_verbose(self):
+        result = HttpObservation(
+            "127.0.0.1", 443, "https", "observed", 200, "OK",
+            tls=TlsObservation("TLSv1.3", "TLS_AES_256_GCM_SHA384", "c" * 64),
+            evidence=(HttpEvidence("response", "HTTP 200 OK"),),
+            limitations=("redirects are not followed", "certificate chain is not validated"),
+        )
+        with (
+            patch.object(main, "resolve_ipv4", return_value=("127.0.0.1",)),
+            patch.object(main, "observe_http", return_value=result),
+        ):
+            status, stdout, _stderr = self._run(
+                self._args(scheme="https", ports=(443,), verbose=False)
+            )
+
+        self.assertEqual(status, 0)
+        self.assertIn("[cert not validated]", stdout)
 
     def test_default_port_follows_the_explicit_scheme(self):
         result = HttpObservation(
