@@ -9,8 +9,53 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 
+def _reject_percent_encoded_separators(override: str) -> None:
+    """Reject URL-encoded traversal sequences in the override (SEC-015).
+
+    Sequences such as ``..%2f`` (a percent-encoded ``../``) or ``..%5c`` are
+    not understood by the Unix filesystem, but accepting them means the input
+    validation disagrees with the path semantic other consumers may apply.
+    """
+    lowered = override.lower()
+    if "%2f" in lowered or "%5c" in lowered:
+        raise ValueError(
+            "NETWORK_SCANNER_DB_PATH must not contain URL-encoded path "
+            "separators ('%2f' or '%5c')"
+        )
+
+
+def _reject_symlinked_override(path: Path) -> None:
+    """Reject overrides that resolve through a symbolic link (SEC-014).
+
+    Only the final path component and its immediate parent directory are
+    inspected, with ``os.path.islink``/``os.path.lexists``. Resolving the whole
+    path with ``realpath`` would reject legitimate overrides on systems where a
+    system prefix is itself a symlink (e.g. ``/tmp`` or ``/var`` on macOS).
+
+    Confining the override to a base directory such as ``~/.network-scanner/``
+    is a deliberate behavior change for legitimate absolute-path overrides and
+    is intentionally left for explicit human approval; it is not implemented
+    here.
+    """
+    if os.path.islink(path):
+        raise ValueError("NETWORK_SCANNER_DB_PATH must not be a symbolic link")
+    parent = path.parent
+    if os.path.lexists(parent) and os.path.islink(parent):
+        raise ValueError(
+            "NETWORK_SCANNER_DB_PATH must not reside in a symbolic-linked "
+            "directory"
+        )
+
+
 def default_database_path() -> Path:
-    """Return the per-user database path; allow an override for operations/tests."""
+    """Return the per-user database path; allow an override for operations/tests.
+
+    The override is validated lexically (``..`` components), against
+    percent-encoded separators and against symlink redirection of the database
+    file or of its immediate parent directory. Full confinement of the override
+    to a single base directory is reserved for human approval; see
+    ``_reject_symlinked_override``.
+    """
     override = os.environ.get("NETWORK_SCANNER_DB_PATH")
     if override:
         raw_path = Path(override)
@@ -23,6 +68,8 @@ def default_database_path() -> Path:
             raise ValueError(
                 "NETWORK_SCANNER_DB_PATH must not contain '..' path components"
             )
+        _reject_percent_encoded_separators(override)
+        _reject_symlinked_override(expanded_path)
         return expanded_path
     return Path.home() / ".network-scanner" / "knowledge.sqlite3"
 

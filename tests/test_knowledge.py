@@ -238,6 +238,93 @@ class DatabasePathTests(unittest.TestCase):
             mode = stat.S_IMODE(database_path.stat().st_mode)
             self.assertEqual(mode, 0o600)
 
+    def test_environment_override_rejects_symlinked_database_file(self):
+        with tempfile.TemporaryDirectory() as temp_directory:
+            root = Path(temp_directory)
+            outside = root / "outside"
+            outside.mkdir()
+            target = outside / "real.sqlite3"
+            link = root / "link.sqlite3"
+            link.symlink_to(target)
+
+            with patch.dict(os.environ, {"NETWORK_SCANNER_DB_PATH": str(link)}):
+                with self.assertRaisesRegex(ValueError, "symbolic link"):
+                    KnowledgeDatabase()
+
+            self.assertFalse(target.exists())
+            self.assertFalse(target.is_symlink())
+
+    def test_environment_override_rejects_dangling_symlinked_database_file(self):
+        with tempfile.TemporaryDirectory() as temp_directory:
+            root = Path(temp_directory)
+            link = root / "dangling.sqlite3"
+            link.symlink_to(root / "nowhere.sqlite3")
+
+            with patch.dict(os.environ, {"NETWORK_SCANNER_DB_PATH": str(link)}):
+                with self.assertRaisesRegex(ValueError, "symbolic link"):
+                    KnowledgeDatabase()
+
+            self.assertFalse((root / "nowhere.sqlite3").exists())
+
+    def test_environment_override_rejects_symlinked_parent_directory(self):
+        with tempfile.TemporaryDirectory() as temp_directory:
+            root = Path(temp_directory)
+            outside = root / "outside"
+            outside.mkdir()
+            linked_directory = root / "linked"
+            linked_directory.symlink_to(outside, target_is_directory=True)
+            override = linked_directory / "knowledge.sqlite3"
+
+            with patch.dict(os.environ, {"NETWORK_SCANNER_DB_PATH": str(override)}):
+                with self.assertRaisesRegex(ValueError, "symbolic-linked"):
+                    KnowledgeDatabase()
+
+            self.assertFalse((outside / "knowledge.sqlite3").exists())
+            self.assertEqual(
+                sorted(entry.name for entry in root.iterdir()),
+                ["linked", "outside"],
+            )
+
+    def test_environment_override_accepts_path_without_symlinks(self):
+        with tempfile.TemporaryDirectory() as temp_directory:
+            root = Path(temp_directory)
+            database_path = root / "plain" / "knowledge.sqlite3"
+            with patch.dict(
+                os.environ, {"NETWORK_SCANNER_DB_PATH": str(database_path)}
+            ):
+                with KnowledgeDatabase() as database:
+                    self.assertEqual(database.path, str(database_path))
+
+            self.assertTrue(database_path.is_file())
+            self.assertFalse(database_path.is_symlink())
+
+    def test_environment_override_accepts_percent_character_outside_separators(self):
+        with tempfile.TemporaryDirectory() as temp_directory:
+            root = Path(temp_directory)
+            database_path = root / "knowledge-100%-full.sqlite3"
+            with patch.dict(
+                os.environ, {"NETWORK_SCANNER_DB_PATH": str(database_path)}
+            ):
+                with KnowledgeDatabase():
+                    pass
+
+            self.assertTrue(database_path.is_file())
+
+    def test_environment_override_rejects_percent_encoded_traversal(self):
+        with tempfile.TemporaryDirectory() as temp_directory:
+            root = Path(temp_directory)
+            for encoded in ("..%2f..%2f", "..%2F..%2F", "..%5c", "..%5C"):
+                with self.subTest(encoded=encoded):
+                    filename = f"{encoded}escaped.sqlite3"
+                    override = root / filename
+                    with patch.dict(
+                        os.environ, {"NETWORK_SCANNER_DB_PATH": str(override)}
+                    ):
+                        with self.assertRaisesRegex(ValueError, "URL-encoded"):
+                            KnowledgeDatabase()
+
+                    self.assertFalse((root / filename).exists())
+
 
 class PortRepositoryTests(unittest.TestCase):
     def setUp(self):
