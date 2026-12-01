@@ -1,5 +1,6 @@
 """Tests for target validation and DNS-to-IPv4 resolution."""
 
+import errno
 import socket
 import os
 import sys
@@ -537,6 +538,67 @@ class MainTargetFlowTests(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("TCP/443: open", output.getvalue())
         self.assertIn("TCP/22 probe worker failed", errors.getvalue())
+
+    def test_descriptor_exhaustion_has_actionable_error_without_traceback(self):
+        args = Namespace(
+            target="192.0.2.1", port=443, timeout=1.0, mode="tcp",
+            profile="default", update_knowledge=False, verbose=False,
+            concurrency=128,
+        )
+        for error_number in (errno.EMFILE, errno.ENFILE):
+            for origin in ("worker", "submission"):
+                with self.subTest(error_number=error_number, origin=origin):
+                    errors = StringIO()
+                    with (
+                        patch("main.parse_args", return_value=args),
+                        patch("main.resolve_ipv4", return_value=("192.0.2.1",)),
+                        patch("main._run_probe_jobs") as run_jobs,
+                        redirect_stdout(StringIO()),
+                        redirect_stderr(errors),
+                    ):
+                        if origin == "worker":
+                            run_jobs.side_effect = None
+                            run_jobs.return_value = iter(
+                                (
+                                    (
+                                        "192.0.2.1",
+                                        443,
+                                        OSError(error_number, os.strerror(error_number)),
+                                    ),
+                                )
+                            )
+                        else:
+                            run_jobs.side_effect = OSError(
+                                error_number, os.strerror(error_number)
+                            )
+                        status = main.main()
+
+                    self.assertEqual(status, 1)
+                    self.assertIn("too many open files", errors.getvalue())
+                    self.assertIn("reduce --concurrency", errors.getvalue())
+                    self.assertIn("ulimit -n", errors.getvalue())
+                    self.assertNotIn("Traceback", errors.getvalue())
+
+    def test_other_oserror_during_scan_is_not_silenced(self):
+        args = Namespace(
+            target="192.0.2.1", port=443, timeout=1.0, mode="tcp",
+            profile="default", update_knowledge=False, verbose=False,
+            concurrency=10,
+        )
+        with (
+            patch("main.parse_args", return_value=args),
+            patch("main.resolve_ipv4", return_value=("192.0.2.1",)),
+            patch(
+                "main._run_probe_jobs",
+                side_effect=OSError(errno.EACCES, os.strerror(errno.EACCES)),
+            ),
+            redirect_stdout(StringIO()),
+            redirect_stderr(StringIO()),
+        ):
+            with self.assertRaises(OSError) as raised:
+                main.main()
+
+        self.assertEqual(raised.exception.errno, errno.EACCES)
 
     @patch("main.resolve_ipv4", return_value=("192.0.2.1",))
     @patch("main._run_probe_jobs", side_effect=KeyboardInterrupt)

@@ -1,6 +1,7 @@
 """Entry point for the network scanner."""
 
 import argparse
+import errno
 import ipaddress
 import logging
 import socket
@@ -32,6 +33,11 @@ logger = logging.getLogger(__name__)
 
 Probe = Callable[[str, int, float], ScanResult]
 ProbeOutcome = tuple[str, int, ScanResult | Exception]
+
+_FILE_DESCRIPTOR_ERROR = (
+    "error: too many open files during scan; reduce --concurrency or increase "
+    "the file descriptor limit (ulimit -n)"
+)
 
 
 def _run_probe_jobs(
@@ -221,6 +227,12 @@ def main() -> int:
             probe, jobs, args.timeout, concurrency
         ):
             if isinstance(outcome, Exception):
+                if isinstance(outcome, OSError) and outcome.errno in {
+                    errno.EMFILE,
+                    errno.ENFILE,
+                }:
+                    print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+                    return 1
                 probe_failed = True
                 print(
                     f"error: {args.mode.upper()}/{port} probe worker failed "
@@ -244,6 +256,11 @@ def main() -> int:
                     print(f"  reason: {result.reason}")
                 if result.detail:
                     print(f"  detail: {result.detail}")
+    except OSError as exc:
+        if exc.errno not in {errno.EMFILE, errno.ENFILE}:
+            raise
+        print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+        return 1
     except KeyboardInterrupt:
         print("\nscan interrupted", file=sys.stderr)
         return 130
