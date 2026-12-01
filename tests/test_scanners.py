@@ -1,5 +1,6 @@
 """Behavior tests for CLI validation and TCP/UDP probe outcomes."""
 
+from pathlib import Path
 import socket
 import sys
 import unittest
@@ -121,6 +122,20 @@ class ParserTests(unittest.TestCase):
     def test_os_fingerprint_option_is_opt_in(self):
         self.assertFalse(self.parse("192.168.1.1").os_fingerprint)
         self.assertTrue(self.parse("192.168.1.1", "--os-fingerprint").os_fingerprint)
+
+
+class DocumentationTests(unittest.TestCase):
+    def test_readme_warns_about_udp_amplification_and_authorized_scope(self):
+        readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(
+            encoding="utf-8"
+        )
+        limitations = readme.split("## Interpretação e limitações", 1)[1].split(
+            "## Testes", 1
+        )[0]
+        self.assertIn("amplif", limitations.lower())
+        for service in ("DNS", "NTP", "memcached"):
+            self.assertIn(service, limitations)
+        self.assertIn("autorizad", limitations.lower())
 
 
 class TcpProbeTests(unittest.TestCase):

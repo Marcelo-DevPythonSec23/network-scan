@@ -262,6 +262,10 @@ saída que justifiquem essa responsabilidade.
   pode ser `timeout`, sem alterar o estado UDP.
 - O probe UDP envia um datagrama vazio. Alguns serviços ignoram esse pacote ou
   esperam uma mensagem específica, então a ausência de resposta é comum.
+- Probes UDP em portas de amplificadores conhecidos, como DNS, NTP e memcached,
+  podem gerar respostas e um volume de tráfego desproporcional ao datagrama
+  enviado (amplificação). Execute esses probes somente contra alvos e portas
+  dentro de um escopo explicitamente autorizado.
 - A fonte externa é o [registro de nomes de serviços e portas da IANA](https://www.iana.org/assignments/service-names-port-numbers).
   Ele oferece CSV, XML, HTML e texto simples, mas não uma API REST; o cliente usa o CSV oficial
   e não roda durante um scan. Os registros de protocolo da IANA podem ser
