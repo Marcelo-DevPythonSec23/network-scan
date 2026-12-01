@@ -44,6 +44,8 @@ from assessment.finding import Finding, FindingSeverity
 from assessment.security import assess_security
 from plugins.engine import PluginEngine, PluginExecutionError, PluginPermissionError
 from plugins.registry import registry as plugin_registry
+from vuln.vulnerability import Vulnerability, VulnSeverity
+from vuln.checks import assess_vulnerabilities
 from traffic.pcap import read_pcap, PcapReadError
 from traffic.decoders import decode_packet
 from traffic.filters import (
@@ -1282,6 +1284,224 @@ def _run_traffic(args: argparse.Namespace) -> int:
     return 2
 
 
+def _run_vuln(args: argparse.Namespace) -> int:
+    """Run passive vulnerability assessment checks."""
+    try:
+        addresses = resolve_ipv4(args.target)
+    except (socket.gaierror, OSError) as exc:
+        print(f"error: could not resolve {args.target}: {exc}", file=sys.stderr)
+        return 2
+
+    if not addresses:
+        print(f"error: no IPv4 addresses for {args.target}", file=sys.stderr)
+        return 2
+
+    # Portas a usar: explicitas ou do perfil default.
+    ports = args.ports
+    if ports is None:
+        try:
+            with KnowledgeDatabase() as database:
+                repository = PortRepository(database)
+                profiles = repository.get_profiles()
+                if "default" not in profiles:
+                    print(
+                        "error: default profile not available in local knowledge",
+                        file=sys.stderr,
+                    )
+                    return 2
+                ports = tuple(repository.get_ports("default", "tcp"))
+        except (OSError, sqlite3.Error, ValueError) as exc:
+            print(f"error: could not read local port knowledge: {exc}", file=sys.stderr)
+            return 2
+
+    if not ports:
+        print("error: no ports to assess for vulnerabilities", file=sys.stderr)
+        return 2
+
+    worker_failed = False
+    scan_results: list[tuple[str, int, ScanResult]] = []
+    service_results: list[tuple[str, int, ServiceIdentification]] = []
+    http_results: list[tuple[str, int, HttpObservation]] = []
+    os_results: list[tuple[str, OSFingerprint]] = []
+
+    # --- Varredura de portas ------------------------------------------
+    try:
+        for address in addresses:
+            for port in ports:
+                try:
+                    result = scan_port(address, port, args.timeout)
+                    scan_results.append((address, port, result))
+                except OSError as exc:
+                    if exc.errno in {errno.EMFILE, errno.ENFILE}:
+                        print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+                        return 1
+                    worker_failed = True
+    except OSError as exc:
+        if exc.errno not in {errno.EMFILE, errno.ENFILE}:
+            raise
+        print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+        return 1
+
+    # --- Identificação de serviços ------------------------------------
+    open_ports = [
+        (address, port) for address, port, result in scan_results
+        if result.state == "open"
+    ]
+    if open_ports:
+        try:
+            for job, outcome in _run_ordered_jobs(
+                lambda item: identify_service(item[0], item[1], args.timeout),
+                open_ports,
+                args.concurrency,
+            ):
+                address, port = job
+                if isinstance(outcome, Exception):
+                    if isinstance(outcome, OSError) and outcome.errno in {
+                        errno.EMFILE,
+                        errno.ENFILE,
+                    }:
+                        print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+                        return 1
+                    worker_failed = True
+                    continue
+                service_results.append((address, port, outcome))
+        except OSError as exc:
+            if exc.errno not in {errno.EMFILE, errno.ENFILE}:
+                raise
+            print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+            return 1
+
+    # --- Observação HTTP (opcional) -----------------------------------
+    if args.include_http:
+        http_ports = [80, 443]
+        http_jobs = [(address, port) for address in addresses for port in http_ports]
+        try:
+            for job, outcome in _run_ordered_jobs(
+                lambda item: observe_http(
+                    item[0],
+                    item[1],
+                    tls=(item[1] == 443),
+                    path="/",
+                    timeout=args.timeout,
+                ),
+                http_jobs,
+                args.concurrency,
+            ):
+                address, port = job
+                if isinstance(outcome, Exception):
+                    if isinstance(outcome, OSError) and outcome.errno in {
+                        errno.EMFILE,
+                        errno.ENFILE,
+                    }:
+                        print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+                        return 1
+                    worker_failed = True
+                    continue
+                http_results.append((address, port, outcome))
+        except OSError as exc:
+            if exc.errno not in {errno.EMFILE, errno.ENFILE}:
+                raise
+            print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+            return 1
+
+    # --- Fingerprint de SO (opcional) ---------------------------------
+    if args.include_os_fingerprint:
+        os_port = ports[0] if ports else 80
+        for address in addresses:
+            try:
+                assessment = assess_os(address, os_port, args.timeout)
+                os_results.append((address, assessment))
+            except OSError as exc:
+                if exc.errno in {errno.EMFILE, errno.ENFILE}:
+                    print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+                    return 1
+                worker_failed = True
+
+    # --- Avaliação de vulnerabilidades --------------------------------
+    vulns: list[Vulnerability] = []
+    for address in addresses:
+        addr_scan = [(a, p, r) for a, p, r in scan_results if a == address]
+        addr_service = [(a, p, s) for a, p, s in service_results if a == address]
+        addr_http = [(a, p, h) for a, p, h in http_results if a == address]
+        addr_os = [(a, o) for a, o in os_results if a == address]
+        vulns.extend(
+            assess_vulnerabilities(address, addr_scan, addr_service, addr_http, addr_os)
+        )
+
+    # --- Saída --------------------------------------------------------
+    output_format = getattr(args, "format", "text")
+    verbose = getattr(args, "verbose", False)
+
+    if output_format == "json":
+        import json
+
+        data = [
+            {
+                "vuln_id": v.vuln_id,
+                "cve_id": v.cve_id,
+                "target": v.target,
+                "port": v.port,
+                "protocol": v.protocol,
+                "title": v.title,
+                "description": v.description,
+                "severity": v.severity,
+                "confidence": v.confidence,
+                "evidence": v.evidence,
+                "recommendation": v.recommendation,
+                "references": list(v.references),
+                "timestamp": v.timestamp,
+            }
+            for v in vulns
+        ]
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+    elif output_format == "csv":
+        print(
+            "vuln_id,cve_id,target,port,protocol,title,description,"
+            "severity,confidence,evidence,recommendation,references,timestamp"
+        )
+        for v in vulns:
+            print(
+                ",".join(
+                    [
+                        v.vuln_id,
+                        v.cve_id or "",
+                        v.target,
+                        str(v.port) if v.port is not None else "",
+                        v.protocol or "",
+                        v.title.replace(",", ";"),
+                        v.description.replace(",", ";"),
+                        v.severity,
+                        v.confidence,
+                        v.evidence.replace(",", ";"),
+                        v.recommendation.replace(",", ";"),
+                        ";".join(v.references),
+                        v.timestamp,
+                    ]
+                )
+            )
+    else:
+        for vuln in vulns:
+            severity_tag = vuln.severity.upper()
+            port_str = f":{vuln.port}" if vuln.port is not None else ""
+            print(
+                f"[{severity_tag}] {vuln.vuln_id} ({vuln.target}{port_str}): "
+                f"{vuln.title}"
+            )
+            if verbose or vuln.severity in {"high", "critical", "medium"}:
+                print(f"    {vuln.description}")
+                print(f"    Evidence: {vuln.evidence}")
+                print(f"    Recommendation: {vuln.recommendation}")
+                if vuln.references:
+                    print(f"    References: {'; '.join(vuln.references)}")
+                print()
+
+    print(
+        f"Vulnerabilities: {len(vulns)} total",
+        file=sys.stderr,
+    )
+    return 1 if worker_failed else 0
+
+
 def _run_profiles(args: argparse.Namespace) -> int:
     """List, inspect or edit local port profiles."""
     action = args.profile_action
@@ -1508,6 +1728,9 @@ def main() -> int:
     if command == "traffic":
         logger.info("running traffic command: %s", getattr(args, "traffic_command", None))
         return _run_traffic(args)
+    if command == "vuln":
+        logger.info("running vulnerability assessment for %s", args.target)
+        return _run_vuln(args)
     if command == "profiles":
         logger.info("administering local profiles: %s", args.profile_action)
         return _run_profiles(args)

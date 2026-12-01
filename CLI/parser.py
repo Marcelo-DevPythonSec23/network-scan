@@ -666,6 +666,56 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
         help="maximum number of packets to capture (default: 1000)",
     )
 
+    vuln = commands.add_parser(
+        "vuln",
+        help="run passive vulnerability assessment checks",
+        description=(
+            "Run passive vulnerability assessment checks on scan, service "
+            "identification, HTTP observation and OS fingerprinting results. "
+            "Checks cover outdated software, obsolete TLS versions, exposed "
+            "administration interfaces, service version disclosure and HTTPS "
+            "without certificate validation. No exploitation is performed."
+        ),
+    )
+    vuln.add_argument(
+        "target", type=_target, help="IPv4 address or hostname (not a URL)"
+    )
+    vuln.add_argument(
+        "--ports", type=_port_list, default=None, metavar="PORTS",
+        help=(
+            "comma-separated TCP ports to assess (at most 32; default: "
+            "the ports from the default profile)"
+        ),
+    )
+    vuln.add_argument(
+        "--timeout", type=_discovery_timeout, default=2.0,
+        help=(
+            "connect/read timeout in seconds (default: 2; at most "
+            f"{MAX_DISCOVERY_TIMEOUT:g})"
+        ),
+    )
+    vuln.add_argument(
+        "--concurrency", type=_concurrency, default=DEFAULT_CONCURRENCY,
+        metavar="N",
+        help=(
+            f"maximum concurrent probes, 1-{MAX_CONCURRENCY} "
+            f"(default: {DEFAULT_CONCURRENCY})"
+        ),
+    )
+    vuln.add_argument(
+        "--include-http", action="store_true",
+        help="also run HTTP/HTTPS observation on ports 80/443",
+    )
+    vuln.add_argument(
+        "--include-os-fingerprint", action="store_true",
+        help="also run passive OS fingerprinting on discovered hosts",
+    )
+    vuln.add_argument(
+        "-v", "--verbose", action="store_true",
+        help="show all vulnerabilities including informational ones",
+    )
+    _add_output_format(vuln)
+
     tcp_client = commands.add_parser("connect", help="connect to a TCP endpoint")
     tcp_client.add_argument("host", type=_target, help="IPv4 address or hostname")
     tcp_client.add_argument("port", type=_port)
@@ -711,7 +761,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     arguments = list(sys.argv[1:] if argv is None else argv)
     subcommands = {
         "discover", "services", "http", "topology", "security", "plugins",
-        "traffic", "profiles", "knowledge", "connect", "listen",
+        "traffic", "vuln", "profiles", "knowledge", "connect", "listen",
         "udp-connect", "udp-listen",
     }
     if arguments and arguments[0] in subcommands:

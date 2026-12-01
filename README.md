@@ -431,6 +431,47 @@ confiança (`confirmed`/`probable`/`possible`/`inconclusive`), evidência,
 recomendação e limitações. Nenhum achado afirma vulnerabilidade confirmada
 sem evidência suficiente.
 
+## Avaliação de vulnerabilidades
+
+O comando `vuln` executa verificações passivas de vulnerabilidade sobre os
+resultados de `scan`, `services`, `http` e `--os-fingerprint`. Nenhuma
+exploração ou validação ativa de exploração é realizada.
+
+```bash
+python3 main.py vuln 192.0.2.10 --ports 22,80,443 --timeout 2
+python3 main.py vuln 192.0.2.10 --include-http --include-os-fingerprint -v
+python3 main.py vuln 192.0.2.10 --format json | jq .
+```
+
+| Argumento | Função |
+|---|---|
+| `target` | IPv4 ou hostname (não aceita CIDR nem URL). |
+| `--ports` | Lista de portas TCP para avaliar (até 32; padrão: portas do perfil `default`). |
+| `--timeout` | Timeout por probe em segundos (padrão 2; máximo 300). |
+| `--concurrency` | Máximo de probes simultâneos (1–128; padrão 10). |
+| `--include-http` | Executa também observação HTTP/HTTPS nas portas 80/443. |
+| `--include-os-fingerprint` | Executa também fingerprint passivo de SO nos hosts descobertos. |
+| `-v`, `--verbose` | Mostra todas as vulnerabilidades, incluindo as de nível informativo. |
+| `--format` | `text` (padrão), `json` ou `csv`. JSON/CSV em stdout, resumo em stderr. |
+
+Verificações executadas:
+
+- **OpenSSH desatualizado** (`VULN-OLD-SSH`): banner SSH indicando versão antiga
+  (possível, não confirmado).
+- **Versão TLS obsoleta** (`VULN-OBSOLETE-TLS`): SSLv2, SSLv3, TLS 1.0 ou TLS 1.1
+  em uso (alta severidade para SSLv2/SSLv3, média para TLS 1.0/1.1).
+- **Interface de administração exposta** (`VULN-ADMIN-EXPOSED`): porta de
+  administração (8080, 8443, 10000, 3389, 5900, 27017, 6379, etc.) aberta.
+- **HTTPS sem validação de certificado** (`VULN-HTTPS-NO-CERT`): resposta HTTPS
+  observada, mas o scanner não valida a cadeia TLS por design.
+- **Divulgação de versão de serviço** (`VULN-VERSION-DISCLOSE`): banner revela
+  número de versão do serviço.
+
+Cada vulnerabilidade registra severidade (`info`/`low`/`medium`/`high`/
+`critical`), confiança (`confirmed`/`probable`/`possible`/`inconclusive`),
+evidência, recomendação e referências. Nenhuma vulnerabilidade afirma exploração
+confirmada sem evidência de validação ativa.
+
 ## Sistema de scripts e plugins
 
 O comando `plugins` gerencia e executa scripts/plugins inspirados conceitualmente
@@ -791,12 +832,12 @@ identificação de serviços por banner passivo (comando `services`), observaç�
 HTTP/HTTPS por requisição `HEAD` (comando `http`), saída estruturada JSON/CSV
 (`--format`), fingerprint de sistema operacional (`--os-fingerprint`),
 topologia/inventário (comando `topology`), avaliação de segurança
-(comando `security`), sistema de scripts/plugins (comando `plugins`) e captura
-e análise de tráfego (comando `traffic`).
+(comando `security`), sistema de scripts/plugins (comando `plugins`), captura
+e análise de tráfego (comando `traffic`) e avaliação de vulnerabilidades
+(comando `vuln`).
 
 1. Versionar o schema da saída estruturada quando houver consumidores estáveis.
-2. Avaliação avançada de vulnerabilidades (CVE, verificações especializadas).
-3. Inteligência e relatórios técnicos.
+2. Inteligência e relatórios técnicos.
 
 O roadmap é uma direção de trabalho; itens futuros não fazem parte da versão
 atual.
