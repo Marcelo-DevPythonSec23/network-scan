@@ -431,6 +431,55 @@ confiança (`confirmed`/`probable`/`possible`/`inconclusive`), evidência,
 recomendação e limitações. Nenhum achado afirma vulnerabilidade confirmada
 sem evidência suficiente.
 
+## Sistema de scripts e plugins
+
+O comando `plugins` gerencia e executa scripts/plugins inspirados conceitualmente
+no NSE do Nmap. Plugins são módulos Python que expõem um manifesto (`MANIFEST`)
+e uma função de execução (`run`). A execução é controlada com permissões,
+timeouts, limites de concorrência e isolamento de falhas.
+
+```bash
+python3 main.py plugins categories
+python3 main.py plugins list
+python3 main.py plugins run example.banner_check --param target=127.0.0.1 --param port=22 --permission network_scan
+python3 main.py plugins run example.banner_check --format json
+```
+
+### Subcomandos
+
+| Subcomando | Função |
+|---|---|
+| `categories` | Lista categorias de plugin com requisitos e limites |
+| `list` | Lista plugins disponíveis (opcionalmente filtrados por `--category`) |
+| `run IDENTIFIER` | Executa um plugin com parâmetros `--param KEY=VALUE` |
+
+### Categorias de plugin
+
+| Categoria | Requer autorização | Requer confirmação | Concorrência máx. | Timeout |
+|---|---|---|---|---|
+| discovery | Não | Não | 128 | 1s–300s |
+| audit | Não | Não | 32 | 5s–60s |
+| vuln | Sim | Não | 16 | 10s–60s |
+| auth_audit | Sim | Sim | 4 | 15s–120s |
+| protocol | Não | Não | 32 | 5s–60s |
+| forensics | Não | Não | 16 | 10s–60s |
+| intrusive | Sim | Sim | 2 | 30s–300s |
+
+### Contrato de plugin
+
+Todo plugin deve expor:
+
+- `MANIFEST`: um `PluginManifest` com identificador, nome, versão, autor,
+  descrição, categoria, compatibilidade, parâmetros, requisitos, permissões,
+  limites operacionais, tipo de execução e formato de resultado.
+- `run(params)`: função que recebe os parâmetros validados e retorna o resultado.
+
+Plugins são carregados de um diretório com `plugins.load_from_directory()`.
+Nenhum plugin tem acesso irrestrito ao sistema operacional; permissões são
+validadas antes da execução.
+
+Exemplo de plugin em `examples/plugins/example_banner_check.py`.
+
 ## Comunicação de rede
 
 Os comandos de comunicação trocam bytes diretamente e são separados dos probes
@@ -694,14 +743,13 @@ administração de perfis/registros locais (comandos `profiles` e `knowledge`),
 identificação de serviços por banner passivo (comando `services`), observações
 HTTP/HTTPS por requisição `HEAD` (comando `http`), saída estruturada JSON/CSV
 (`--format`), fingerprint de sistema operacional (`--os-fingerprint`),
-topologia/inventário (comando `topology`) e avaliação de segurança
-(comando `security`).
+topologia/inventário (comando `topology`), avaliação de segurança
+(comando `security`) e sistema de scripts/plugins (comando `plugins`).
 
 1. Versionar o schema da saída estruturada quando houver consumidores estáveis.
-2. Sistema de scripts e plugins (inspirado em NSE).
-3. Captura e análise de tráfego (PCAP/PCAPNG).
-4. Avaliação avançada de vulnerabilidades.
-5. Inteligência e relatórios técnicos.
+2. Captura e análise de tráfego (PCAP/PCAPNG).
+3. Avaliação avançada de vulnerabilidades (CVE, verificações especializadas).
+4. Inteligência e relatórios técnicos.
 
 O roadmap é uma direção de trabalho; itens futuros não fazem parte da versão
 atual.

@@ -548,6 +548,60 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
     )
     _add_output_format(security)
 
+    plugins = commands.add_parser(
+        "plugins",
+        help="manage and run scripts/plugins",
+        description=(
+            "List, inspect and run scripts/plugins. Plugins are Python modules "
+            "that expose a manifest and a run function. Execution is controlled "
+            "with permissions, timeouts and failure isolation."
+        ),
+    )
+    plugin_cmd = plugins.add_subparsers(dest="plugin_command")
+
+    plugin_list = plugin_cmd.add_parser(
+        "list",
+        help="list available plugins",
+    )
+    plugin_list.add_argument(
+        "--category", choices=("discovery", "audit", "vuln", "auth_audit", "protocol", "forensics", "intrusive"),
+        help="filter plugins by category",
+    )
+
+    plugin_categories = plugin_cmd.add_parser(
+        "categories",
+        help="list plugin categories",
+    )
+
+    plugin_run = plugin_cmd.add_parser(
+        "run",
+        help="run a plugin",
+    )
+    plugin_run.add_argument(
+        "identifier", help="plugin identifier",
+    )
+    plugin_run.add_argument(
+        "--param", action="append", default=[], metavar="KEY=VALUE",
+        help="plugin parameter (can be repeated)",
+    )
+    plugin_run.add_argument(
+        "--authorized", action="store_true",
+        help="grant authorization for authorization-required categories",
+    )
+    plugin_run.add_argument(
+        "--permission", action="append", default=[], metavar="PERM",
+        help="grant permission (can be repeated)",
+    )
+    plugin_run.add_argument(
+        "--timeout", type=float,
+        help="execution timeout in seconds",
+    )
+    plugin_run.add_argument(
+        "-v", "--verbose", action="store_true",
+        help="show detailed plugin output",
+    )
+    _add_output_format(plugins)
+
     tcp_client = commands.add_parser("connect", help="connect to a TCP endpoint")
     tcp_client.add_argument("host", type=_target, help="IPv4 address or hostname")
     tcp_client.add_argument("port", type=_port)
@@ -592,8 +646,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse a subcommand (discover/communication) or the scan CLI."""
     arguments = list(sys.argv[1:] if argv is None else argv)
     subcommands = {
-        "discover", "services", "http", "topology", "security", "profiles",
-        "knowledge", "connect", "listen", "udp-connect", "udp-listen",
+        "discover", "services", "http", "topology", "security", "plugins",
+        "profiles", "knowledge", "connect", "listen", "udp-connect", "udp-listen",
     }
     if arguments and arguments[0] in subcommands:
         return _parse_communication_args(arguments)
