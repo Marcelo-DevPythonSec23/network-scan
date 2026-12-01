@@ -36,6 +36,10 @@ class KnowledgeDatabase:
         if self.path != ":memory:":
             Path(self.path).expanduser().parent.mkdir(parents=True, exist_ok=True)
             self.path = str(Path(self.path).expanduser())
+            # Create the database atomically with owner-only permissions instead
+            # of letting SQLite apply the process umask to its default 0666 mode.
+            descriptor = os.open(self.path, os.O_RDWR | os.O_CREAT, 0o600)
+            os.close(descriptor)
 
         self.connection = sqlite3.connect(self.path)
         self.connection.execute("PRAGMA foreign_keys = ON")

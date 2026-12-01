@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 import sqlite3
+import stat
 import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
@@ -189,6 +190,18 @@ class DatabasePathTests(unittest.TestCase):
             finally:
                 os.chdir(previous_directory)
             self.assertTrue((root / "relative" / "knowledge.sqlite3").is_file())
+
+    def test_new_database_file_has_owner_only_permissions(self):
+        with tempfile.TemporaryDirectory() as temp_directory:
+            database_path = Path(temp_directory) / "knowledge.sqlite3"
+            with patch.dict(
+                os.environ, {"NETWORK_SCANNER_DB_PATH": str(database_path)}
+            ):
+                with KnowledgeDatabase():
+                    pass
+
+            mode = stat.S_IMODE(database_path.stat().st_mode)
+            self.assertEqual(mode, 0o600)
 
 
 class PortRepositoryTests(unittest.TestCase):
