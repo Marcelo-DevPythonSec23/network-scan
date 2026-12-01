@@ -716,6 +716,110 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
     )
     _add_output_format(vuln)
 
+    report = commands.add_parser(
+        "report",
+        help="generate technical reports and inventory",
+        description=(
+            "Generate technical reports consolidating results from multiple "
+            "scanner executions. Includes asset inventory, findings summary, "
+            "vulnerability summary and execution history."
+        ),
+    )
+    report_cmd = report.add_subparsers(dest="report_command")
+
+    report_generate = report_cmd.add_parser(
+        "generate",
+        help="generate a technical report",
+    )
+    report_generate.add_argument(
+        "--report-id", default="report-1",
+        help="report identifier (default: report-1)",
+    )
+    report_generate.add_argument(
+        "--title", default="Network Scanner Technical Report",
+        help="report title (default: 'Network Scanner Technical Report')",
+    )
+    report_generate.add_argument(
+        "--target", type=_target,
+        help="target to include in the report",
+    )
+    report_generate.add_argument(
+        "--ports", type=_port_list, default=None, metavar="PORTS",
+        help=(
+            "comma-separated TCP ports to probe (at most 32; default: "
+            "the ports from the default profile)"
+        ),
+    )
+    report_generate.add_argument(
+        "--timeout", type=_discovery_timeout, default=2.0,
+        help=(
+            "connect/read timeout in seconds (default: 2; at most "
+            f"{MAX_DISCOVERY_TIMEOUT:g})"
+        ),
+    )
+    report_generate.add_argument(
+        "--concurrency", type=_concurrency, default=DEFAULT_CONCURRENCY,
+        metavar="N",
+        help=(
+            f"maximum concurrent probes, 1-{MAX_CONCURRENCY} "
+            f"(default: {DEFAULT_CONCURRENCY})"
+        ),
+    )
+    report_generate.add_argument(
+        "--include-http", action="store_true",
+        help="also run HTTP/HTTPS observation on ports 80/443",
+    )
+    report_generate.add_argument(
+        "--include-os-fingerprint", action="store_true",
+        help="also run passive OS fingerprinting on discovered hosts",
+    )
+    report_generate.add_argument(
+        "--include-security", action="store_true",
+        help="also run security assessment checks",
+    )
+    report_generate.add_argument(
+        "--include-vuln", action="store_true",
+        help="also run vulnerability assessment checks",
+    )
+    report_generate.add_argument(
+        "-v", "--verbose", action="store_true",
+        help="show detailed report output",
+    )
+    _add_output_format(report_generate)
+
+    report_inventory = report_cmd.add_parser(
+        "inventory",
+        help="show asset inventory summary",
+    )
+    report_inventory.add_argument(
+        "--target", type=_target,
+        help="target to include in the inventory",
+    )
+    report_inventory.add_argument(
+        "--ports", type=_port_list, default=None, metavar="PORTS",
+        help=(
+            "comma-separated TCP ports to probe (at most 32; default: "
+            "the ports from the default profile)"
+        ),
+    )
+    report_inventory.add_argument(
+        "--timeout", type=_discovery_timeout, default=2.0,
+        help=(
+            "connect/read timeout in seconds (default: 2; at most "
+            f"{MAX_DISCOVERY_TIMEOUT:g})"
+        ),
+    )
+    report_inventory.add_argument(
+        "--concurrency", type=_concurrency, default=DEFAULT_CONCURRENCY,
+        metavar="N",
+        help=(
+            f"maximum concurrent probes, 1-{MAX_CONCURRENCY} "
+            f"(default: {DEFAULT_CONCURRENCY})"
+        ),
+    )
+    _add_output_format(report_inventory)
+
+
     tcp_client = commands.add_parser("connect", help="connect to a TCP endpoint")
     tcp_client.add_argument("host", type=_target, help="IPv4 address or hostname")
     tcp_client.add_argument("port", type=_port)
@@ -761,8 +865,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     arguments = list(sys.argv[1:] if argv is None else argv)
     subcommands = {
         "discover", "services", "http", "topology", "security", "plugins",
-        "traffic", "vuln", "profiles", "knowledge", "connect", "listen",
-        "udp-connect", "udp-listen",
+        "traffic", "vuln", "report", "profiles", "knowledge", "connect",
+        "listen", "udp-connect", "udp-listen",
     }
     if arguments and arguments[0] in subcommands:
         return _parse_communication_args(arguments)

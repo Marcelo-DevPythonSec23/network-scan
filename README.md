@@ -472,6 +472,48 @@ Cada vulnerabilidade registra severidade (`info`/`low`/`medium`/`high`/
 evidência, recomendação e referências. Nenhuma vulnerabilidade afirma exploração
 confirmada sem evidência de validação ativa.
 
+## Relatório técnico e inventário de ativos
+
+O comando `report` consolida resultados de múltiplas execuções do scanner em
+relatórios técnicos com inventário de ativos, resumo de achados, vulnerabilidades
+e histórico de execuções.
+
+```bash
+python3 main.py report inventory --target 192.0.2.10 --ports 22,80,443 --timeout 2
+python3 main.py report generate --target 192.0.2.10 --include-security --include-vuln -v
+python3 main.py report generate --report-id report-2026-12 --format json | jq .
+```
+
+### Subcomandos
+
+| Subcomando | Função |
+|---|---|
+| `generate` | Gera um relatório técnico consolidado |
+| `inventory` | Exibe resumo do inventário de ativos |
+
+### Opções do `report generate`
+
+| Opção | Função |
+|---|---|
+| `--report-id ID` | Identificador do relatório (padrão: report-1) |
+| `--title TÍTULO` | Título do relatório (padrão: "Network Scanner Technical Report") |
+| `--target` | IPv4 ou hostname para incluir no relatório |
+| `--ports` | Lista de portas TCP para probing (até 32; padrão: perfil `default`) |
+| `--timeout` | Timeout por probe em segundos (padrão 2; máximo 300) |
+| `--concurrency` | Máximo de probes simultâneos (1–128; padrão 10) |
+| `--include-http` | Executa também observação HTTP/HTTPS nas portas 80/443 |
+| `--include-os-fingerprint` | Executa também fingerprint passivo de SO |
+| `--include-security` | Executa também verificações de segurança |
+| `--include-vuln` | Executa também verificações de vulnerabilidade |
+| `-v`, `--verbose` | Mostra saída detalhada do relatório |
+| `--format` | text (padrão), json ou csv |
+
+### Inventário de ativos
+
+O inventário consolida ativos observados em múltiplas execuções, agregando
+serviços, portas abertas, informações de SO e contagem de observações por
+endereço IP.
+
 ## Sistema de scripts e plugins
 
 O comando `plugins` gerencia e executa scripts/plugins inspirados conceitualmente
@@ -833,11 +875,10 @@ HTTP/HTTPS por requisição `HEAD` (comando `http`), saída estruturada JSON/CSV
 (`--format`), fingerprint de sistema operacional (`--os-fingerprint`),
 topologia/inventário (comando `topology`), avaliação de segurança
 (comando `security`), sistema de scripts/plugins (comando `plugins`), captura
-e análise de tráfego (comando `traffic`) e avaliação de vulnerabilidades
-(comando `vuln`).
+e análise de tráfego (comando `traffic`), avaliação de vulnerabilidades
+(comando `vuln`) e relatório técnico/inventário de ativos (comando `report`).
 
 1. Versionar o schema da saída estruturada quando houver consumidores estáveis.
-2. Inteligência e relatórios técnicos.
 
 O roadmap é uma direção de trabalho; itens futuros não fazem parte da versão
 atual.
