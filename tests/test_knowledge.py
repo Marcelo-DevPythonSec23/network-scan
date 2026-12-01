@@ -6,8 +6,10 @@ import sqlite3
 import stat
 import tempfile
 import unittest
+import urllib.request
 from unittest.mock import MagicMock, patch
 
+import knowledge.api
 from knowledge.api import (
     IANA_CSV_URL,
     REQUEST_TIMEOUT_SECONDS,
@@ -20,65 +22,98 @@ from knowledge.models import PortEntry
 from knowledge.repository import PortRepository
 
 
+def _iana_response(build_opener, body: bytes, final_url: str = IANA_CSV_URL):
+    response = MagicMock()
+    response.__enter__.return_value = response
+    response.headers = {"Content-Length": str(len(body))}
+    response.read.return_value = body
+    response.geturl.return_value = final_url
+    build_opener.return_value.open.return_value = response
+    return response
+
+
 class IanaCsvTests(unittest.TestCase):
+    @patch("knowledge.api.urllib.request.build_opener")
     @patch("knowledge.api.urllib.request.urlopen")
-    def test_fetch_uses_bounded_timeout_and_parses_registry(self, urlopen):
+    def test_fetch_rejects_cross_origin_redirects(self, urlopen, build_opener):
         body = (
             b"Service Name,Port Number,Transport Protocol,Description\n"
             b"https,443,tcp,HTTP over TLS\n"
         )
-        response = MagicMock()
-        response.__enter__.return_value = response
-        response.headers = {"Content-Length": str(len(body))}
-        response.read.return_value = body
-        urlopen.return_value = response
+        for destination in (
+            "http://localhost/redirected",
+            "https://malicious.example/redirected",
+        ):
+            with self.subTest(destination=destination):
+                response = _iana_response(build_opener, body, destination)
+                urlopen.return_value = response
+                with self.assertRaisesRegex(KnowledgeSourceError, "origin"):
+                    fetch_iana_ports()
+
+    def test_redirect_handler_rejects_cross_origin_and_accepts_same_host(self):
+        handler = knowledge.api._IanaRedirectHandler()
+        request = urllib.request.Request(IANA_CSV_URL)
+        for destination in ("http://localhost/", "https://malicious.example/"):
+            with self.subTest(destination=destination):
+                with self.assertRaisesRegex(KnowledgeSourceError, "origin"):
+                    handler.redirect_request(
+                        request, None, 302, "Found", {}, destination
+                    )
+
+        redirected = handler.redirect_request(
+            request, None, 302, "Found", {}, "/assignments/updated.csv"
+        )
+        self.assertEqual(
+            redirected.full_url, "https://www.iana.org/assignments/updated.csv"
+        )
+
+    @patch("knowledge.api.urllib.request.build_opener")
+    def test_fetch_uses_bounded_timeout_and_parses_registry(self, build_opener):
+        body = (
+            b"Service Name,Port Number,Transport Protocol,Description\n"
+            b"https,443,tcp,HTTP over TLS\n"
+        )
+        _iana_response(build_opener, body)
 
         self.assertEqual(
             fetch_iana_ports(),
             (PortEntry(443, "tcp", "https", "HTTP over TLS"),),
         )
-        request = urlopen.call_args.args[0]
+        open_call = build_opener.return_value.open.call_args
+        request = open_call.args[0]
         self.assertEqual(request.full_url, IANA_CSV_URL)
-        self.assertEqual(urlopen.call_args.kwargs["timeout"], REQUEST_TIMEOUT_SECONDS)
+        self.assertEqual(open_call.kwargs["timeout"], REQUEST_TIMEOUT_SECONDS)
 
-    @patch("knowledge.api.urllib.request.urlopen")
-    def test_fetch_rejects_incomplete_response(self, urlopen):
-        response = MagicMock()
-        response.__enter__.return_value = response
+    @patch("knowledge.api.urllib.request.build_opener")
+    def test_fetch_rejects_incomplete_response(self, build_opener):
+        response = _iana_response(build_opener, b"short")
         response.headers = {"Content-Length": "20"}
-        response.read.return_value = b"short"
-        urlopen.return_value = response
 
         with self.assertRaises(KnowledgeSourceError):
             fetch_iana_ports()
 
-    @patch("knowledge.api.urllib.request.urlopen")
-    def test_fetch_rejects_oversized_response(self, urlopen):
-        response = MagicMock()
-        response.__enter__.return_value = response
+    @patch("knowledge.api.urllib.request.build_opener")
+    def test_fetch_rejects_oversized_response(self, build_opener):
+        body = b"x" * (16 * 1024 * 1024 + 2)
+        response = _iana_response(build_opener, body)
         response.headers = {}
-        # Returns 16MB + 2 bytes
-        response.read.return_value = b"x" * (16 * 1024 * 1024 + 2)
-        urlopen.return_value = response
 
         with self.assertRaises(KnowledgeSourceError) as raised:
             fetch_iana_ports()
         self.assertIn("exceeds the size limit", str(raised.exception))
 
-    @patch("knowledge.api.urllib.request.urlopen")
-    def test_fetch_rejects_invalid_content_length(self, urlopen):
-        response = MagicMock()
-        response.__enter__.return_value = response
+    @patch("knowledge.api.urllib.request.build_opener")
+    def test_fetch_rejects_invalid_content_length(self, build_opener):
+        response = _iana_response(build_opener, b"body")
         response.headers = {"Content-Length": "not_an_int"}
-        response.read.return_value = b"body"
-        urlopen.return_value = response
 
         with self.assertRaises(KnowledgeSourceError) as raised:
             fetch_iana_ports()
         self.assertIn("invalid Content-Length", str(raised.exception))
 
-    @patch("knowledge.api.urllib.request.urlopen", side_effect=OSError("connection refused"))
-    def test_fetch_translates_os_error(self, _urlopen):
+    @patch("knowledge.api.urllib.request.build_opener")
+    def test_fetch_translates_os_error(self, build_opener):
+        build_opener.return_value.open.side_effect = OSError("connection refused")
         with self.assertRaises(KnowledgeSourceError) as raised:
             fetch_iana_ports()
         self.assertIn("could not download IANA registry", str(raised.exception))

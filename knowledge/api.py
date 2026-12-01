@@ -3,6 +3,7 @@
 import csv
 import io
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from knowledge.models import PortEntry
@@ -22,6 +23,29 @@ class KnowledgeSourceError(Exception):
     """Raised when the upstream registry cannot be downloaded or validated."""
 
 
+def _validate_iana_origin(url: str, *, redirect: bool = False) -> None:
+    """Allow only the HTTPS IANA host, before redirects and after download."""
+    try:
+        parsed = urllib.parse.urlsplit(url)
+        hostname = parsed.hostname
+    except ValueError as exc:
+        raise KnowledgeSourceError(f"IANA URL has an invalid origin: {url!r}") from exc
+    if parsed.scheme.lower() != "https" or hostname != "www.iana.org":
+        subject = "redirect" if redirect else "response"
+        raise KnowledgeSourceError(
+            f"IANA {subject} has a disallowed origin: {url!r}"
+        )
+
+
+class _IanaRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Reject cross-origin redirects before urllib issues another request."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urllib.parse.urljoin(req.full_url, newurl)
+        _validate_iana_origin(target, redirect=True)
+        return super().redirect_request(req, fp, code, msg, headers, target)
+
+
 def fetch_iana_ports() -> tuple[PortEntry, ...]:
     """Download a bounded CSV response, then parse it before touching the DB."""
     request = urllib.request.Request(
@@ -32,7 +56,9 @@ def fetch_iana_ports() -> tuple[PortEntry, ...]:
         },
     )
     try:
-        with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+        opener = urllib.request.build_opener(_IanaRedirectHandler())
+        with opener.open(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+            _validate_iana_origin(response.geturl())
             content_length = response.headers.get("Content-Length")
             body = response.read(MAX_RESPONSE_BYTES + 1)
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
