@@ -205,6 +205,49 @@ class MainTargetFlowTests(unittest.TestCase):
         ):
             self.assertEqual(main.main(), 2)
 
+    def test_non_loopback_listeners_warn_before_binding(self):
+        warning = (
+            "warning: binding to a non-loopback address exposes this listener "
+            "to the network"
+        )
+        for command in ("listen", "udp-listen"):
+            with self.subTest(command=command):
+                args = Namespace(
+                    command=command, bind_address="0.0.0.0", port=4444,
+                    timeout=1.0, connect_timeout=None, receive_timeout=None,
+                )
+                errors = StringIO()
+                stderr_at_bind = []
+                with (
+                    patch("main.tcp_listener") as tcp_listener,
+                    patch("main.udp_listener") as udp_listener,
+                    patch("main.accept_tcp_session") as accept_session,
+                    patch("main.interactive_bridge"),
+                    redirect_stderr(errors),
+                ):
+                    if command == "listen":
+                        listener_factory = tcp_listener
+                        listener = MagicMock()
+                        listener.getsockname.return_value = ("0.0.0.0", 4444)
+                        listener_factory.return_value.__enter__.return_value = listener
+                        session = accept_session.return_value.__enter__.return_value
+                        session.remote_endpoint = ("127.0.0.1", 50000)
+                    else:
+                        listener_factory = udp_listener
+                        session = listener_factory.return_value.__enter__.return_value
+                        session.local_endpoint = ("0.0.0.0", 4444)
+
+                    def record_stderr_at_bind(*_args):
+                        stderr_at_bind.append(errors.getvalue())
+                        return listener_factory.return_value
+
+                    listener_factory.side_effect = record_stderr_at_bind
+                    status = main._run_communication(args)
+
+                self.assertEqual(status, 0)
+                self.assertEqual(stderr_at_bind, [warning + "\n"])
+                listener_factory.assert_called_once_with("0.0.0.0", 4444, 1.0)
+
     def test_communication_errors_are_reported_without_a_traceback(self):
         args = Namespace(
             command="connect", host="127.0.0.1", port=80, timeout=1.0,

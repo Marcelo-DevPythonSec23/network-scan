@@ -1,6 +1,7 @@
 """Entry point for the network scanner."""
 
 import argparse
+import ipaddress
 import logging
 import socket
 import sqlite3
@@ -90,6 +91,14 @@ def update_knowledge() -> int:
 
 def _run_communication(args: argparse.Namespace) -> int:
     """Run one interactive communication mode and translate expected errors."""
+    if args.command in {"listen", "udp-listen"}:
+        bind_address = ipaddress.IPv4Address(args.bind_address)
+        if not bind_address.is_loopback:
+            print(
+                "warning: binding to a non-loopback address exposes this "
+                "listener to the network",
+                file=sys.stderr,
+            )
     connect_timeout = getattr(args, "connect_timeout", None) or args.timeout
     receive_timeout = getattr(args, "receive_timeout", None) or args.timeout
     try:
