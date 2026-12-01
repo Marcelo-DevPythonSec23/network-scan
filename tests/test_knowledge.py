@@ -1,6 +1,9 @@
 """Offline tests for IANA parsing, SQLite persistence, and profile lookup."""
 
+import os
+from pathlib import Path
 import sqlite3
+import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -151,6 +154,41 @@ class IanaCsvTests(unittest.TestCase):
         ).encode()
         with self.assertRaises(KnowledgeSourceError):
             parse_iana_csv(body)
+
+
+class DatabasePathTests(unittest.TestCase):
+    def test_environment_override_rejects_parent_components_without_creating_files(self):
+        with tempfile.TemporaryDirectory() as temp_directory:
+            root = Path(temp_directory)
+            override = root / "new-directory" / ".." / "escaped.sqlite3"
+            with patch.dict(os.environ, {"NETWORK_SCANNER_DB_PATH": str(override)}):
+                with self.assertRaisesRegex(ValueError, r"\.\."):
+                    KnowledgeDatabase()
+
+            self.assertFalse((root / "escaped.sqlite3").exists())
+            self.assertFalse((root / "new-directory").exists())
+
+    def test_environment_override_accepts_absolute_and_relative_paths(self):
+        with tempfile.TemporaryDirectory() as temp_directory:
+            root = Path(temp_directory)
+            absolute_path = root / "absolute" / "knowledge.sqlite3"
+            with patch.dict(os.environ, {"NETWORK_SCANNER_DB_PATH": str(absolute_path)}):
+                with KnowledgeDatabase():
+                    pass
+            self.assertTrue(absolute_path.is_file())
+
+            previous_directory = os.getcwd()
+            try:
+                os.chdir(root)
+                with patch.dict(
+                    os.environ,
+                    {"NETWORK_SCANNER_DB_PATH": "relative/knowledge.sqlite3"},
+                ):
+                    with KnowledgeDatabase():
+                        pass
+            finally:
+                os.chdir(previous_directory)
+            self.assertTrue((root / "relative" / "knowledge.sqlite3").is_file())
 
 
 class PortRepositoryTests(unittest.TestCase):

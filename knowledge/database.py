@@ -13,7 +13,17 @@ def default_database_path() -> Path:
     """Return the per-user database path; allow an override for operations/tests."""
     override = os.environ.get("NETWORK_SCANNER_DB_PATH")
     if override:
-        return Path(override).expanduser()
+        raw_path = Path(override)
+        expanded_path = raw_path.expanduser()
+        normalized_path = Path(os.path.normpath(expanded_path))
+        if any(
+            ".." in candidate.parts
+            for candidate in (raw_path, expanded_path, normalized_path)
+        ):
+            raise ValueError(
+                "NETWORK_SCANNER_DB_PATH must not contain '..' path components"
+            )
+        return expanded_path
     return Path.home() / ".network-scanner" / "knowledge.sqlite3"
 
 
