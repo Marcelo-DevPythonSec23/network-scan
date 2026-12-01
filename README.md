@@ -29,14 +29,19 @@ Use somente em hosts e redes para os quais você tenha autorização explícita.
   um endereço, hostname ou bloco CIDR de até 1024 endereços.
 - Identificação de serviços TCP por banner passivo no comando `services`, com
   evidência observada e nível de confiança explícito.
+- Observação de respostas HTTP/HTTPS no comando `http`: uma requisição `HEAD`,
+  leitura apenas do cabeçalho da resposta, sem seguir redirecionamentos nem ler
+  corpo. Em HTTPS registra versão, cifra e impressão SHA-256 do certificado
+  observado, sem validar a cadeia de confiança.
 - Resultados retornados como `ScanResult` e apresentados pelo `main.py`.
 
 Ainda não há fingerprinting de SO, topologia, verificações de segurança,
-relatórios ou scan de portas sobre um bloco CIDR. A identificação de serviços é
-limitada a banners passivos: protocolos que só respondem depois de uma
-requisição (por exemplo, HTTP) não são identificados nesta versão. A descoberta
-de hosts cobre um bloco, mas o scan de portas continua aceitando um único alvo
-(resolvido para um ou mais endereços IPv4). Esses itens são etapas futuras, não
+relatórios, saída estruturada ou scan de portas sobre um bloco CIDR. A
+identificação por `services` é limitada a banners passivos; o comando `http`
+cobre HTTP/HTTPS quando o esquema é informado explicitamente, mas não inspeciona
+corpo, redirecionamentos ou confiança de certificado. A descoberta de hosts
+cobre um bloco, mas o scan de portas continua aceitando um único alvo (resolvido
+para um ou mais endereços IPv4). Esses itens são etapas futuras, não
 funcionalidades disponíveis hoje.
 
 `--os-fingerprint` pode ser usado para solicitar uma linha de avaliação junto
@@ -271,6 +276,42 @@ A evidência de banner mostra a primeira linha recebida, truncada em 120
 caracteres; uma quebra de linha encerra a amostra, e a leitura total é limitada
 a 4096 bytes. Caracteres de controle são escapados na saída.
 
+## Observações HTTP/HTTPS
+
+O comando `http` envia uma única requisição `HEAD`, lê apenas o cabeçalho da
+resposta e apresenta o status e cabeçalhos selecionados. O esquema é sempre
+explícito; o número da porta nunca é usado para deduzir HTTP ou HTTPS:
+
+```bash
+python3 main.py http example.com --scheme https --ports 443 -v
+python3 main.py http 192.168.1.10 --scheme http --ports 8080 --path /status
+```
+
+| Argumento | Função |
+|---|---|
+| `target` | IPv4 ou hostname (não aceita CIDR nem URL). |
+| `--scheme` | `http` ou `https` (padrão `http`). |
+| `--ports` | Lista de portas TCP (até 32; padrão 80 para `http`, 443 para `https`). |
+| `--path` | Caminho da requisição (padrão `/`; até 2048 caracteres ASCII imprimíveis, sem espaços). |
+| `--timeout` | Timeout de conexão/leitura em segundos (padrão 5; máximo 30). |
+| `--concurrency` | Máximo de probes simultâneos (1–128; padrão 10). |
+| `-v`, `--verbose` | Mostra cabeçalhos, detalhes de TLS e limitações. |
+
+Estados possíveis:
+
+- `observed` — uma linha de status HTTP válida foi recebida; a saída traz o
+  código e o motivo.
+- `unreachable` — a conexão foi recusada ou expirou; não houve resposta HTTP.
+- `error` — a conexão foi estabelecida, mas o handshake TLS falhou, não houve
+  resposta no timeout ou o payload não era uma resposta HTTP.
+
+O comando não segue redirecionamentos e não lê o corpo: um `301`/`302` é
+reportado como observado, sem buscar o destino. Em HTTPS, a cadeia de
+certificados **não** é validada; a saída registra a versão TLS, a cifra e a
+impressão SHA-256 do certificado apenas como observação, nunca como atestado de
+confiança. O resumo (`N HTTP response(s) observed out of M probed`) vai para
+stderr, e caracteres de controle são escapados na saída.
+
 ## Comunicação de rede
 
 Os comandos de comunicação trocam bytes diretamente e são separados dos probes
@@ -381,6 +422,7 @@ discovery/tcp.py    probe TCP
 discovery/udp.py    probe UDP
 fingerprint/OS.py  modelos para representar avaliação e evidências de SO
 fingerprint/service.py identificação de serviços por banner TCP
+fingerprint/http.py observação de resposta HTTP/HTTPS por requisição HEAD
 network/client.py   criação de sessões TCP/UDP cliente
 network/server.py   listeners TCP/UDP e aceitação de um peer TCP
 network/session.py  envio/recebimento de bytes e ciclo de vida do socket
@@ -406,6 +448,8 @@ discovery:   CLI discover → expansão de IPv4/hostname/CIDR → ThreadPoolExec
              → alcançabilidade TCP → HostResult → terminal + resumo em stderr
 services:    CLI services → resolução IPv4 → ThreadPoolExecutor → conexão TCP
              → leitura de banner → ServiceIdentification → terminal + resumo
+http:        CLI http → resolução IPv4 → ThreadPoolExecutor → conexão (TLS
+             opcional) → HEAD → leitura do cabeçalho → HttpObservation → terminal
 communication: CLI command → network client/listener → NetworkSession
                → interactive byte bridge → stdout/stderr
 ```
@@ -471,6 +515,10 @@ saída que justifiquem essa responsabilidade.
   uma saudação característica (SMTP, FTP, IMAP, POP3, MySQL). O comando não usa
   o número da porta como prova de serviço, porque a atribuição da IANA não
   demonstra o que está escutando.
+- `http` fala HTTP ou HTTPS conforme `--scheme`, nunca conforme a porta. Ele não
+  segue redirecionamentos, não lê corpo e não valida a cadeia de certificados:
+  uma resposta `observed` descreve o que o servidor devolveu, não que o
+  certificado seja confiável ou que o conteúdo seja seguro.
 
 ## Testes
 
@@ -492,17 +540,22 @@ embutidos, persistência entre aberturas do banco e consulta de registros
 locais. Os testes de serviços cobrem a classificação de banners, os estados
 `identified`/`unidentified`/`unreachable`, o limite de leitura, o teto de
 timeout, o escape de caracteres de controle e uma troca real de banner em
-loopback. Nenhum teste depende da Internet. Uma checagem manual complementar pode usar um host de laboratório autorizado com
+loopback. Os testes de HTTP/HTTPS cobrem parsing do cabeçalho, validação de
+caminho, estados `observed`/`unreachable`/`error`, ausência de verificação TLS,
+SNI por hostname, limite de leitura, escape de caracteres de controle e um
+servidor HTTP real em loopback (incluindo redirecionamento não seguido).
+Nenhum teste depende da Internet. Uma checagem manual complementar pode usar um host de laboratório autorizado com
 uma porta TCP conhecida como aberta e outra fechada, além de probes UDP com e
 sem resposta. Resultados UDP sem resposta devem permanecer inconclusivos.
 
 ## Roadmap
 
 Concluído: descoberta de hosts IPv4 por alcançabilidade TCP (comando `discover`),
-administração de perfis/registros locais (comandos `profiles` e `knowledge`) e
-identificação de serviços por banner passivo (comando `services`).
+administração de perfis/registros locais (comandos `profiles` e `knowledge`),
+identificação de serviços por banner passivo (comando `services`) e observações
+HTTP/HTTPS por requisição `HEAD` (comando `http`).
 
-1. Adicionar observações HTTP/HTTPS em módulo próprio.
+1. Adicionar saída estruturada (JSON/CSV) antes de relatórios.
 2. Evoluir para análise de SO, relações de comunicação e topologia lógica.
 3. Considerar verificações de segurança e relatórios após consolidar a coleta.
 

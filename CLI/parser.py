@@ -7,6 +7,7 @@ import re
 import sys
 
 from discovery.hosts import DEFAULT_DISCOVERY_PORTS
+from fingerprint.http import DEFAULT_HTTP_PORTS, MAX_HTTP_PATH, MAX_HTTP_TIMEOUT
 from fingerprint.service import DEFAULT_SERVICE_PORTS, MAX_SERVICE_TIMEOUT
 from knowledge.models import MAX_PROFILE_NAME_LENGTH, PROFILE_NAME_PATTERN
 
@@ -106,6 +107,16 @@ def _service_timeout(value: str) -> float:
     return number
 
 
+def _http_timeout(value: str) -> float:
+    """Bound the time an HTTP observation may hold its socket."""
+    number = _positive_float(value)
+    if number > MAX_HTTP_TIMEOUT:
+        raise argparse.ArgumentTypeError(
+            f"timeout must be at most {MAX_HTTP_TIMEOUT:g} seconds"
+        )
+    return number
+
+
 def _concurrency(value: str) -> int:
     try:
         number = int(value)
@@ -177,8 +188,8 @@ def _parse_scan_args(arguments: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Scan TCP or UDP ports on an IPv4 address or hostname.",
         epilog=(
-            "Commands: discover TARGET, services TARGET, profiles, knowledge, "
-            "connect HOST PORT, listen PORT, udp-connect HOST PORT, "
+            "Commands: discover TARGET, services TARGET, http TARGET, profiles, "
+            "knowledge, connect HOST PORT, listen PORT, udp-connect HOST PORT, "
             "udp-listen PORT. Use 'COMMAND --help' for command options."
         ),
     )
@@ -370,6 +381,54 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
         ),
     )
 
+    http = commands.add_parser(
+        "http",
+        help="observe HTTP/HTTPS response heads",
+        description=(
+            "Send one HEAD request, read only the response head and report the "
+            "status, selected headers and, for HTTPS, the observed TLS "
+            "parameters. Redirects are not followed, bodies are not read and "
+            "TLS certificate chains are not validated."
+        ),
+    )
+    http.add_argument(
+        "target", type=_target, help="IPv4 address or hostname (not a URL)"
+    )
+    http.add_argument(
+        "--scheme", choices=("http", "https"), default="http",
+        help="application protocol to speak (default: http; never inferred from the port)",
+    )
+    http.add_argument(
+        "--ports", type=_port_list, default=None, metavar="PORTS",
+        help=(
+            "comma-separated TCP ports (at most 32; default: "
+            f"{DEFAULT_HTTP_PORTS[0]} for http, {DEFAULT_HTTP_PORTS[1]} for https)"
+        ),
+    )
+    http.add_argument(
+        "--path", default="/",
+        help=f"request target path (default: /; at most {MAX_HTTP_PATH} characters)",
+    )
+    http.add_argument(
+        "--timeout", type=_http_timeout, default=5.0,
+        help=(
+            "connect/read timeout in seconds (default: 5; at most "
+            f"{MAX_HTTP_TIMEOUT:g})"
+        ),
+    )
+    http.add_argument(
+        "--concurrency", type=_concurrency, default=DEFAULT_CONCURRENCY,
+        metavar="N",
+        help=(
+            f"maximum concurrent probes, 1-{MAX_CONCURRENCY} "
+            f"(default: {DEFAULT_CONCURRENCY})"
+        ),
+    )
+    http.add_argument(
+        "-v", "--verbose", action="store_true",
+        help="also show response headers, TLS details and limitations",
+    )
+
     tcp_client = commands.add_parser("connect", help="connect to a TCP endpoint")
     tcp_client.add_argument("host", type=_target, help="IPv4 address or hostname")
     tcp_client.add_argument("port", type=_port)
@@ -414,8 +473,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse a subcommand (discover/communication) or the scan CLI."""
     arguments = list(sys.argv[1:] if argv is None else argv)
     subcommands = {
-        "discover", "services", "profiles", "knowledge", "connect", "listen",
-        "udp-connect", "udp-listen",
+        "discover", "services", "http", "profiles", "knowledge", "connect",
+        "listen", "udp-connect", "udp-listen",
     }
     if arguments and arguments[0] in subcommands:
         return _parse_communication_args(arguments)

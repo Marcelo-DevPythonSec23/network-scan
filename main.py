@@ -21,6 +21,7 @@ from discovery.result import ScanResult
 from discovery.tcp import scan_port
 from discovery.udp import scan_udp_port
 from fingerprint.OS import OSFingerprint
+from fingerprint.http import DEFAULT_HTTP_PORTS, observe_http
 from fingerprint.service import identify_service
 from knowledge.api import KnowledgeSourceError, fetch_iana_ports
 from knowledge.database import KnowledgeDatabase, builtin_profile_names
@@ -290,6 +291,126 @@ def _run_services(args: argparse.Namespace) -> int:
     return 1 if worker_failed else 0
 
 
+def _print_http_summary(observed: int, total: int) -> None:
+    print(
+        f"{observed} HTTP response(s) observed out of {total} probed",
+        file=sys.stderr,
+    )
+
+
+def _http_server_hostname(target: str) -> str | None:
+    """Use the requested hostname for Host/SNI; an IPv4 literal gets no SNI."""
+    try:
+        ipaddress.ip_address(target)
+    except ValueError:
+        return target
+    return None
+
+
+def _run_http(args: argparse.Namespace) -> int:
+    """Send one HEAD request per port and report the observed response head."""
+    try:
+        addresses = resolve_ipv4(args.target)
+    except (socket.gaierror, OSError) as exc:
+        print(f"error: could not resolve {args.target}: {exc}", file=sys.stderr)
+        return 2
+
+    if not addresses:
+        print(f"error: no IPv4 addresses for {args.target}", file=sys.stderr)
+        return 2
+
+    ports = args.ports
+    if ports is None:
+        ports = (
+            (DEFAULT_HTTP_PORTS[1],)
+            if args.scheme == "https"
+            else (DEFAULT_HTTP_PORTS[0],)
+        )
+
+    server_hostname = _http_server_hostname(args.target)
+    scheme = args.scheme
+    jobs = [(address, port) for address in addresses for port in ports]
+    observed = 0
+    worker_failed = False
+    try:
+        for job, outcome in _run_ordered_jobs(
+            lambda item: observe_http(
+                item[0],
+                item[1],
+                tls=scheme == "https",
+                path=args.path,
+                timeout=args.timeout,
+                server_hostname=server_hostname,
+            ),
+            jobs,
+            args.concurrency,
+        ):
+            host, port = job
+            if isinstance(outcome, Exception):
+                if isinstance(outcome, OSError) and outcome.errno in {
+                    errno.EMFILE,
+                    errno.ENFILE,
+                }:
+                    print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+                    _print_http_summary(observed, len(jobs))
+                    return 1
+                worker_failed = True
+                print(
+                    f"error: HTTP probe failed for {host}:{port}: "
+                    f"{type(outcome).__name__}: {outcome}",
+                    file=sys.stderr,
+                )
+                continue
+
+            if outcome.state == "observed":
+                observed += 1
+                status = f"{outcome.status_code}"
+                if outcome.reason:
+                    status += f" {outcome.reason}"
+                label = status
+            else:
+                label = outcome.state
+            evidence = "; ".join(item.observation for item in outcome.evidence)
+            print(
+                f"{scheme.upper()}/{port}: {label} ({host}) - "
+                f"{_safe_terminal_text(evidence)}",
+                flush=True,
+            )
+            if getattr(args, "verbose", False):
+                for name, value in outcome.headers:
+                    print(
+                        f"  header: {_safe_terminal_text(name)}: "
+                        f"{_safe_terminal_text(value)}",
+                        flush=True,
+                    )
+                if outcome.tls is not None:
+                    tls = outcome.tls
+                    fingerprint = tls.certificate_sha256 or "no certificate"
+                    print(
+                        f"  tls: {_safe_terminal_text(tls.version)}; "
+                        f"cipher {_safe_terminal_text(tls.cipher)}; "
+                        f"sha256 {_safe_terminal_text(fingerprint)}",
+                        flush=True,
+                    )
+                for limitation in outcome.limitations:
+                    print(
+                        f"  limitation: {_safe_terminal_text(limitation)}",
+                        flush=True,
+                    )
+    except OSError as exc:
+        if exc.errno not in {errno.EMFILE, errno.ENFILE}:
+            raise
+        print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+        _print_http_summary(observed, len(jobs))
+        return 1
+    except KeyboardInterrupt:
+        print("\nHTTP observation interrupted", file=sys.stderr, flush=True)
+        os._exit(130)
+
+    _print_http_summary(observed, len(jobs))
+    return 1 if worker_failed else 0
+
+
 def _run_profiles(args: argparse.Namespace) -> int:
     """List, inspect or edit local port profiles."""
     action = args.profile_action
@@ -498,6 +619,9 @@ def main() -> int:
     if command == "services":
         logger.info("identifying services on %s", args.target)
         return _run_services(args)
+    if command == "http":
+        logger.info("observing HTTP/%s on %s", args.scheme, args.target)
+        return _run_http(args)
     if command == "profiles":
         logger.info("administering local profiles: %s", args.profile_action)
         return _run_profiles(args)
