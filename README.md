@@ -144,10 +144,16 @@ Opções do comando:
 | Argumento | Função |
 |---|---|
 | `target` | IPv4, hostname ou CIDR com até 1024 endereços. |
-| `--ports` | Lista de portas TCP separadas por vírgula (até 32; padrão `22,80,443`). |
-| `--timeout` | Timeout por probe em segundos (padrão 1). |
+| `--ports` | Lista de portas TCP separadas por vírgula (até 32 distintas; padrão `22,80,443`). |
+| `--timeout` | Timeout por probe em segundos (padrão 1; máximo 300). |
 | `--concurrency` | Máximo de hosts sondados ao mesmo tempo (1–128; padrão 10). |
 | `-v`, `--verbose` | Mostra também os hosts classificados como `unresponsive`. |
+
+A lista de `--ports` preserva a ordem informada e remove repetições: `80,443,80`
+equivale a `80,443`. Blocos CIDR com bits de host são normalizados para o
+endereço de rede: `192.168.1.7/30` é interpretado como `192.168.1.4/30`. O
+limite de 1024 endereços vale tanto para blocos CIDR quanto para o total de
+endereços IPv4 devolvidos pela resolução de um hostname.
 
 Sem `-v`, apenas hosts com resposta são impressos em stdout; o resumo
 (`N host(s) up out of M scanned`) vai para stderr. A saída é determinística e
@@ -162,8 +168,9 @@ host esteja inativo. ICMP, ARP e SYN scan não são usados.
 
 O limite de 1024 endereços evita varreduras acidentais de blocos grandes. Para
 blocos maiores, reduza o escopo explicitamente; o limite não é configurável
-nesta versão. Use o comando somente em redes para as quais você tem autorização
-explícita.
+nesta versão. O teto de 300 segundos por probe limita quanto tempo sockets podem
+ficar ocupados em uma execução. Use o comando somente em redes para as quais
+você tem autorização explícita.
 
 ## Comunicação de rede
 

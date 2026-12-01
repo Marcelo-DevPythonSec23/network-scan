@@ -14,6 +14,7 @@ import main
 from CLI.parser import (
     DEFAULT_DISCOVERY_PORTS,
     MAX_DISCOVERY_PORTS,
+    MAX_DISCOVERY_TIMEOUT,
     parse_args,
 )
 from discovery.hosts import (
@@ -71,6 +72,18 @@ class DiscoveryParserTests(unittest.TestCase):
         args = self.parse("discover", "192.168.1.7/30")
         self.assertEqual(args.target, "192.168.1.4/30")
 
+    def test_discover_rejects_timeout_above_the_cap(self):
+        with self.assertRaises(SystemExit):
+            self.parse(
+                "discover", "192.168.1.1", "--timeout", str(MAX_DISCOVERY_TIMEOUT + 1)
+            )
+
+    def test_discover_accepts_timeout_at_the_cap(self):
+        args = self.parse(
+            "discover", "192.168.1.1", "--timeout", str(MAX_DISCOVERY_TIMEOUT)
+        )
+        self.assertEqual(args.timeout, MAX_DISCOVERY_TIMEOUT)
+
 
 class ExpandTargetTests(unittest.TestCase):
     def test_network_uses_usable_hosts_only(self):
@@ -95,6 +108,25 @@ class ExpandTargetTests(unittest.TestCase):
     def test_range_above_the_limit_is_rejected_before_expansion(self):
         with self.assertRaisesRegex(ValueError, str(MAX_DISCOVERY_HOSTS)):
             expand_target("10.0.0.0/8")
+
+    def test_hostname_above_the_limit_is_rejected(self):
+        resolved = tuple(
+            f"10.0.{index // 256}.{index % 256}"
+            for index in range(MAX_DISCOVERY_HOSTS + 1)
+        )
+        with patch("discovery.hosts.resolve_ipv4", return_value=resolved):
+            with self.assertRaisesRegex(ValueError, str(MAX_DISCOVERY_HOSTS)):
+                expand_target("many.example")
+
+    def test_hostname_at_the_limit_is_accepted(self):
+        resolved = tuple(f"192.0.2.{index}" for index in range(1, 11))
+        with patch("discovery.hosts.resolve_ipv4", return_value=resolved):
+            self.assertEqual(
+                expand_target("ten.example", max_hosts=10), resolved
+            )
+        with patch("discovery.hosts.resolve_ipv4", return_value=resolved):
+            with self.assertRaises(ValueError):
+                expand_target("ten.example", max_hosts=9)
 
     def test_invalid_network_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "invalid IPv4 network"):
@@ -287,6 +319,16 @@ class DiscoveryFlowTests(unittest.TestCase):
         self.assertIn("too many open files", stderr)
         self.assertIn("reduce --concurrency", stderr)
         self.assertIn("ulimit -n", stderr)
+        self.assertIn("0 host(s) up out of 2 scanned", stderr)
+        self.assertEqual(stdout, "")
+
+    def test_file_descriptor_exhaustion_while_submitting_also_summarizes(self):
+        error = OSError(errno.EMFILE, os.strerror(errno.EMFILE))
+        status, stdout, stderr = self._run(self._args(), side_effect=error)
+
+        self.assertEqual(status, 1)
+        self.assertIn("too many open files", stderr)
+        self.assertIn("0 host(s) up out of 2 scanned", stderr)
         self.assertEqual(stdout, "")
 
     def test_range_above_limit_returns_configuration_error(self):

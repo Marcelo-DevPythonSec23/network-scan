@@ -78,7 +78,13 @@ def expand_target(
         try:
             network = ipaddress.IPv4Network(target)
         except ValueError:
-            return resolve_ipv4(target)
+            resolved = resolve_ipv4(target)
+            if len(resolved) > max_hosts:
+                raise ValueError(
+                    f"target {target} resolves to {len(resolved)} hosts; the "
+                    f"discovery limit is {max_hosts} hosts per run"
+                )
+            return resolved
 
     usable = (
         network.num_addresses - 2 if network.prefixlen <= 30 else network.num_addresses

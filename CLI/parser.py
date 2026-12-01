@@ -12,6 +12,7 @@ from discovery.hosts import DEFAULT_DISCOVERY_PORTS
 DEFAULT_CONCURRENCY = 10
 MAX_CONCURRENCY = 128
 MAX_DISCOVERY_PORTS = 32
+MAX_DISCOVERY_TIMEOUT = 300.0
 
 
 def _target(value: str) -> str:
@@ -79,6 +80,16 @@ def _positive_float(value: str) -> float:
     if not math.isfinite(number) or number <= 0:
         raise argparse.ArgumentTypeError(
             "timeout must be a finite number greater than zero"
+        )
+    return number
+
+
+def _discovery_timeout(value: str) -> float:
+    """Reject discovery timeouts that could hold sockets for too long (SEC2-001)."""
+    number = _positive_float(value)
+    if number > MAX_DISCOVERY_TIMEOUT:
+        raise argparse.ArgumentTypeError(
+            f"timeout must be at most {MAX_DISCOVERY_TIMEOUT:g} seconds"
         )
     return number
 
@@ -225,8 +236,11 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
         ),
     )
     discovery.add_argument(
-        "--timeout", type=_positive_float, default=1.0,
-        help="timeout per probe in seconds (default: 1)",
+        "--timeout", type=_discovery_timeout, default=1.0,
+        help=(
+            "timeout per probe in seconds (default: 1; at most "
+            f"{MAX_DISCOVERY_TIMEOUT:g})"
+        ),
     )
     discovery.add_argument(
         "--concurrency", type=_concurrency, default=DEFAULT_CONCURRENCY,

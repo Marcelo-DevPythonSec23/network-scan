@@ -132,6 +132,10 @@ def update_knowledge() -> int:
     return 0
 
 
+def _print_discovery_summary(up_hosts: int, total: int) -> None:
+    print(f"{up_hosts} host(s) up out of {total} scanned", file=sys.stderr)
+
+
 def _run_discovery(args: argparse.Namespace) -> int:
     """Discover reachable IPv4 hosts and report only observed evidence."""
     try:
@@ -159,6 +163,7 @@ def _run_discovery(args: argparse.Namespace) -> int:
                     errno.ENFILE,
                 }:
                     print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+                    _print_discovery_summary(up_hosts, len(hosts))
                     return 1
                 worker_failed = True
                 print(
@@ -177,12 +182,13 @@ def _run_discovery(args: argparse.Namespace) -> int:
         if exc.errno not in {errno.EMFILE, errno.ENFILE}:
             raise
         print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+        _print_discovery_summary(up_hosts, len(hosts))
         return 1
     except KeyboardInterrupt:
         print("\nhost discovery interrupted", file=sys.stderr, flush=True)
         os._exit(130)
 
-    print(f"{up_hosts} host(s) up out of {len(hosts)} scanned", file=sys.stderr)
+    _print_discovery_summary(up_hosts, len(hosts))
     return 1 if worker_failed else 0
 
 
