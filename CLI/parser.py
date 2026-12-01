@@ -6,6 +6,7 @@ import math
 import re
 import sys
 
+from CLI.output import OUTPUT_FORMATS
 from discovery.hosts import DEFAULT_DISCOVERY_PORTS
 from fingerprint.http import DEFAULT_HTTP_PORTS, MAX_HTTP_PATH, MAX_HTTP_TIMEOUT
 from fingerprint.service import DEFAULT_SERVICE_PORTS, MAX_SERVICE_TIMEOUT
@@ -117,6 +118,16 @@ def _http_timeout(value: str) -> float:
     return number
 
 
+def _add_output_format(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--format", choices=OUTPUT_FORMATS, default="text",
+        help=(
+            "result format (default: text). json/csv print machine-readable "
+            "results to stdout and keep diagnostics on stderr"
+        ),
+    )
+
+
 def _concurrency(value: str) -> int:
     try:
         number = int(value)
@@ -225,6 +236,7 @@ def _parse_scan_args(arguments: list[str]) -> argparse.Namespace:
         help="Show an OS assessment when available (current probes provide no OS evidence)",
     )
     parser.add_argument("-v", "--verbose", action="store_true", help="Show probe details")
+    _add_output_format(parser)
 
     args = parser.parse_args(arguments)
     if args.update_knowledge:
@@ -234,10 +246,14 @@ def _parse_scan_args(arguments: list[str]) -> argparse.Namespace:
             parser.error("--port cannot be used with --update-knowledge")
         if args.os_fingerprint:
             parser.error("--os-fingerprint cannot be used with --update-knowledge")
+        if args.format != "text":
+            parser.error("--format cannot be used with --update-knowledge")
     elif args.target is None:
         parser.error("target is required unless --update-knowledge is used")
     if args.port is not None and not 1 <= args.port <= 65535:
         parser.error("port must be between 1 and 65535")
+    if args.os_fingerprint and args.format != "text":
+        parser.error("--os-fingerprint is only available with --format text")
     return args
 
 
@@ -287,6 +303,7 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
         "-v", "--verbose",
         action="store_true", help="also show hosts that did not respond",
     )
+    _add_output_format(discovery)
 
     profiles = commands.add_parser(
         "profiles",
@@ -380,6 +397,7 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
             "(evidence is always shown)"
         ),
     )
+    _add_output_format(services)
 
     http = commands.add_parser(
         "http",
@@ -428,6 +446,7 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
         "-v", "--verbose", action="store_true",
         help="also show response headers, TLS details and limitations",
     )
+    _add_output_format(http)
 
     tcp_client = commands.add_parser("connect", help="connect to a TCP endpoint")
     tcp_client.add_argument("host", type=_target, help="IPv4 address or hostname")

@@ -33,16 +33,17 @@ Use somente em hosts e redes para os quais você tenha autorização explícita.
   leitura apenas do cabeçalho da resposta, sem seguir redirecionamentos nem ler
   corpo. Em HTTPS registra versão, cifra e impressão SHA-256 do certificado
   observado, sem validar a cadeia de confiança.
+- Saída estruturada em JSON ou CSV para `scan`, `discover`, `services` e `http`
+  (`--format`), com tipos nativos no JSON e escape de fórmulas no CSV.
 - Resultados retornados como `ScanResult` e apresentados pelo `main.py`.
 
 Ainda não há fingerprinting de SO, topologia, verificações de segurança,
-relatórios, saída estruturada ou scan de portas sobre um bloco CIDR. A
-identificação por `services` é limitada a banners passivos; o comando `http`
-cobre HTTP/HTTPS quando o esquema é informado explicitamente, mas não inspeciona
-corpo, redirecionamentos ou confiança de certificado. A descoberta de hosts
-cobre um bloco, mas o scan de portas continua aceitando um único alvo (resolvido
-para um ou mais endereços IPv4). Esses itens são etapas futuras, não
-funcionalidades disponíveis hoje.
+relatórios ou scan de portas sobre um bloco CIDR. A identificação por `services`
+é limitada a banners passivos; o comando `http` cobre HTTP/HTTPS quando o
+esquema é informado explicitamente, mas não inspeciona corpo, redirecionamentos
+ou confiança de certificado. A descoberta de hosts cobre um bloco, mas o scan de
+portas continua aceitando um único alvo (resolvido para um ou mais endereços
+IPv4). Esses itens são etapas futuras, não funcionalidades disponíveis hoje.
 
 `--os-fingerprint` pode ser usado para solicitar uma linha de avaliação junto
 ao scan. No estado atual ela sempre informa `unknown`: os probes TCP/UDP medem
@@ -312,6 +313,41 @@ impressão SHA-256 do certificado apenas como observação, nunca como atestado 
 confiança. O resumo (`N HTTP response(s) observed out of M probed`) vai para
 stderr, e caracteres de controle são escapados na saída.
 
+## Saída estruturada
+
+Os comandos `scan`, `discover`, `services` e `http` aceitam `--format`:
+
+```bash
+python3 main.py 192.168.1.10 -p 443 --format json
+python3 main.py discover 192.0.2.0/24 --ports 443 --format csv > hosts.csv
+python3 main.py services 192.168.1.10 --ports 22,80 --format json | jq .
+python3 main.py http example.com --scheme https --format json
+```
+
+| Formato | Comportamento |
+|---|---|
+| `text` | Padrão. Saída legível no terminal, com escape de caracteres de controle. |
+| `json` | Um único array JSON em stdout, preservando números, `null`, listas e texto Unicode. |
+| `csv` | Cabeçalho e linhas em stdout; valores aninhados (evidências, cabeçalhos HTTP e TLS) são achatados em uma célula. |
+
+Regras comuns:
+
+- Em `json`/`csv`, stdout contém apenas o documento; banner, resumos e erros vão
+  para stderr. Assim o resultado pode ser redirecionado ou lido por `jq` sem
+  limpeza.
+- Os campos mantêm os nomes do modelo: `host`, `port`, `protocol`, `state`,
+  `reason`, `detail`, `target` no scan; `host`, `state`, `port`, `evidence` em
+  `discover`; serviço, confiança, evidências e limitações em `services`;
+  status, cabeçalhos, TLS, evidências e limitações em `http`.
+- Em `discover`, a saída estruturada inclui também hosts `unresponsive`; no
+  texto eles só aparecem com `-v`. O estado continua sendo uma observação, não
+  um veredito de que o host esteja desligado.
+- Células CSV que começariam com `=`, `+`, `-`, `@`, tabulação ou retorno de
+  carro recebem um apóstrofo inicial para não serem interpretadas como fórmula
+  por planilhas. O JSON mantém o valor original.
+- `--os-fingerprint` e `--update-knowledge` continuam exclusivos de
+  `--format text`, porque não produzem um documento estruturado.
+
 ## Comunicação de rede
 
 Os comandos de comunicação trocam bytes diretamente e são separados dos probes
@@ -413,6 +449,7 @@ internet. Somente `--update-knowledge` acessa a fonte externa.
 
 ```text
 CLI/parser.py       argumentos e validação de target/opções
+CLI/output.py       serialização de resultados em text/json/csv
 main.py             coordena scan, comunicação e apresentação
 network/__init__.py pacote isolado para comunicação TCP/UDP
 discovery/dns.py    resolução do target para IPv4
@@ -443,20 +480,21 @@ perfis:      CLI profiles → validação do nome/protocolo/porta → transaçã
              → perfis e associações de porta → terminal
 consulta:    CLI knowledge → repositório local → registros de serviço/porta
 scan:        CLI → perfil/repositório local → resolução IPv4 → ThreadPoolExecutor
-             → probes TCP/UDP → ScanResult → terminal em ordem de submissão
+             → probes TCP/UDP → ScanResult → terminal ou render_rows → stdout
 discovery:   CLI discover → expansão de IPv4/hostname/CIDR → ThreadPoolExecutor
-             → alcançabilidade TCP → HostResult → terminal + resumo em stderr
+             → alcançabilidade TCP → HostResult → terminal/render_rows + resumo
 services:    CLI services → resolução IPv4 → ThreadPoolExecutor → conexão TCP
-             → leitura de banner → ServiceIdentification → terminal + resumo
+             → leitura de banner → ServiceIdentification → terminal/render_rows
 http:        CLI http → resolução IPv4 → ThreadPoolExecutor → conexão (TLS
-             opcional) → HEAD → leitura do cabeçalho → HttpObservation → terminal
+             opcional) → HEAD → leitura do cabeçalho → HttpObservation
+             → terminal/render_rows
 communication: CLI command → network client/listener → NetworkSession
                → interactive byte bridge → stdout/stderr
 ```
 
-Os módulos de discovery não imprimem resultados. A apresentação fica no
-orquestrador por enquanto; poderá ser separada quando houver outros formatos de
-saída que justifiquem essa responsabilidade.
+Os módulos de discovery e fingerprint não imprimem resultados. A serialização
+estruturada fica em `CLI/output.py`, que recebe os modelos e devolve texto; o
+orquestrador decide quando imprimir e mantém resumos/erros em stderr.
 
 ## Interpretação e limitações
 
@@ -520,6 +558,13 @@ saída que justifiquem essa responsabilidade.
   uma resposta `observed` descreve o que o servidor devolveu, não que o
   certificado seja confiável ou que o conteúdo seja seguro. Por isso a saída
   HTTPS traz `[cert not validated]` mesmo sem `-v`.
+- `--format json|csv` produz um documento único ao final da execução; não há
+  streaming linha a linha nem garantia de schema versionado. Campos podem ser
+  acrescentados em versões futuras, então consumidores devem selecionar os
+  campos de que precisam em vez de exigir um conjunto fechado.
+- O escape de fórmulas do CSV é uma proteção de apresentação. Ele altera o
+  valor apenas na célula do CSV; o JSON continua com o texto original, e um
+  consumidor que tratar o CSV como dados puros deve remover o apóstrofo.
 - Em `http`, `--concurrency` e `--timeout` se multiplicam: até 128 probes
   simultâneos segurando sockets por até 30 s. Em máquinas com `ulimit -n` baixo,
   reduza ambos. O esgotamento de descritores é reportado como condição local,
@@ -548,7 +593,10 @@ timeout, o escape de caracteres de controle e uma troca real de banner em
 loopback. Os testes de HTTP/HTTPS cobrem parsing do cabeçalho, validação de
 caminho, estados `observed`/`unreachable`/`error`, ausência de verificação TLS,
 SNI por hostname, limite de leitura, escape de caracteres de controle e um
-servidor HTTP real em loopback (incluindo redirecionamento não seguido).
+servidor HTTP real em loopback (incluindo redirecionamento não seguido). Os
+testes de saída estruturada cobrem tipos nativos do JSON, achatamento de
+evidências/cabeçalhos/TLS no CSV, escape de fórmulas, banner fora do stdout e
+os fluxos JSON/CSV de `scan`, `discover`, `services` e `http`.
 Nenhum teste depende da Internet. Uma checagem manual complementar pode usar um host de laboratório autorizado com
 uma porta TCP conhecida como aberta e outra fechada, além de probes UDP com e
 sem resposta. Resultados UDP sem resposta devem permanecer inconclusivos.
@@ -557,12 +605,13 @@ sem resposta. Resultados UDP sem resposta devem permanecer inconclusivos.
 
 Concluído: descoberta de hosts IPv4 por alcançabilidade TCP (comando `discover`),
 administração de perfis/registros locais (comandos `profiles` e `knowledge`),
-identificação de serviços por banner passivo (comando `services`) e observações
-HTTP/HTTPS por requisição `HEAD` (comando `http`).
+identificação de serviços por banner passivo (comando `services`), observações
+HTTP/HTTPS por requisição `HEAD` (comando `http`) e saída estruturada JSON/CSV
+(`--format`).
 
-1. Adicionar saída estruturada (JSON/CSV) antes de relatórios.
-2. Evoluir para análise de SO, relações de comunicação e topologia lógica.
-3. Considerar verificações de segurança e relatórios após consolidar a coleta.
+1. Evoluir para análise de SO, relações de comunicação e topologia lógica.
+2. Considerar verificações de segurança e relatórios após consolidar a coleta.
+3. Versionar o schema da saída estruturada quando houver consumidores estáveis.
 
 O roadmap é uma direção de trabalho; itens futuros não fazem parte da versão
 atual.

@@ -14,6 +14,17 @@ from dataclasses import replace
 from typing import Callable
 
 from CLI.banner import show_banner
+from CLI.output import (
+    HOST_FIELDS,
+    HTTP_FIELDS,
+    SCAN_FIELDS,
+    SERVICE_FIELDS,
+    host_row,
+    http_row,
+    render_rows,
+    scan_row,
+    service_row,
+)
 from CLI.parser import DEFAULT_CONCURRENCY, parse_args
 from discovery.dns import resolve_ipv4
 from discovery.hosts import discover_host, expand_target
@@ -171,6 +182,8 @@ def _run_discovery(args: argparse.Namespace) -> int:
 
     up_hosts = 0
     worker_failed = False
+    output_format = getattr(args, "format", "text")
+    rows: list[dict[str, object]] | None = [] if output_format != "text" else None
     try:
         for host, outcome in _run_host_jobs(
             hosts, tuple(args.ports), args.timeout, args.concurrency
@@ -193,6 +206,9 @@ def _run_discovery(args: argparse.Namespace) -> int:
 
             if outcome.state == "up":
                 up_hosts += 1
+            if rows is not None:
+                rows.append(host_row(outcome))
+            elif outcome.state == "up":
                 print(f"{host} up ({outcome.evidence})", flush=True)
             elif getattr(args, "verbose", False):
                 print(f"{host} unresponsive ({outcome.evidence})", flush=True)
@@ -206,6 +222,8 @@ def _run_discovery(args: argparse.Namespace) -> int:
         print("\nhost discovery interrupted", file=sys.stderr, flush=True)
         os._exit(130)
 
+    if rows is not None:
+        print(render_rows(rows, HOST_FIELDS, output_format))
     _print_discovery_summary(up_hosts, len(hosts))
     return 1 if worker_failed else 0
 
@@ -237,6 +255,8 @@ def _run_services(args: argparse.Namespace) -> int:
     jobs = [(address, port) for address in addresses for port in args.ports]
     identified = 0
     worker_failed = False
+    output_format = getattr(args, "format", "text")
+    rows: list[dict[str, object]] | None = [] if output_format != "text" else None
     try:
         for job, outcome in _run_ordered_jobs(
             lambda item: identify_service(item[0], item[1], args.timeout),
@@ -262,6 +282,10 @@ def _run_services(args: argparse.Namespace) -> int:
 
             if outcome.state == "identified":
                 identified += 1
+            if rows is not None:
+                rows.append(service_row(outcome))
+                continue
+            if outcome.state == "identified":
                 label = f"{outcome.service} ({outcome.confidence} confidence)"
             else:
                 label = outcome.state
@@ -287,6 +311,8 @@ def _run_services(args: argparse.Namespace) -> int:
         print("\nservice identification interrupted", file=sys.stderr, flush=True)
         os._exit(130)
 
+    if rows is not None:
+        print(render_rows(rows, SERVICE_FIELDS, output_format))
     _print_service_summary(identified, len(jobs))
     return 1 if worker_failed else 0
 
@@ -332,6 +358,8 @@ def _run_http(args: argparse.Namespace) -> int:
     jobs = [(address, port) for address in addresses for port in ports]
     observed = 0
     worker_failed = False
+    output_format = getattr(args, "format", "text")
+    rows: list[dict[str, object]] | None = [] if output_format != "text" else None
     try:
         for job, outcome in _run_ordered_jobs(
             lambda item: observe_http(
@@ -364,6 +392,10 @@ def _run_http(args: argparse.Namespace) -> int:
 
             if outcome.state == "observed":
                 observed += 1
+            if rows is not None:
+                rows.append(http_row(outcome))
+                continue
+            if outcome.state == "observed":
                 status = f"{outcome.status_code}"
                 if outcome.reason:
                     status += f" {outcome.reason}"
@@ -415,6 +447,8 @@ def _run_http(args: argparse.Namespace) -> int:
         print("\nHTTP observation interrupted", file=sys.stderr, flush=True)
         os._exit(130)
 
+    if rows is not None:
+        print(render_rows(rows, HTTP_FIELDS, output_format))
     _print_http_summary(observed, len(jobs))
     return 1 if worker_failed else 0
 
@@ -620,7 +654,10 @@ def main() -> int:
         format="%(levelname)s: %(message)s",
     )
     command = getattr(args, "command", None)
-    show_banner(stream=sys.stderr if command else None)
+    # Structured output must keep stdout machine-readable, so the banner goes
+    # to stderr whenever json/csv is requested (EVO-006).
+    structured_output = getattr(args, "format", "text") != "text"
+    show_banner(stream=sys.stderr if command or structured_output else None)
     if command == "discover":
         logger.info("starting host discovery for %s", args.target)
         return _run_discovery(args)
@@ -685,6 +722,8 @@ def main() -> int:
     jobs = [(address, port) for address in addresses for port in ports]
     probe_failed = False
     concurrency = getattr(args, "concurrency", DEFAULT_CONCURRENCY)
+    output_format = getattr(args, "format", "text")
+    rows: list[dict[str, object]] | None = [] if output_format != "text" else None
     try:
         for address, port, outcome in _run_probe_jobs(
             probe, jobs, args.timeout, concurrency
@@ -705,6 +744,9 @@ def main() -> int:
                 continue
 
             result = replace(outcome, target=args.target)
+            if rows is not None:
+                rows.append(scan_row(result))
+                continue
             print(
                 f"{result.protocol.upper()}/{result.port}: "
                 f"{result.state} ({result.host})",
@@ -727,6 +769,8 @@ def main() -> int:
     except KeyboardInterrupt:
         print("\nscan interrupted", file=sys.stderr, flush=True)
         os._exit(130)
+    if rows is not None:
+        print(render_rows(rows, SCAN_FIELDS, output_format))
     if getattr(args, "os_fingerprint", False):
         # Existing TCP/UDP probes expose port states only, not OS fingerprint
         # signals. Keep the result explicitly unknown until a collector exists.
