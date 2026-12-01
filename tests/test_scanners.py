@@ -1,5 +1,7 @@
 """Behavior tests for CLI validation and TCP/UDP probe outcomes."""
 
+import errno
+import os
 from pathlib import Path
 import socket
 import sys
@@ -170,6 +172,68 @@ class TcpProbeTests(unittest.TestCase):
         self.assertEqual(result.state, "unknown")
         self.assertEqual(result.reason, "socket_error")
         self.assertIn("network unreachable", result.detail)
+
+
+class DescriptorExhaustionProbeTests(unittest.TestCase):
+    """EMFILE/ENFILE describes the scanner, not the port state.
+
+    The probes convert ordinary socket errors into ``unknown``/``socket_error``
+    results, but file-descriptor exhaustion must be re-raised so the
+    orchestrator can report it with actionable guidance (AGENTS.md §4.2).
+    """
+
+    @patch("discovery.tcp.socket.create_connection")
+    def test_tcp_probe_reraises_descriptor_exhaustion(self, create_connection):
+        for error_number in (errno.EMFILE, errno.ENFILE):
+            with self.subTest(errno=error_number):
+                create_connection.side_effect = OSError(
+                    error_number, os.strerror(error_number)
+                )
+                with self.assertRaises(OSError) as raised:
+                    scan_port("192.168.1.1", 443)
+                self.assertEqual(raised.exception.errno, error_number)
+
+    @patch("discovery.tcp.socket.create_connection")
+    def test_tcp_probe_keeps_reporting_other_socket_errors_as_port_state(
+        self, create_connection
+    ):
+        create_connection.side_effect = OSError(
+            errno.ENETUNREACH, os.strerror(errno.ENETUNREACH)
+        )
+        result = scan_port("192.168.1.1", 443)
+        self.assertEqual(result.state, "unknown")
+        self.assertEqual(result.reason, "socket_error")
+
+    @patch("discovery.udp.socket.socket")
+    def test_udp_probe_reraises_descriptor_exhaustion_on_socket_creation(
+        self, socket_factory
+    ):
+        socket_factory.side_effect = OSError(errno.EMFILE, os.strerror(errno.EMFILE))
+        with self.assertRaises(OSError) as raised:
+            scan_udp_port("192.168.1.1", 53)
+        self.assertEqual(raised.exception.errno, errno.EMFILE)
+
+    @patch("discovery.udp.socket.socket")
+    def test_udp_probe_reraises_descriptor_exhaustion_during_send(
+        self, socket_factory
+    ):
+        sock = MagicMock()
+        socket_factory.return_value.__enter__.return_value = sock
+        sock.send.side_effect = OSError(errno.ENFILE, os.strerror(errno.ENFILE))
+        with self.assertRaises(OSError) as raised:
+            scan_udp_port("192.168.1.1", 53)
+        self.assertEqual(raised.exception.errno, errno.ENFILE)
+
+    @patch("discovery.udp.socket.socket")
+    def test_udp_probe_keeps_reporting_other_socket_errors_as_port_state(
+        self, socket_factory
+    ):
+        sock = MagicMock()
+        socket_factory.return_value.__enter__.return_value = sock
+        sock.send.side_effect = OSError(errno.EHOSTUNREACH, os.strerror(errno.EHOSTUNREACH))
+        result = scan_udp_port("192.168.1.1", 53)
+        self.assertEqual(result.state, "unknown")
+        self.assertEqual(result.reason, "socket_error")
 
 
 class UdpProbeTests(unittest.TestCase):

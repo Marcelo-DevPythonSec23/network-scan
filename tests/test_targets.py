@@ -2,6 +2,7 @@
 
 import errno
 import os
+import resource
 import select
 import signal
 import socket
@@ -611,6 +612,149 @@ class MainTargetFlowTests(unittest.TestCase):
                 main.main()
 
         self.assertEqual(raised.exception.errno, errno.EACCES)
+
+    def test_probe_jobs_yields_descriptor_exhaustion_from_real_worker(self):
+        def probe(host, port, _timeout):
+            raise OSError(errno.EMFILE, os.strerror(errno.EMFILE))
+
+        outcomes = list(
+            main._run_probe_jobs(
+                probe,
+                (("192.0.2.1", 22), ("192.0.2.1", 23)),
+                timeout=1.0,
+                concurrency=2,
+            )
+        )
+
+        self.assertEqual([outcome[1] for outcome in outcomes], [22, 23])
+        for _host, _port, outcome in outcomes:
+            self.assertIsInstance(outcome, OSError)
+            self.assertEqual(outcome.errno, errno.EMFILE)
+
+    def test_probe_jobs_lets_submission_descriptor_exhaustion_propagate(self):
+        class ExhaustedExecutor:
+            def submit(self, *_arguments):
+                raise OSError(errno.EMFILE, os.strerror(errno.EMFILE))
+
+            def shutdown(self, wait=True, cancel_futures=False):
+                return None
+
+        with patch("main.ThreadPoolExecutor", return_value=ExhaustedExecutor()):
+            with self.assertRaises(OSError) as raised:
+                list(
+                    main._run_probe_jobs(
+                        lambda *_args: None,
+                        (("192.0.2.1", 22),),
+                        timeout=1.0,
+                        concurrency=1,
+                    )
+                )
+
+        self.assertEqual(raised.exception.errno, errno.EMFILE)
+
+    def test_main_surfaces_worker_descriptor_exhaustion_from_real_probe(self):
+        args = Namespace(
+            target="192.0.2.1", port=443, timeout=1.0, mode="tcp",
+            profile="default", update_knowledge=False, verbose=False,
+            concurrency=4,
+        )
+        errors = StringIO()
+        with (
+            patch("main.parse_args", return_value=args),
+            patch("main.resolve_ipv4", return_value=("192.0.2.1",)),
+            patch(
+                "main.scan_port",
+                side_effect=OSError(errno.EMFILE, os.strerror(errno.EMFILE)),
+            ),
+            redirect_stdout(StringIO()),
+            redirect_stderr(errors),
+        ):
+            status = main.main()
+
+        self.assertEqual(status, 1)
+        self.assertIn("too many open files", errors.getvalue())
+        self.assertIn("reduce --concurrency", errors.getvalue())
+        self.assertIn("ulimit -n", errors.getvalue())
+        self.assertNotIn("Traceback", errors.getvalue())
+
+    def test_main_surfaces_submission_descriptor_exhaustion_from_generator(self):
+        args = Namespace(
+            target="192.0.2.1", port=443, timeout=1.0, mode="tcp",
+            profile="default", update_knowledge=False, verbose=False,
+            concurrency=4,
+        )
+        errors = StringIO()
+        with (
+            patch("main.parse_args", return_value=args),
+            patch("main.resolve_ipv4", return_value=("192.0.2.1",)),
+            patch("main.ThreadPoolExecutor") as executor_type,
+            redirect_stdout(StringIO()),
+            redirect_stderr(errors),
+        ):
+            executor = executor_type.return_value
+            executor.submit.side_effect = OSError(
+                errno.ENFILE, os.strerror(errno.ENFILE)
+            )
+            status = main.main()
+
+        self.assertEqual(status, 1)
+        self.assertIn("too many open files", errors.getvalue())
+        self.assertIn("reduce --concurrency", errors.getvalue())
+        self.assertIn("ulimit -n", errors.getvalue())
+        self.assertNotIn("Traceback", errors.getvalue())
+
+    def test_descriptor_exhaustion_surfaces_actionable_error_under_real_fd_limit(self):
+        """Reproduce EMFILE for real (low RLIMIT_NOFILE, no mock).
+
+        The cycle-1 fix handled EMFILE only in main(), but the probes converted
+        every OSError into ScanResult(reason="socket_error"), so the handler was
+        unreachable in real scans and exhaustion was reported as unknown ports
+        with exit 0. With the probes re-raising EMFILE/ENFILE, a real scan under
+        a low file-descriptor limit must exit non-zero with actionable guidance.
+        """
+        project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        low_limit = 10
+        with tempfile.TemporaryDirectory() as workdir:
+            database_path = os.path.join(workdir, "knowledge.sqlite3")
+            with patch.dict(
+                os.environ, {"NETWORK_SCANNER_DB_PATH": database_path}
+            ):
+                with KnowledgeDatabase():
+                    pass  # seed profiles once, at the normal fd limit
+            for mode in ("tcp", "udp"):
+                with self.subTest(mode=mode):
+                    # 192.0.2.1 (TEST-NET-1) is a discard destination: probes
+                    # hold their sockets until timeout, so exhaustion with
+                    # eight concurrent workers is deterministic. No real host
+                    # is contacted.
+                    process = subprocess.Popen(
+                        [
+                            sys.executable, "main.py", "192.0.2.1",
+                            "--mode", mode, "--concurrency", "8",
+                            "--timeout", "1",
+                        ],
+                        cwd=project_root,
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE,
+                        text=True,
+                        env=dict(os.environ, NETWORK_SCANNER_DB_PATH=database_path),
+                        preexec_fn=lambda: resource.setrlimit(
+                            resource.RLIMIT_NOFILE, (low_limit, low_limit)
+                        ),
+                    )
+                    try:
+                        stdout, stderr = process.communicate(timeout=60)
+                    finally:
+                        if process.poll() is None:
+                            process.kill()
+                            process.communicate()
+
+                    self.assertEqual(process.returncode, 1)
+                    self.assertIn("too many open files", stderr)
+                    self.assertIn("reduce --concurrency", stderr)
+                    self.assertIn("ulimit -n", stderr)
+                    self.assertNotIn("Traceback", stderr)
+                    self.assertNotIn("socket_error", stdout)
 
     def test_sigint_exits_promptly_with_slow_probe(self):
         child_code = (

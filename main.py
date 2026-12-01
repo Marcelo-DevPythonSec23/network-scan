@@ -51,7 +51,10 @@ def _run_probe_jobs(
 
     Probe exceptions are returned with their target/port so one unexpected
     worker failure does not discard successful results from the rest of the
-    batch. Expected socket errors are already converted by the probe modules.
+    batch. Expected socket errors are converted to ScanResult by the probe
+    modules, but file-descriptor exhaustion (EMFILE/ENFILE) is deliberately
+    raised by the probes instead of being reported as port state; it must
+    reach the caller so it can be surfaced as a scanner condition.
     """
     if not jobs:
         return
