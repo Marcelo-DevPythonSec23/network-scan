@@ -390,6 +390,47 @@ Nenhuma conexão entre dispositivos é inventada apenas porque estão na mesma
 sub-rede. A confiança é mantida baixa (`possible`/`probable` no máximo para
 SO) porque banners podem ser forçados.
 
+## Avaliação de segurança
+
+O comando `security` executa verificações passivas de segurança sobre os
+resultados de `scan`, `services`, `http` e `--os-fingerprint`. Nenhuma
+exploração, autenticação ou alteração de estado do alvo é realizada.
+
+```bash
+python3 main.py security 192.0.2.10 --ports 22,80,443 --timeout 2
+python3 main.py security 192.0.2.10 --include-http --include-os-fingerprint -v
+python3 main.py security 192.0.2.10 --format json | jq .
+```
+
+| Argumento | Função |
+|---|---|
+| `target` | IPv4 ou hostname (não aceita CIDR nem URL). |
+| `--ports` | Lista de portas TCP para avaliar (até 32; padrão: portas do perfil `default`). |
+| `--timeout` | Timeout por probe em segundos (padrão 2; máximo 300). |
+| `--concurrency` | Máximo de probes simultâneos (1–128; padrão 10). |
+| `--include-http` | Executa também observação HTTP/HTTPS nas portas 80/443. |
+| `--include-os-fingerprint` | Executa também fingerprint passivo de SO nos hosts descobertos. |
+| `-v`, `--verbose` | Mostra todos os achados, incluindo os de nível informativo. |
+| `--format` | `text` (padrão), `json` ou `csv`. JSON/CSV em stdout, resumo em stderr. |
+
+Verificações executadas:
+
+- **Protocolo sem criptografia** (`unencrypted-protocol`): porta aberta com
+  FTP, Telnet, SMTP, HTTP, IMAP ou POP3 sem evidência de criptografia.
+- **Porta aberta não identificada** (`unidentified-open-port`): porta aberta
+  sem serviço reconhecido a partir do banner.
+- **Serviço em porta não padrão** (`non-standard-port`): serviço conhecido
+  (pela IANA) executado em porta diferente da padrão.
+- **HTTPS sem validação de certificado** (`https-cert-not-validated`):
+  resposta HTTPS observada, mas o scanner não valida a cadeia TLS por design.
+- **Versão antiga do OpenSSH** (`old-ssh-version`): banner SSH indicando
+  versão antiga (possível, não confirmado, pois banners podem ser forçados).
+
+Cada achado registra severidade (`info`/`low`/`medium`/`high`/`critical`),
+confiança (`confirmed`/`probable`/`possible`/`inconclusive`), evidência,
+recomendação e limitações. Nenhum achado afirma vulnerabilidade confirmada
+sem evidência suficiente.
+
 ## Comunicação de rede
 
 Os comandos de comunicação trocam bytes diretamente e são separados dos probes
@@ -652,15 +693,15 @@ Concluído: descoberta de hosts IPv4 por alcançabilidade TCP (comando `discover
 administração de perfis/registros locais (comandos `profiles` e `knowledge`),
 identificação de serviços por banner passivo (comando `services`), observações
 HTTP/HTTPS por requisição `HEAD` (comando `http`), saída estruturada JSON/CSV
-(`--format`), fingerprint de sistema operacional (`--os-fingerprint`) e
-topologia/inventário (comando `topology`).
+(`--format`), fingerprint de sistema operacional (`--os-fingerprint`),
+topologia/inventário (comando `topology`) e avaliação de segurança
+(comando `security`).
 
-1. Considerar verificações de segurança e relatórios após consolidar a coleta.
-2. Versionar o schema da saída estruturada quando houver consumidores estáveis.
-3. Sistema de scripts e plugins (inspirado em NSE).
-4. Captura e análise de tráfego (PCAP/PCAPNG).
-5. Avaliação avançada de vulnerabilidades.
-6. Inteligência e relatórios técnicos.
+1. Versionar o schema da saída estruturada quando houver consumidores estáveis.
+2. Sistema de scripts e plugins (inspirado em NSE).
+3. Captura e análise de tráfego (PCAP/PCAPNG).
+4. Avaliação avançada de vulnerabilidades.
+5. Inteligência e relatórios técnicos.
 
 O roadmap é uma direção de trabalho; itens futuros não fazem parte da versão
 atual.
