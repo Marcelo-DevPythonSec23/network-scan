@@ -27,11 +27,15 @@ Use somente em hosts e redes para os quais você tenha autorização explícita.
 - Lista pequena de portas padrão; também é possível escolher uma porta.
 - Descoberta de hosts IPv4 por alcançabilidade TCP no comando `discover`, para
   um endereço, hostname ou bloco CIDR de até 1024 endereços.
+- Identificação de serviços TCP por banner passivo no comando `services`, com
+  evidência observada e nível de confiança explícito.
 - Resultados retornados como `ScanResult` e apresentados pelo `main.py`.
 
-Ainda não há detecção de serviços, fingerprinting de SO, topologia, verificações
-de segurança, relatórios ou scan de portas sobre um bloco CIDR. A descoberta de
-hosts cobre um bloco, mas o scan de portas continua aceitando um único alvo
+Ainda não há fingerprinting de SO, topologia, verificações de segurança,
+relatórios ou scan de portas sobre um bloco CIDR. A identificação de serviços é
+limitada a banners passivos: protocolos que só respondem depois de uma
+requisição (por exemplo, HTTP) não são identificados nesta versão. A descoberta
+de hosts cobre um bloco, mas o scan de portas continua aceitando um único alvo
 (resolvido para um ou mais endereços IPv4). Esses itens são etapas futuras, não
 funcionalidades disponíveis hoje.
 
@@ -225,6 +229,44 @@ Editar um perfil embutido é uma decisão consciente: o novo conjunto passa a se
 usado pelo scan com `--profile` até que outra edição seja feita. A exclusão
 continua bloqueada tanto na CLI quanto na camada de dados.
 
+## Identificação de serviços
+
+O comando `services` conecta às portas TCP indicadas, lê o banner inicial sem
+enviar requisição de aplicação e apresenta um candidato de serviço com a
+evidência observada e o nível de confiança:
+
+```bash
+python3 main.py services 192.168.1.10 --ports 22,25,110,143,443
+```
+
+Com `-v`, cada porta também mostra as limitações da identificação:
+
+```bash
+python3 main.py services 192.168.1.10 --ports 22,80 --timeout 2 -v
+```
+
+| Argumento | Função |
+|---|---|
+| `target` | IPv4 ou hostname (não aceita CIDR nem URL). |
+| `--ports` | Lista de portas TCP separadas por vírgula (até 32; padrão `22,80,443`). |
+| `--timeout` | Timeout de conexão/leitura em segundos (padrão 2; máximo 30). |
+| `--concurrency` | Máximo de probes simultâneos (1–128; padrão 10). |
+| `-v`, `--verbose` | Mostra evidência e limitações de todas as portas. |
+
+Estados possíveis:
+
+- `identified` — o banner corresponde a uma assinatura conhecida; a saída traz
+  o serviço e a confiança (`high` ou `medium`).
+- `unidentified` — houve conexão, mas nenhum banner foi recebido ou ele não
+  corresponde a uma assinatura conhecida.
+- `unreachable` — a conexão foi recusada ou expirou; não houve observação de
+  serviço.
+
+O resumo (`N service(s) identified out of M probed`) vai para stderr. O comando
+não usa o número da porta como prova de serviço e não envia requisições de
+aplicação; HTTP/HTTPS e outros protocolos que exigem o cliente falar primeiro
+ficam para um incremento posterior.
+
 ## Comunicação de rede
 
 Os comandos de comunicação trocam bytes diretamente e são separados dos probes
@@ -334,6 +376,7 @@ discovery/hosts.py  descoberta de hosts IPv4 por alcançabilidade TCP
 discovery/tcp.py    probe TCP
 discovery/udp.py    probe UDP
 fingerprint/OS.py  modelos para representar avaliação e evidências de SO
+fingerprint/service.py identificação de serviços por banner TCP
 network/client.py   criação de sessões TCP/UDP cliente
 network/server.py   listeners TCP/UDP e aceitação de um peer TCP
 network/session.py  envio/recebimento de bytes e ciclo de vida do socket
@@ -357,6 +400,8 @@ scan:        CLI → perfil/repositório local → resolução IPv4 → ThreadPo
              → probes TCP/UDP → ScanResult → terminal em ordem de submissão
 discovery:   CLI discover → expansão de IPv4/hostname/CIDR → ThreadPoolExecutor
              → alcançabilidade TCP → HostResult → terminal + resumo em stderr
+services:    CLI services → resolução IPv4 → ThreadPoolExecutor → conexão TCP
+             → leitura de banner → ServiceIdentification → terminal + resumo
 communication: CLI command → network client/listener → NetworkSession
                → interactive byte bridge → stdout/stderr
 ```
@@ -397,8 +442,8 @@ saída que justifiquem essa responsabilidade.
   IANA numa transação SQLite. Falhas de download, parsing ou gravação preservam
   os registros IANA anteriores.
 - Resultados dependem de firewall, rota, permissões e comportamento do host
-  remoto. Este MVP não faz detecção de serviço e não deve ser tratado como uma
-  avaliação completa de segurança.
+  remoto. A identificação de serviços por banner é uma observação parcial e não
+  deve ser tratado como uma avaliação completa de segurança.
 - `--os-fingerprint` não executa probes adicionais. TTL recebido, opções TCP,
   MSS, window scale, timestamps e campos IP como DF/IP ID não são coletados
   pelos sockets usados atualmente; por isso, nenhuma família ou versão de SO é
@@ -414,6 +459,14 @@ saída que justifiquem essa responsabilidade.
   futuras nesse arquivo não sobrescrevem perfis que já existem no banco.
 - `profiles` e `knowledge` não acessam a rede. A atualização dos registros da
   IANA continua sendo uma ação explícita de `--update-knowledge`.
+- `services` lê apenas o banner inicial enviado pelo servidor; não envia
+  requisição de aplicação. Serviços que esperam o cliente falar primeiro
+  aparecem como `unidentified`, e isso não prova que a porta esteja inativa.
+- Um banner reconhecido sustenta uma hipótese, não uma certeza: `high` indica
+  um marcador específico do protocolo (SSH, TLS, RFB, AMQP) e `medium` indica
+  uma saudação característica (SMTP, FTP, IMAP, POP3, MySQL). O comando não usa
+  o número da porta como prova de serviço, porque a atribuição da IANA não
+  demonstra o que está escutando.
 
 ## Testes
 
@@ -432,19 +485,22 @@ consulta de perfis offline, estados básicos dos probes e descoberta de hosts
 endereços e portas, além de alcançabilidade real em loopback). Os testes de
 administração cobrem criação, edição e exclusão de perfis, proteção dos perfis
 embutidos, persistência entre aberturas do banco e consulta de registros
-locais. Nenhum teste depende da Internet. Uma checagem manual complementar pode usar um host de laboratório autorizado com
+locais. Os testes de serviços cobrem a classificação de banners, os estados
+`identified`/`unidentified`/`unreachable`, o limite de leitura, o teto de
+timeout, o escape de caracteres de controle e uma troca real de banner em
+loopback. Nenhum teste depende da Internet. Uma checagem manual complementar pode usar um host de laboratório autorizado com
 uma porta TCP conhecida como aberta e outra fechada, além de probes UDP com e
 sem resposta. Resultados UDP sem resposta devem permanecer inconclusivos.
 
 ## Roadmap
 
-Concluído: descoberta de hosts IPv4 por alcançabilidade TCP (comando `discover`)
-e administração de perfis/registros locais (comandos `profiles` e `knowledge`).
+Concluído: descoberta de hosts IPv4 por alcançabilidade TCP (comando `discover`),
+administração de perfis/registros locais (comandos `profiles` e `knowledge`) e
+identificação de serviços por banner passivo (comando `services`).
 
-1. Acrescentar identificação de serviços observados com evidências e confiança.
-2. Adicionar observações HTTP/HTTPS em módulo próprio.
-3. Evoluir para análise de SO, relações de comunicação e topologia lógica.
-4. Considerar verificações de segurança e relatórios após consolidar a coleta.
+1. Adicionar observações HTTP/HTTPS em módulo próprio.
+2. Evoluir para análise de SO, relações de comunicação e topologia lógica.
+3. Considerar verificações de segurança e relatórios após consolidar a coleta.
 
 O roadmap é uma direção de trabalho; itens futuros não fazem parte da versão
 atual.

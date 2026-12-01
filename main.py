@@ -21,6 +21,7 @@ from discovery.result import ScanResult
 from discovery.tcp import scan_port
 from discovery.udp import scan_udp_port
 from fingerprint.OS import OSFingerprint
+from fingerprint.service import identify_service
 from knowledge.api import KnowledgeSourceError, fetch_iana_ports
 from knowledge.database import KnowledgeDatabase, builtin_profile_names
 from knowledge.repository import (
@@ -211,6 +212,82 @@ def _run_discovery(args: argparse.Namespace) -> int:
 def _print_unknown_profile(name: str) -> int:
     print(f"error: unknown profile {name!r}", file=sys.stderr)
     return 2
+
+
+def _print_service_summary(identified: int, total: int) -> None:
+    print(
+        f"{identified} service(s) identified out of {total} probed",
+        file=sys.stderr,
+    )
+
+
+def _run_services(args: argparse.Namespace) -> int:
+    """Identify TCP services from passive banners and report their evidence."""
+    try:
+        addresses = resolve_ipv4(args.target)
+    except (socket.gaierror, OSError) as exc:
+        print(f"error: could not resolve {args.target}: {exc}", file=sys.stderr)
+        return 2
+
+    if not addresses:
+        print(f"error: no IPv4 addresses for {args.target}", file=sys.stderr)
+        return 2
+
+    jobs = [(address, port) for address in addresses for port in args.ports]
+    identified = 0
+    worker_failed = False
+    try:
+        for job, outcome in _run_ordered_jobs(
+            lambda item: identify_service(item[0], item[1], args.timeout),
+            jobs,
+            args.concurrency,
+        ):
+            host, port = job
+            if isinstance(outcome, Exception):
+                if isinstance(outcome, OSError) and outcome.errno in {
+                    errno.EMFILE,
+                    errno.ENFILE,
+                }:
+                    print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+                    _print_service_summary(identified, len(jobs))
+                    return 1
+                worker_failed = True
+                print(
+                    f"error: service probe failed for {host}:{port}: "
+                    f"{type(outcome).__name__}: {outcome}",
+                    file=sys.stderr,
+                )
+                continue
+
+            if outcome.state == "identified":
+                identified += 1
+                label = f"{outcome.service} ({outcome.confidence} confidence)"
+            else:
+                label = outcome.state
+            evidence = "; ".join(item.observation for item in outcome.evidence)
+            print(
+                f"TCP/{port}: {label} ({host}) - "
+                f"{_safe_terminal_text(evidence)}",
+                flush=True,
+            )
+            if getattr(args, "verbose", False):
+                for limitation in outcome.limitations:
+                    print(
+                        f"  limitation: {_safe_terminal_text(limitation)}",
+                        flush=True,
+                    )
+    except OSError as exc:
+        if exc.errno not in {errno.EMFILE, errno.ENFILE}:
+            raise
+        print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+        _print_service_summary(identified, len(jobs))
+        return 1
+    except KeyboardInterrupt:
+        print("\nservice identification interrupted", file=sys.stderr, flush=True)
+        os._exit(130)
+
+    _print_service_summary(identified, len(jobs))
+    return 1 if worker_failed else 0
 
 
 def _run_profiles(args: argparse.Namespace) -> int:
@@ -418,6 +495,9 @@ def main() -> int:
     if command == "discover":
         logger.info("starting host discovery for %s", args.target)
         return _run_discovery(args)
+    if command == "services":
+        logger.info("identifying services on %s", args.target)
+        return _run_services(args)
     if command == "profiles":
         logger.info("administering local profiles: %s", args.profile_action)
         return _run_profiles(args)

@@ -7,6 +7,7 @@ import re
 import sys
 
 from discovery.hosts import DEFAULT_DISCOVERY_PORTS
+from fingerprint.service import DEFAULT_SERVICE_PORTS, MAX_SERVICE_TIMEOUT
 from knowledge.models import MAX_PROFILE_NAME_LENGTH, PROFILE_NAME_PATTERN
 
 
@@ -68,7 +69,7 @@ def _port_list(value: str) -> tuple[int, ...]:
             ports.append(port)
     if len(ports) > MAX_DISCOVERY_PORTS:
         raise argparse.ArgumentTypeError(
-            f"discovery accepts at most {MAX_DISCOVERY_PORTS} ports"
+            f"accepts at most {MAX_DISCOVERY_PORTS} ports"
         )
     return tuple(ports)
 
@@ -91,6 +92,16 @@ def _discovery_timeout(value: str) -> float:
     if number > MAX_DISCOVERY_TIMEOUT:
         raise argparse.ArgumentTypeError(
             f"timeout must be at most {MAX_DISCOVERY_TIMEOUT:g} seconds"
+        )
+    return number
+
+
+def _service_timeout(value: str) -> float:
+    """Bound the time a banner probe may hold its socket."""
+    number = _positive_float(value)
+    if number > MAX_SERVICE_TIMEOUT:
+        raise argparse.ArgumentTypeError(
+            f"timeout must be at most {MAX_SERVICE_TIMEOUT:g} seconds"
         )
     return number
 
@@ -166,9 +177,9 @@ def _parse_scan_args(arguments: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Scan TCP or UDP ports on an IPv4 address or hostname.",
         epilog=(
-            "Commands: discover TARGET, profiles, knowledge, connect HOST PORT, "
-            "listen PORT, udp-connect HOST PORT, udp-listen PORT. "
-            "Use 'COMMAND --help' for command options."
+            "Commands: discover TARGET, services TARGET, profiles, knowledge, "
+            "connect HOST PORT, listen PORT, udp-connect HOST PORT, "
+            "udp-listen PORT. Use 'COMMAND --help' for command options."
         ),
     )
     parser.add_argument(
@@ -315,6 +326,47 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
     knowledge_lookup.add_argument("port", type=_port)
     knowledge_lookup.add_argument("protocol", choices=("tcp", "udp"))
 
+    services = commands.add_parser(
+        "services",
+        help="identify TCP services from observed banners",
+        description=(
+            "Connect to TCP ports, read the initial banner without sending an "
+            "application request, and report a service candidate with its "
+            "evidence and confidence. No banner is reported as unidentified, "
+            "not as 'no service'."
+        ),
+    )
+    services.add_argument(
+        "target", type=_target, help="IPv4 address or hostname (not a URL)"
+    )
+    services.add_argument(
+        "--ports", type=_port_list, default=DEFAULT_SERVICE_PORTS,
+        metavar="PORTS",
+        help=(
+            "comma-separated TCP ports (at most 32; default: "
+            f"{','.join(str(port) for port in DEFAULT_SERVICE_PORTS)})"
+        ),
+    )
+    services.add_argument(
+        "--timeout", type=_service_timeout, default=2.0,
+        help=(
+            "connect/read timeout in seconds (default: 2; at most "
+            f"{MAX_SERVICE_TIMEOUT:g})"
+        ),
+    )
+    services.add_argument(
+        "--concurrency", type=_concurrency, default=DEFAULT_CONCURRENCY,
+        metavar="N",
+        help=(
+            f"maximum concurrent probes, 1-{MAX_CONCURRENCY} "
+            f"(default: {DEFAULT_CONCURRENCY})"
+        ),
+    )
+    services.add_argument(
+        "-v", "--verbose", action="store_true",
+        help="also show evidence and limitations for every probed port",
+    )
+
     tcp_client = commands.add_parser("connect", help="connect to a TCP endpoint")
     tcp_client.add_argument("host", type=_target, help="IPv4 address or hostname")
     tcp_client.add_argument("port", type=_port)
@@ -359,7 +411,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse a subcommand (discover/communication) or the scan CLI."""
     arguments = list(sys.argv[1:] if argv is None else argv)
     subcommands = {
-        "discover", "profiles", "knowledge", "connect", "listen",
+        "discover", "services", "profiles", "knowledge", "connect", "listen",
         "udp-connect", "udp-listen",
     }
     if arguments and arguments[0] in subcommands:
