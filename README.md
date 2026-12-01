@@ -480,6 +480,53 @@ validadas antes da execução.
 
 Exemplo de plugin em `examples/plugins/example_banner_check.py`.
 
+## Captura e análise de tráfego
+
+O comando `traffic` lê arquivos PCAP/PCAPNG, decodifica protocolos de rede
+(Ethernet, IPv4, TCP, UDP, DNS, HTTP), aplica filtros e produz estatísticas.
+A captura em tempo real requer privilégios de root (raw sockets).
+
+```bash
+python3 main.py traffic read capture.pcap --limit 50
+python3 main.py traffic stats capture.pcap --format json
+python3 main.py traffic read capture.pcap --host 192.168.1.10 --port 80 --protocol tcp -v
+python3 main.py traffic live --timeout 30 --max-packets 5000   # requer root
+```
+
+### Subcomandos
+
+| Subcomando | Função |
+|---|---|
+| `read FILE` | Lê e exibe pacotes de um arquivo PCAP |
+| `stats FILE` | Estatísticas de tráfego de um arquivo PCAP |
+| `live` | Captura em tempo real (requer root) |
+
+### Opções do `read`
+
+| Opção | Função |
+|---|---|
+| `--limit N` | Máximo de pacotes a exibir (0 = todos) |
+| `--host IP` | Filtra por endereço IP (origem ou destino) |
+| `--port N` | Filtra por porta TCP/UDP |
+| `--protocol PROTO` | Filtra por protocolo (tcp, udp, dns, http) |
+| `-v`, `--verbose` | Mostra detalhes completos dos pacotes |
+| `--format` | text (padrão), json ou csv |
+
+### Decodificadores suportados
+
+- **Ethernet**: endereços MAC e ethertype
+- **IPv4**: endereços IP, protocolo, TTL
+- **TCP**: portas, flags (SYN, ACK, FIN, RST, PSH, URG), tamanho do payload
+- **UDP**: portas, comprimento
+- **DNS**: ID da transação, consultas (quando na porta 53)
+- **HTTP**: método, caminho, versão, código de status, cabeçalhos
+
+### Limitações
+
+- Leitura de PCAP não requer privilégios; captura em tempo real requer root.
+- Não há captura ao vivo sem privilégios de raw sockets.
+- Decodificação é best-effort: pacotes malformados são ignorados silenciosamente.
+
 ## Comunicação de rede
 
 Os comandos de comunicação trocam bytes diretamente e são separados dos probes
@@ -744,12 +791,12 @@ identificação de serviços por banner passivo (comando `services`), observaç�
 HTTP/HTTPS por requisição `HEAD` (comando `http`), saída estruturada JSON/CSV
 (`--format`), fingerprint de sistema operacional (`--os-fingerprint`),
 topologia/inventário (comando `topology`), avaliação de segurança
-(comando `security`) e sistema de scripts/plugins (comando `plugins`).
+(comando `security`), sistema de scripts/plugins (comando `plugins`) e captura
+e análise de tráfego (comando `traffic`).
 
 1. Versionar o schema da saída estruturada quando houver consumidores estáveis.
-2. Captura e análise de tráfego (PCAP/PCAPNG).
-3. Avaliação avançada de vulnerabilidades (CVE, verificações especializadas).
-4. Inteligência e relatórios técnicos.
+2. Avaliação avançada de vulnerabilidades (CVE, verificações especializadas).
+3. Inteligência e relatórios técnicos.
 
 O roadmap é uma direção de trabalho; itens futuros não fazem parte da versão
 atual.

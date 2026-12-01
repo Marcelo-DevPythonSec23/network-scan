@@ -1,0 +1,474 @@
+"""Decodificadores de protocolo de rede para pacotes PCAP.
+
+Decodifica Ethernet, IPv4, TCP, UDP, DNS e HTTP a partir de bytes brutos.
+Toda decodificação é passiva: apenas lê bytes, não envia nada à rede.
+"""
+
+from __future__ import annotations
+
+import socket
+import struct
+from dataclasses import dataclass, field
+from typing import Literal
+
+
+# ---------------------------------------------------------------------------
+# Modelos de dados
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class EthernetFrame:
+    dst_mac: str
+    src_mac: str
+    ethertype: int
+    payload: bytes
+
+    @property
+    def is_ipv4(self) -> bool:
+        return self.ethertype == 0x0800
+
+
+@dataclass(frozen=True)
+class IPv4Packet:
+    version: int
+    ihl: int
+    dscp: int
+    ecn: int
+    total_length: int
+    identification: int
+    flags: int
+    fragment_offset: int
+    ttl: int
+    protocol: int
+    checksum: int
+    src_ip: str
+    dst_ip: str
+    payload: bytes
+
+    @property
+    def is_tcp(self) -> bool:
+        return self.protocol == 6
+
+    @property
+    def is_udp(self) -> bool:
+        return self.protocol == 17
+
+
+@dataclass(frozen=True)
+class TCPSegment:
+    src_port: int
+    dst_port: int
+    seq: int
+    ack: int
+    data_offset: int
+    flags: int
+    window: int
+    checksum: int
+    urgent_ptr: int
+    payload: bytes
+
+    @property
+    def is_syn(self) -> bool:
+        return bool(self.flags & 0x02)
+
+    @property
+    def is_ack(self) -> bool:
+        return bool(self.flags & 0x10)
+
+    @property
+    def is_fin(self) -> bool:
+        return bool(self.flags & 0x01)
+
+    @property
+    def is_rst(self) -> bool:
+        return bool(self.flags & 0x04)
+
+    @property
+    def is_psh(self) -> bool:
+        return bool(self.flags & 0x08)
+
+    @property
+    def is_urg(self) -> bool:
+        return bool(self.flags & 0x20)
+
+
+@dataclass(frozen=True)
+class UDPDatagram:
+    src_port: int
+    dst_port: int
+    length: int
+    checksum: int
+    payload: bytes
+
+
+@dataclass(frozen=True)
+class DNSQuery:
+    transaction_id: int
+    flags: int
+    questions: int
+    answers: int
+    authority: int
+    additional: int
+    queries: tuple[tuple[str, int, int], ...]  # (name, qtype, qclass)
+
+
+@dataclass(frozen=True)
+class HTTPMessage:
+    method: str | None
+    path: str | None
+    version: str | None
+    status_code: int | None
+    reason: str | None
+    headers: tuple[tuple[str, str], ...]
+    body: bytes
+
+
+# ---------------------------------------------------------------------------
+# Utilitários
+# ---------------------------------------------------------------------------
+
+
+def _mac_str(mac: bytes) -> str:
+    return ":".join(f"{b:02x}" for b in mac)
+
+
+def _read_dns_name(data: str, offset: int) -> tuple[str, int]:
+    """Lê um nome DNS (com suporte a ponteiros de compressão)."""
+    labels: list[str] = []
+    jumped = False
+    original_offset = offset
+    visited_pointers: set[int] = set()
+
+    while True:
+        if offset >= len(data):
+            break
+        length = data[offset]
+        if length == 0:
+            offset += 1
+            break
+        if (length & 0xC0) == 0xC0:
+            # Ponteiro de compressão
+            if not jumped:
+                original_offset = offset + 2
+                jumped = True
+            pointer = ((length & 0x3F) << 8) | data[offset + 1]
+            if pointer in visited_pointers:
+                break  # evita loop infinito
+            visited_pointers.add(pointer)
+            offset = pointer
+            continue
+        offset += 1
+        labels.append(data[offset : offset + length].decode("ascii", errors="replace"))
+        offset += length
+
+    name = ".".join(labels) if labels else ""
+    end_offset = original_offset if jumped else offset
+    return name, end_offset
+
+
+# ---------------------------------------------------------------------------
+# Decodificadores
+# ---------------------------------------------------------------------------
+
+
+def decode_ethernet(data: bytes) -> EthernetFrame:
+    """Decodifica um quadro Ethernet (14 bytes de cabeçalho)."""
+    if len(data) < 14:
+        raise ValueError("quadro Ethernet muito pequeno")
+    dst = data[0:6]
+    src = data[6:12]
+    ethertype = struct.unpack_from(">H", data, 12)[0]
+    return EthernetFrame(
+        dst_mac=_mac_str(dst),
+        src_mac=_mac_str(src),
+        ethertype=ethertype,
+        payload=data[14:],
+    )
+
+
+def decode_ipv4(data: bytes) -> IPv4Packet:
+    """Decodifica um pacote IPv4 (cabeçalho de 20 a 60 bytes)."""
+    if len(data) < 20:
+        raise ValueError("pacote IPv4 muito pequeno")
+    version_ihl = data[0]
+    version = version_ihl >> 4
+    ihl = (version_ihl & 0x0F) * 4
+    if version != 4:
+        raise ValueError(f"não é IPv4: versão {version}")
+    if len(data) < ihl:
+        raise ValueError("cabeçalho IPv4 incompleto")
+
+    dscp_ecn = data[1]
+    dscp = dscp_ecn >> 2
+    ecn = dscp_ecn & 0x03
+    total_length = struct.unpack_from(">H", data, 2)[0]
+    identification = struct.unpack_from(">H", data, 4)[0]
+    flags_fragment = struct.unpack_from(">H", data, 6)[0]
+    flags = flags_fragment >> 13
+    fragment_offset = flags_fragment & 0x1FFF
+    ttl = data[8]
+    protocol = data[9]
+    checksum = struct.unpack_from(">H", data, 10)[0]
+    src_ip = socket.inet_ntoa(data[12:16])
+    dst_ip = socket.inet_ntoa(data[16:20])
+    payload = data[ihl:]
+
+    return IPv4Packet(
+        version=version,
+        ihl=ihl,
+        dscp=dscp,
+        ecn=ecn,
+        total_length=total_length,
+        identification=identification,
+        flags=flags,
+        fragment_offset=fragment_offset,
+        ttl=ttl,
+        protocol=protocol,
+        checksum=checksum,
+        src_ip=src_ip,
+        dst_ip=dst_ip,
+        payload=payload,
+    )
+
+
+def decode_tcp(data: bytes) -> TCPSegment:
+    """Decodifica um segmento TCP (cabeçalho de 20 a 60 bytes)."""
+    if len(data) < 20:
+        raise ValueError("segmento TCP muito pequeno")
+    src_port, dst_port = struct.unpack_from(">HH", data, 0)
+    seq, ack = struct.unpack_from(">II", data, 4)
+    data_offset_reserved = data[12]
+    data_offset = (data_offset_reserved >> 4) * 4
+    flags = data[13]
+    window, checksum, urgent_ptr = struct.unpack_from(">HHH", data, 14)
+    if len(data) < data_offset:
+        raise ValueError("cabeçalho TCP incompleto")
+    payload = data[data_offset:]
+
+    return TCPSegment(
+        src_port=src_port,
+        dst_port=dst_port,
+        seq=seq,
+        ack=ack,
+        data_offset=data_offset,
+        flags=flags,
+        window=window,
+        checksum=checksum,
+        urgent_ptr=urgent_ptr,
+        payload=payload,
+    )
+
+
+def decode_udp(data: bytes) -> UDPDatagram:
+    """Decodifica um datagrama UDP (cabeçalho de 8 bytes)."""
+    if len(data) < 8:
+        raise ValueError("datagrama UDP muito pequeno")
+    src_port, dst_port, length, checksum = struct.unpack_from(">HHHH", data, 0)
+    return UDPDatagram(
+        src_port=src_port,
+        dst_port=dst_port,
+        length=length,
+        checksum=checksum,
+        payload=data[8:],
+    )
+
+
+def decode_dns(data: bytes) -> DNSQuery:
+    """Decodifica uma mensagem DNS."""
+    if len(data) < 12:
+        raise ValueError("mensagem DNS muito pequena")
+    transaction_id, flags, questions, answers, authority, additional = (
+        struct.unpack_from(">HHHHHH", data, 0)
+    )
+    offset = 12
+    queries: list[tuple[str, int, int]] = []
+    for _ in range(questions):
+        name, offset = _read_dns_name(data, offset)
+        if offset + 4 > len(data):
+            break
+        qtype, qclass = struct.unpack_from(">HH", data, offset)
+        offset += 4
+        queries.append((name, qtype, qclass))
+    return DNSQuery(
+        transaction_id=transaction_id,
+        flags=flags,
+        questions=questions,
+        answers=answers,
+        authority=authority,
+        additional=additional,
+        queries=tuple(queries),
+    )
+
+
+def decode_http(data: bytes) -> HTTPMessage:
+    """Decodifica uma mensagem HTTP (request ou response)."""
+    try:
+        text = data.decode("ascii", errors="replace")
+    except UnicodeDecodeError:
+        text = data.decode("latin-1", errors="replace")
+
+    header_end = text.find("\r\n\r\n")
+    if header_end == -1:
+        return HTTPMessage(
+            method=None,
+            path=None,
+            version=None,
+            status_code=None,
+            reason=None,
+            headers=(),
+            body=data,
+        )
+
+    header_section = text[:header_end]
+    body_start = header_end + 4
+    body = data[body_start:]
+
+    lines = header_section.split("\r\n")
+    first_line = lines[0] if lines else ""
+
+    # Detecta se é request ou response
+    if first_line.startswith("HTTP/"):
+        parts = first_line.split(" ", 2)
+        status_code = None
+        reason = None
+        if len(parts) >= 2:
+            try:
+                status_code = int(parts[1])
+            except ValueError:
+                pass
+        if len(parts) >= 3:
+            reason = parts[2]
+        method = None
+        path = None
+        version = parts[0] if len(parts) >= 1 else None
+    else:
+        parts = first_line.split(" ", 2)
+        method = parts[0] if len(parts) >= 1 else None
+        path = parts[1] if len(parts) >= 2 else None
+        version = parts[2] if len(parts) >= 3 else None
+        status_code = None
+        reason = None
+
+    headers: list[tuple[str, str]] = []
+    for line in lines[1:]:
+        if ":" in line:
+            name, value = line.split(":", 1)
+            headers.append((name.strip(), value.strip()))
+
+    return HTTPMessage(
+        method=method,
+        path=path,
+        version=version,
+        status_code=status_code,
+        reason=reason,
+        headers=tuple(headers),
+        body=body,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Decodificação em camadas
+# ---------------------------------------------------------------------------
+
+
+def decode_packet(data: bytes, linktype: int = 1) -> dict:
+    """Decodifica um pacote bruto em camadas.
+
+    Retorna um dicionário com as camadas decodificadas (ethernet, ipv4,
+    tcp/udp, dns, http) conforme disponível.
+    """
+    result: dict = {}
+
+    if linktype == 1:  # Ethernet
+        if len(data) < 14:
+            result["error"] = "quadro Ethernet muito pequeno"
+            return result
+        eth = decode_ethernet(data)
+        result["ethernet"] = {
+            "dst_mac": eth.dst_mac,
+            "src_mac": eth.src_mac,
+            "ethertype": f"0x{eth.ethertype:04x}",
+        }
+        if eth.is_ipv4:
+            try:
+                ip = decode_ipv4(eth.payload)
+                result["ipv4"] = {
+                    "src": ip.src_ip,
+                    "dst": ip.dst_ip,
+                    "protocol": ip.protocol,
+                    "ttl": ip.ttl,
+                }
+                if ip.is_tcp:
+                    try:
+                        tcp = decode_tcp(ip.payload)
+                        result["tcp"] = {
+                            "src_port": tcp.src_port,
+                            "dst_port": tcp.dst_port,
+                            "flags": {
+                                "syn": tcp.is_syn,
+                                "ack": tcp.is_ack,
+                                "fin": tcp.is_fin,
+                                "rst": tcp.is_rst,
+                                "psh": tcp.is_psh,
+                                "urg": tcp.is_urg,
+                            },
+                            "payload_len": len(tcp.payload),
+                        }
+                        # Tenta decodificar HTTP na carga TCP
+                        if tcp.payload:
+                            try:
+                                http = decode_http(tcp.payload)
+                                result["http"] = {
+                                    "method": http.method,
+                                    "path": http.path,
+                                    "version": http.version,
+                                    "status_code": http.status_code,
+                                    "reason": http.reason,
+                                    "headers": list(http.headers),
+                                }
+                            except Exception:
+                                pass
+                    except Exception:
+                        result["tcp"] = {"error": "falha na decodificação TCP"}
+                elif ip.is_udp:
+                    try:
+                        udp = decode_udp(ip.payload)
+                        result["udp"] = {
+                            "src_port": udp.src_port,
+                            "dst_port": udp.dst_port,
+                            "length": udp.length,
+                            "payload_len": len(udp.payload),
+                        }
+                        # Tenta decodificar DNS na porta 53
+                        if udp.payload and (udp.src_port == 53 or udp.dst_port == 53):
+                            try:
+                                dns = decode_dns(udp.payload)
+                                result["dns"] = {
+                                    "transaction_id": dns.transaction_id,
+                                    "queries": [
+                                        {"name": q[0], "type": q[1], "class": q[2]}
+                                        for q in dns.queries
+                                    ],
+                                }
+                            except Exception:
+                                pass
+                    except Exception:
+                        result["udp"] = {"error": "falha na decodificação UDP"}
+            except Exception:
+                result["ipv4"] = {"error": "falha na decodificação IPv4"}
+    elif linktype == 101:  # Raw IP
+        try:
+            ip = decode_ipv4(data)
+            result["ipv4"] = {
+                "src": ip.src_ip,
+                "dst": ip.dst_ip,
+                "protocol": ip.protocol,
+            }
+        except Exception:
+            result["error"] = "falha na decodificação IP raw"
+    else:
+        result["linktype"] = linktype
+        result["raw_len"] = len(data)
+
+    return result

@@ -602,6 +602,70 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
     )
     _add_output_format(plugins)
 
+    traffic = commands.add_parser(
+        "traffic",
+        help="read and analyze PCAP capture files",
+        description=(
+            "Read PCAP/PCAPNG capture files, decode network protocols "
+            "(Ethernet, IPv4, TCP, UDP, DNS, HTTP), apply filters and "
+            "produce traffic statistics. Live capture requires root "
+            "privileges for raw sockets."
+        ),
+    )
+    traffic_cmd = traffic.add_subparsers(dest="traffic_command")
+
+    traffic_read = traffic_cmd.add_parser(
+        "read",
+        help="read and display packets from a PCAP file",
+    )
+    traffic_read.add_argument(
+        "file", help="path to PCAP file",
+    )
+    traffic_read.add_argument(
+        "--limit", type=int, default=0, metavar="N",
+        help="maximum number of packets to display (0 = all)",
+    )
+    traffic_read.add_argument(
+        "--host", help="filter by host IP address",
+    )
+    traffic_read.add_argument(
+        "--port", type=int, help="filter by TCP/UDP port",
+    )
+    traffic_read.add_argument(
+        "--protocol", choices=("tcp", "udp", "dns", "http"),
+        help="filter by protocol",
+    )
+    traffic_read.add_argument(
+        "-v", "--verbose", action="store_true",
+        help="show full packet details",
+    )
+    _add_output_format(traffic_read)
+
+    traffic_stats = traffic_cmd.add_parser(
+        "stats",
+        help="show traffic statistics from a PCAP file",
+    )
+    traffic_stats.add_argument(
+        "file", help="path to PCAP file",
+    )
+    _add_output_format(traffic_stats)
+
+    traffic_live = traffic_cmd.add_parser(
+        "live",
+        help="capture live traffic (requires root privileges)",
+    )
+    traffic_live.add_argument(
+        "--interface", help="network interface name",
+    )
+    traffic_live.add_argument(
+        "--timeout", type=float, default=10.0,
+        help="capture duration in seconds (default: 10)",
+    )
+    traffic_live.add_argument(
+        "--max-packets", type=int, default=1000,
+        help="maximum number of packets to capture (default: 1000)",
+    )
+
     tcp_client = commands.add_parser("connect", help="connect to a TCP endpoint")
     tcp_client.add_argument("host", type=_target, help="IPv4 address or hostname")
     tcp_client.add_argument("port", type=_port)
@@ -647,7 +711,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     arguments = list(sys.argv[1:] if argv is None else argv)
     subcommands = {
         "discover", "services", "http", "topology", "security", "plugins",
-        "profiles", "knowledge", "connect", "listen", "udp-connect", "udp-listen",
+        "traffic", "profiles", "knowledge", "connect", "listen",
+        "udp-connect", "udp-listen",
     }
     if arguments and arguments[0] in subcommands:
         return _parse_communication_args(arguments)
