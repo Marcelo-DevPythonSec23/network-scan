@@ -36,6 +36,14 @@ class TargetValidationTests(unittest.TestCase):
     def test_accepts_hostname(self):
         self.assertEqual(self.parse_target("www.example.com"), "www.example.com")
 
+    def test_trailing_dot_hostname_is_normalized(self):
+        self.assertEqual(self.parse_target("a.b."), self.parse_target("a.b"))
+        self.assertEqual(self.parse_target("exemplo.com."), "exemplo.com")
+
+    def test_trailing_dot_ipv4_remains_rejected(self):
+        with self.assertRaises(SystemExit):
+            self.parse_target("10.0.0.1.")
+
     def test_accepts_ipv4(self):
         self.assertEqual(self.parse_target("127.0.0.1"), "127.0.0.1")
 

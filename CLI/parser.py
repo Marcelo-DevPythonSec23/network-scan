@@ -12,7 +12,7 @@ MAX_CONCURRENCY = 128
 
 
 def _target(value: str) -> str:
-    """Accept an IPv4 literal or hostname; reject URLs and IPv6 for this MVP."""
+    """Accept IPv4/hostname, normalizing FQDN dots; reject URLs and IPv6."""
     try:
         return str(ipaddress.IPv4Address(value))
     except ipaddress.AddressValueError:
@@ -34,7 +34,7 @@ def _target(value: str) -> str:
         raise argparse.ArgumentTypeError(
             "target must be an IPv4 address or hostname; URLs and IPv6 are not accepted"
         )
-    return value
+    return hostname
 
 
 def _positive_float(value: str) -> float:
