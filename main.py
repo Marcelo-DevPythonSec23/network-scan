@@ -35,6 +35,11 @@ from fingerprint.OS import OSFingerprint
 from fingerprint.http import DEFAULT_HTTP_PORTS, observe_http
 from fingerprint.os_fingerprint import assess_os
 from fingerprint.service import identify_service
+from topology.collector import collect_from_discovery, collect_from_scan
+from topology.collector import collect_from_services, collect_from_os_fingerprint
+from topology.graph import TopologyGraph
+from models.asset import Asset
+from models.relationship import Relationship
 from knowledge.api import KnowledgeSourceError, fetch_iana_ports
 from knowledge.database import KnowledgeDatabase, builtin_profile_names
 from knowledge.repository import (
@@ -460,6 +465,223 @@ def _run_http(args: argparse.Namespace) -> int:
     return 1 if worker_failed else 0
 
 
+def _print_topology_summary(graph: TopologyGraph) -> None:
+    print(
+        f"Topology: {graph.asset_count()} asset(s), "
+        f"{graph.relationship_count()} relationship(s)",
+        file=sys.stderr,
+    )
+
+
+def _run_topology(args: argparse.Namespace) -> int:
+    """Build and show a network topology graph from correlated results."""
+    try:
+        addresses = resolve_ipv4(args.target)
+    except (socket.gaierror, OSError) as exc:
+        print(f"error: could not resolve {args.target}: {exc}", file=sys.stderr)
+        return 2
+
+    if not addresses:
+        print(f"error: no IPv4 addresses for {args.target}", file=sys.stderr)
+        return 2
+
+    # Portas a usar: explicitas ou do perfil default.
+    ports = args.ports
+    if ports is None:
+        try:
+            with KnowledgeDatabase() as database:
+                repository = PortRepository(database)
+                profiles = repository.get_profiles()
+                if "default" not in profiles:
+                    print(
+                        "error: default profile not available in local knowledge",
+                        file=sys.stderr,
+                    )
+                    return 2
+                ports = tuple(repository.get_ports("default", "tcp"))
+        except (OSError, sqlite3.Error, ValueError) as exc:
+            print(f"error: could not read local port knowledge: {exc}", file=sys.stderr)
+            return 2
+
+    if not ports:
+        print("error: no ports to probe for topology", file=sys.stderr)
+        return 2
+
+    graph = TopologyGraph()
+    worker_failed = False
+
+    # --- Descoberta de hosts -----------------------------------------
+    try:
+        for host, outcome in _run_host_jobs(
+            addresses, tuple(ports), args.timeout, args.concurrency
+        ):
+            if isinstance(outcome, Exception):
+                if isinstance(outcome, OSError) and outcome.errno in {
+                    errno.EMFILE,
+                    errno.ENFILE,
+                }:
+                    print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+                    _print_topology_summary(graph)
+                    return 1
+                worker_failed = True
+                print(
+                    f"error: topology discovery failed for {host}: "
+                    f"{type(outcome).__name__}: {outcome}",
+                    file=sys.stderr,
+                )
+                continue
+            graph = collect_from_discovery(graph, [(host, outcome)])
+    except OSError as exc:
+        if exc.errno not in {errno.EMFILE, errno.ENFILE}:
+            raise
+        print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+        _print_topology_summary(graph)
+        return 1
+
+    # --- Varredura de portas nos hosts alcançáveis -------------------
+    reachable = [
+        (host, outcome) for host, outcome in _run_host_jobs(
+            addresses, tuple(ports), args.timeout, args.concurrency
+        )
+        if not isinstance(outcome, Exception) and outcome.state == "up"
+    ]
+    # Re-executar jobs apenas para montar a lista de resultados de scan
+    # (o _run_host_jobs já foi consumido acima; re-fazemos de forma simples).
+    scan_results: list[tuple[str, int, ScanResult]] = []
+    for host, _ in reachable:
+        for port in ports:
+            try:
+                result = scan_port(host, port, args.timeout)
+                scan_results.append((host, port, result))
+            except OSError as exc:
+                if exc.errno in {errno.EMFILE, errno.ENFILE}:
+                    print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+                    _print_topology_summary(graph)
+                    return 1
+                worker_failed = True
+
+    if scan_results:
+        graph = collect_from_scan(graph, scan_results)
+
+    # --- Identificação de serviços (opcional) ------------------------
+    if args.include_services:
+        service_jobs = [
+            (host, port) for host, _ in reachable for port in ports
+        ]
+        service_identifications: list[tuple[str, int, ServiceIdentification]] = []
+        try:
+            for job, outcome in _run_ordered_jobs(
+                lambda item: identify_service(item[0], item[1], args.timeout),
+                service_jobs,
+                args.concurrency,
+            ):
+                host, port = job
+                if isinstance(outcome, Exception):
+                    if isinstance(outcome, OSError) and outcome.errno in {
+                        errno.EMFILE,
+                        errno.ENFILE,
+                    }:
+                        print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+                        _print_topology_summary(graph)
+                        return 1
+                    worker_failed = True
+                    continue
+                service_identifications.append((host, port, outcome))
+        except OSError as exc:
+            if exc.errno not in {errno.EMFILE, errno.ENFILE}:
+                raise
+            print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+            _print_topology_summary(graph)
+            return 1
+
+        if service_identifications:
+            graph = collect_from_services(graph, service_identifications)
+
+    # --- Fingerprint de SO (opcional) --------------------------------
+    if args.include_os_fingerprint:
+        os_assessments: list[tuple[str, OSFingerprint]] = []
+        os_port = ports[0] if ports else 80
+        for address in addresses:
+            try:
+                assessment = assess_os(address, os_port, args.timeout)
+                os_assessments.append((address, assessment))
+            except OSError as exc:
+                if exc.errno in {errno.EMFILE, errno.ENFILE}:
+                    print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+                    _print_topology_summary(graph)
+                    return 1
+                worker_failed = True
+
+        if os_assessments:
+            graph = collect_from_os_fingerprint(graph, os_assessments)
+
+    # --- Saída -------------------------------------------------------
+    output_format = getattr(args, "format", "text")
+    if output_format == "json":
+        print(graph.to_json())
+    elif output_format == "csv":
+        print(_topology_to_csv(graph))
+    else:
+        print(graph.summary())
+        if getattr(args, "verbose", False):
+            for relationship in graph.relationships():
+                source = graph.get_asset(relationship.source_asset_id)
+                target = graph.get_asset(relationship.target_asset_id)
+                src = source.address if source else relationship.source_asset_id
+                dst = target.address if target else relationship.target_asset_id
+                print(
+                    f"{src} --[{relationship.type}]--> {dst} "
+                    f"(conf={relationship.confidence:g})"
+                )
+
+    _print_topology_summary(graph)
+    return 1 if worker_failed else 0
+
+
+def _topology_to_csv(graph: TopologyGraph) -> str:
+    lines = [
+        "asset_id,address,hostname,os_family,os_name,os_confidence,first_seen,last_seen,tags"
+    ]
+    for asset in graph.assets():
+        lines.append(
+            ",".join(
+                [
+                    asset.asset_id,
+                    asset.address,
+                    asset.hostname or "",
+                    asset.os_family or "",
+                    asset.os_name or "",
+                    str(asset.os_confidence) if asset.os_confidence is not None else "",
+                    asset.first_seen,
+                    asset.last_seen,
+                    ";".join(asset.tags),
+                ]
+            )
+        )
+    lines.append("")
+    lines.append(
+        "relationship_id,source_asset_id,target_asset_id,type,evidence,"
+        "method,confidence,first_seen,last_seen"
+    )
+    for relationship in graph.relationships():
+        lines.append(
+            ",".join(
+                [
+                    relationship.relationship_id,
+                    relationship.source_asset_id,
+                    relationship.target_asset_id,
+                    relationship.type,
+                    relationship.evidence.replace(",", ";"),
+                    relationship.method,
+                    str(relationship.confidence),
+                    relationship.first_seen,
+                    relationship.last_seen,
+                ]
+            )
+        )
+    return "\n".join(lines)
+
+
 def _run_profiles(args: argparse.Namespace) -> int:
     """List, inspect or edit local port profiles."""
     action = args.profile_action
@@ -674,6 +896,9 @@ def main() -> int:
     if command == "http":
         logger.info("observing HTTP/%s on %s", args.scheme, args.target)
         return _run_http(args)
+    if command == "topology":
+        logger.info("building topology for %s", args.target)
+        return _run_topology(args)
     if command == "profiles":
         logger.info("administering local profiles: %s", args.profile_action)
         return _run_profiles(args)

@@ -35,16 +35,20 @@ Use somente em hosts e redes para os quais você tenha autorização explícita.
   observado, sem validar a cadeia de confiança.
 - Saída estruturada em JSON ou CSV para `scan`, `discover`, `services` e `http`
   (`--format`), com tipos nativos no JSON e escape de fórmulas no CSV.
+- Topologia e inventário no comando `topology`: correlaciona resultados de
+  `discover`, `scan`, `services` e `--os-fingerprint` em um grafo lógico de
+  ativos (hosts/portas) e relações (host-serviço, mesma rede, mesmo SO), com
+  exportação JSON/CSV.
 - Resultados retornados como `ScanResult` e apresentados pelo `main.py`.
 
-Ainda não há topologia, verificações de segurança, relatórios ou scan de
-portas sobre um bloco CIDR. A identificação por `services` é limitada a
-banners passivos; o comando `http` cobre HTTP/HTTPS quando o esquema é
-informado explicitamente, mas não inspeciona corpo, redirecionamentos ou
-confiança de certificado. A descoberta de hosts cobre um bloco, mas o scan de
-portas continua aceitando um único alvo (resolvido para um ou mais endereços
-IPv4). Topologia, verificações de segurança e relatórios são etapas futuras,
-não funcionalidades disponíveis hoje.
+Ainda não há verificações de segurança, relatórios técnicos ou scan de portas
+sobre um bloco CIDR. A identificação por `services` é limitada a banners
+passivos; o comando `http` cobre HTTP/HTTPS quando o esquema é informado
+explicitamente, mas não inspeciona corpo, redirecionamentos ou confiança de
+certificado. A descoberta de hosts cobre um bloco, mas o scan de portas
+continua aceitando um único alvo (resolvido para um ou mais endereços IPv4).
+Verificações de segurança e relatórios são etapas futuras, não
+funcionalidades disponíveis hoje.
 
 `--os-fingerprint` pode ser usado para solicitar uma avaliação de SO junto ao
 scan. O coletor faz uma conexão TCP passiva na porta indicada e lê apenas o
@@ -355,6 +359,37 @@ Regras comuns:
 - `--os-fingerprint` e `--update-knowledge` continuam exclusivos de
   `--format text`, porque não produzem um documento estruturado.
 
+## Topologia e inventário
+
+O comando `topology` corrige os resultados de `discover`, `scan`, `services`
+e `--os-fingerprint` em um grafo lógico de ativos e relações. Cada host
+descoberto vira um ativo; cada porta aberta vira um ativo de porta; cada
+relação (host-serviço, mesma rede, mesmo SO) vira uma aresta com evidência,
+método e nível de confiança.
+
+```bash
+python3 main.py topology 192.0.2.0/24 --ports 22,80,443 --timeout 1
+python3 main.py topology 192.168.1.10 --include-services --include-os-fingerprint
+python3 main.py topology 192.0.2.10 --format json | jq .
+```
+
+| Argumento | Função |
+|---|---|
+| `target` | IPv4, hostname ou CIDR com até 1024 endereços. |
+| `--ports` | Lista de portas TCP para probing (até 32; padrão: portas do perfil `default`). |
+| `--timeout` | Timeout por probe em segundos (padrão 1; máximo 300). |
+| `--concurrency` | Máximo de probes simultâneos (1–128; padrão 10). |
+| `--include-services` | Executa também identificação de serviços nas portas abertas. |
+| `--include-os-fingerprint` | Executa também fingerprint passivo de SO nos hosts descobertos. |
+| `-v`, `--verbose` | Mostra todas as relações, incluindo as de baixa confiança. |
+| `--format` | `text` (padrão), `json` ou `csv`. JSON/CSV em stdout, resumo em stderr. |
+
+O grafo distingue relações observadas (conexão TCP estabelecida, banner
+recebido) de relações inferidas (mesma rede /24, mesmo SO baseado em banner).
+Nenhuma conexão entre dispositivos é inventada apenas porque estão na mesma
+sub-rede. A confiança é mantida baixa (`possible`/`probable` no máximo para
+SO) porque banners podem ser forçados.
+
 ## Comunicação de rede
 
 Os comandos de comunicação trocam bytes diretamente e são separados dos probes
@@ -616,12 +651,16 @@ sem resposta. Resultados UDP sem resposta devem permanecer inconclusivos.
 Concluído: descoberta de hosts IPv4 por alcançabilidade TCP (comando `discover`),
 administração de perfis/registros locais (comandos `profiles` e `knowledge`),
 identificação de serviços por banner passivo (comando `services`), observações
-HTTP/HTTPS por requisição `HEAD` (comando `http`) e saída estruturada JSON/CSV
-(`--format`).
+HTTP/HTTPS por requisição `HEAD` (comando `http`), saída estruturada JSON/CSV
+(`--format`), fingerprint de sistema operacional (`--os-fingerprint`) e
+topologia/inventário (comando `topology`).
 
-1. Evoluir para análise de SO, relações de comunicação e topologia lógica.
-2. Considerar verificações de segurança e relatórios após consolidar a coleta.
-3. Versionar o schema da saída estruturada quando houver consumidores estáveis.
+1. Considerar verificações de segurança e relatórios após consolidar a coleta.
+2. Versionar o schema da saída estruturada quando houver consumidores estáveis.
+3. Sistema de scripts e plugins (inspirado em NSE).
+4. Captura e análise de tráfego (PCAP/PCAPNG).
+5. Avaliação avançada de vulnerabilidades.
+6. Inteligência e relatórios técnicos.
 
 O roadmap é uma direção de trabalho; itens futuros não fazem parte da versão
 atual.
