@@ -37,18 +37,24 @@ Use somente em hosts e redes para os quais você tenha autorização explícita.
   (`--format`), com tipos nativos no JSON e escape de fórmulas no CSV.
 - Resultados retornados como `ScanResult` e apresentados pelo `main.py`.
 
-Ainda não há fingerprinting de SO, topologia, verificações de segurança,
-relatórios ou scan de portas sobre um bloco CIDR. A identificação por `services`
-é limitada a banners passivos; o comando `http` cobre HTTP/HTTPS quando o
-esquema é informado explicitamente, mas não inspeciona corpo, redirecionamentos
-ou confiança de certificado. A descoberta de hosts cobre um bloco, mas o scan de
+Ainda não há topologia, verificações de segurança, relatórios ou scan de
+portas sobre um bloco CIDR. A identificação por `services` é limitada a
+banners passivos; o comando `http` cobre HTTP/HTTPS quando o esquema é
+informado explicitamente, mas não inspeciona corpo, redirecionamentos ou
+confiança de certificado. A descoberta de hosts cobre um bloco, mas o scan de
 portas continua aceitando um único alvo (resolvido para um ou mais endereços
-IPv4). Esses itens são etapas futuras, não funcionalidades disponíveis hoje.
+IPv4). Topologia, verificações de segurança e relatórios são etapas futuras,
+não funcionalidades disponíveis hoje.
 
-`--os-fingerprint` pode ser usado para solicitar uma linha de avaliação junto
-ao scan. No estado atual ela sempre informa `unknown`: os probes TCP/UDP medem
-estados de portas, mas não coletam sinais de pacote necessários para inferir o
-SO. A opção torna explícita essa ausência e não identifica o sistema remoto.
+`--os-fingerprint` pode ser usado para solicitar uma avaliação de SO junto ao
+scan. O coletor faz uma conexão TCP passiva na porta indicada e lê apenas o
+banner que o servidor envia espontaneamente (nada é enviado). Com base nele, o
+resultado pode ser `unknown` (sem evidência suficiente), `possible` ou
+`probable`, sempre com a família/nome sugeridos e um nível de confiança entre 0
+e 1. Banners de serviços comuns (HTTP, SMTP, FTP, IMAP, POP3) rodam em qualquer
+SO, então não geram um palpite de SO. Como não há pacotes brutos nem
+privilégios, TTL, opções TCP e window size não são coletados; nenhuma certeza
+de SO é afirmada.
 
 ## Requisitos e instalação
 
@@ -70,7 +76,7 @@ Clone ou baixe o projeto e execute os comandos a partir da pasta que contém
 | `-m`, `--mode` | Seleciona `tcp` ou `udp`. |
 | `--profile` | Seleciona um perfil local de portas. |
 | `--update-knowledge` | Atualiza a base local com registros da IANA. |
-| `--os-fingerprint` | Solicita a linha de avaliação de SO; atualmente retorna `unknown`, pois ainda não há coleta de sinais. |
+| `--os-fingerprint` | Solicita uma avaliação passiva de SO (TCP) para cada endereço resolvido. |
 | `-v`, `--verbose` | Mostra detalhes disponíveis do probe. |
 | `--format` | `text` (padrão), `json` ou `csv`; JSON/CSV em stdout, diagnóstico em stderr. |
 
@@ -531,14 +537,17 @@ orquestrador decide quando imprimir e mantém resumos/erros em stderr.
 - Resultados dependem de firewall, rota, permissões e comportamento do host
   remoto. A identificação de serviços por banner é uma observação parcial e não
   deve ser tratado como uma avaliação completa de segurança.
-- `--os-fingerprint` não executa probes adicionais. TTL recebido, opções TCP,
-  MSS, window scale, timestamps e campos IP como DF/IP ID não são coletados
-  pelos sockets usados atualmente; por isso, nenhuma família ou versão de SO é
-  inferida. TTL observado também pode ter sido decrementado por roteadores e
-  não identifica sozinho um sistema operacional. Os campos/protocolos são
-  definidos nos padrões [IPv4](https://www.rfc-editor.org/rfc/rfc791.html),
+- `--os-fingerprint` faz apenas uma conexão TCP por endereço e lê o banner
+  espontâneo. TTL recebido, opções TCP, MSS, window scale, timestamps e campos
+  IP como DF/IP ID não são coletados pelos sockets usados atualmente; portanto,
+  nenhum resultado de SO deve ser lido como certeza. TTL observado também pode
+  ter sido decrementado por roteadores e não identifica sozinho um sistema
+  operacional. Os campos/protocolos são definidos nos padrões
+  [IPv4](https://www.rfc-editor.org/rfc/rfc791.html),
   [TCP](https://www.rfc-editor.org/rfc/rfc9293.html) e extensões TCP
   [Window Scale/Timestamps](https://www.rfc-editor.org/rfc/rfc7323.html).
+- Banners podem ser forçados ou genéricos; a confiança é mantida baixa
+  (`possible`/`probable` no máximo) justamente por isso.
 - Os perfis iniciais são dados de configuração e não uma lista abrangente de
   serviços.
 - Editar um perfil altera somente a base local; `knowledge/profiles.json`

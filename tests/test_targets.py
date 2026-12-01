@@ -420,7 +420,11 @@ class MainTargetFlowTests(unittest.TestCase):
 
         self.assertEqual(status, 0)
         self.assertIn("OS fingerprint (192.0.2.1): unknown", output.getvalue())
-        self.assertIn("no OS-specific evidence collected", output.getvalue())
+        # The collector reports observed evidence only and never invents a
+        # candidate: no family, name or confidence for an unknown result.
+        self.assertNotIn("family=", output.getvalue())
+        self.assertNotIn("confidence=", output.getvalue())
+        self.assertIn("TCP/443 connect attempted", output.getvalue())
 
     @patch(
         "main.scan_port",

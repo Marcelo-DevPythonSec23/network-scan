@@ -33,6 +33,7 @@ from discovery.tcp import scan_port
 from discovery.udp import scan_udp_port
 from fingerprint.OS import OSFingerprint
 from fingerprint.http import DEFAULT_HTTP_PORTS, observe_http
+from fingerprint.os_fingerprint import assess_os
 from fingerprint.service import identify_service
 from knowledge.api import KnowledgeSourceError, fetch_iana_ports
 from knowledge.database import KnowledgeDatabase, builtin_profile_names
@@ -780,13 +781,29 @@ def main() -> int:
     if rows is not None:
         print(render_rows(rows, SCAN_FIELDS, output_format))
     if getattr(args, "os_fingerprint", False):
-        # Existing TCP/UDP probes expose port states only, not OS fingerprint
-        # signals. Keep the result explicitly unknown until a collector exists.
-        assessments = (OSFingerprint(target=address) for address in addresses)
-        for assessment in assessments:
+        # Passive TCP fingerprint: one connect per resolved address, reading only
+        # whatever banner the server volunteers. No raw packets, no privileges.
+        os_port = args.port if args.port is not None else 80
+        for address in addresses:
+            try:
+                assessment = assess_os(address, os_port, args.timeout)
+            except OSError as exc:
+                if exc.errno not in {errno.EMFILE, errno.ENFILE}:
+                    raise
+                print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
+                return 1
+            family = f" {assessment.family}" if assessment.family else ""
+            name = f" ({assessment.name})" if assessment.name else ""
+            confidence = (
+                f" confidence={assessment.confidence:g}"
+                if assessment.confidence is not None
+                else ""
+            )
+            evidence = "; ".join(item.observation for item in assessment.evidence)
             print(
-                f"OS fingerprint ({assessment.target}): unknown "
-                "(no OS-specific evidence collected by current probes)"
+                f"OS fingerprint ({assessment.target}): {assessment.status}"
+                f"{family}{name}{confidence} - "
+                f"{_safe_terminal_text(evidence)}"
             )
     return 1 if probe_failed else 0
 

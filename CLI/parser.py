@@ -233,7 +233,7 @@ def _parse_scan_args(arguments: list[str]) -> argparse.Namespace:
     )
     parser.add_argument(
         "--os-fingerprint", action="store_true",
-        help="Show an OS assessment when available (current probes provide no OS evidence)",
+        help="Show a passive TCP OS assessment for each resolved address",
     )
     parser.add_argument("-v", "--verbose", action="store_true", help="Show probe details")
     _add_output_format(parser)
