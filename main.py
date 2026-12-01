@@ -4,6 +4,7 @@ import argparse
 import errno
 import ipaddress
 import logging
+import os
 import socket
 import sqlite3
 import sys
@@ -61,22 +62,22 @@ def _run_probe_jobs(
         else concurrency
     )
     workers = max(1, min(effective_concurrency, len(jobs)))
-    with ThreadPoolExecutor(max_workers=workers) as executor:
+    executor = ThreadPoolExecutor(max_workers=workers)
+    try:
         futures = [
             executor.submit(probe, host, port, timeout) for host, port in jobs
         ]
-        try:
-            for (host, port), future in zip(jobs, futures):
-                try:
-                    yield host, port, future.result()
-                except Exception as exc:
-                    yield host, port, exc
-        finally:
-            if hasattr(executor, "shutdown"):
-                try:
-                    executor.shutdown(wait=False, cancel_futures=True)
-                except TypeError:
-                    pass
+        for (host, port), future in zip(jobs, futures):
+            try:
+                yield host, port, future.result()
+            except Exception as exc:
+                yield host, port, exc
+    finally:
+        if hasattr(executor, "shutdown"):
+            try:
+                executor.shutdown(wait=False, cancel_futures=True)
+            except TypeError:
+                pass
 
 
 def update_knowledge() -> int:
@@ -262,8 +263,8 @@ def main() -> int:
         print(_FILE_DESCRIPTOR_ERROR, file=sys.stderr)
         return 1
     except KeyboardInterrupt:
-        print("\nscan interrupted", file=sys.stderr)
-        return 130
+        print("\nscan interrupted", file=sys.stderr, flush=True)
+        os._exit(130)
     if getattr(args, "os_fingerprint", False):
         # Existing TCP/UDP probes expose port states only, not OS fingerprint
         # signals. Keep the result explicitly unknown until a collector exists.

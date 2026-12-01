@@ -1,11 +1,15 @@
 """Tests for target validation and DNS-to-IPv4 resolution."""
 
 import errno
-import socket
 import os
+import select
+import signal
+import socket
+import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from argparse import Namespace
 from contextlib import redirect_stderr, redirect_stdout
@@ -441,7 +445,7 @@ class MainTargetFlowTests(unittest.TestCase):
         futures = iter((first, second))
 
         with patch("main.ThreadPoolExecutor") as executor_type:
-            executor = executor_type.return_value.__enter__.return_value
+            executor = executor_type.return_value
 
             def submit(probe, host, port, timeout):
                 submitted.append((host, port, timeout))
@@ -495,7 +499,7 @@ class MainTargetFlowTests(unittest.TestCase):
         futures = iter((failed, succeeded))
 
         with patch("main.ThreadPoolExecutor") as executor_type:
-            executor = executor_type.return_value.__enter__.return_value
+            executor = executor_type.return_value
             executor.submit.side_effect = lambda *_args: next(futures)
             outcomes = list(
                 main._run_probe_jobs(
@@ -600,6 +604,49 @@ class MainTargetFlowTests(unittest.TestCase):
 
         self.assertEqual(raised.exception.errno, errno.EACCES)
 
+    def test_sigint_exits_promptly_with_slow_probe(self):
+        child_code = (
+            "import sys, time\n"
+            "from unittest.mock import patch\n"
+            "import main\n"
+            "def slow_probe(*_args):\n"
+            "    print('probe-started', file=sys.stderr, flush=True)\n"
+            "    time.sleep(30)\n"
+            "with patch('main.scan_port', new=slow_probe):\n"
+            "    sys.argv = ['main.py', '127.0.0.1', '-p', '443', "
+            "'--timeout', '30', '--concurrency', '1']\n"
+            "    raise SystemExit(main.main())\n"
+        )
+        project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        process = subprocess.Popen(
+            [sys.executable, "-c", child_code],
+            cwd=project_root,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        try:
+            ready, _, _ = select.select([process.stderr], [], [], 5.0)
+            self.assertTrue(ready, "timed out waiting for the mocked probe to start")
+            marker = process.stderr.readline()
+            self.assertIn("probe-started", marker)
+
+            interrupted_at = time.monotonic()
+            process.send_signal(signal.SIGINT)
+            _stdout, remaining_stderr = process.communicate(timeout=5.0)
+            elapsed = time.monotonic() - interrupted_at
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.communicate()
+
+        errors = marker + remaining_stderr
+        self.assertEqual(process.returncode, 130)
+        self.assertIn("scan interrupted", errors)
+        self.assertNotIn("Traceback", errors)
+        self.assertLess(elapsed, 5.0, f"SIGINT shutdown took {elapsed:.3f}s")
+        print(f"SIGINT shutdown measured in {elapsed:.3f}s", file=sys.stderr)
+
     @patch("main.resolve_ipv4", return_value=("192.0.2.1",))
     @patch("main._run_probe_jobs", side_effect=KeyboardInterrupt)
     @patch(
@@ -610,15 +657,21 @@ class MainTargetFlowTests(unittest.TestCase):
             concurrency=10,
         ),
     )
-    def test_scan_ctrl_c_returns_130_without_traceback(
+    def test_scan_ctrl_c_exits_130_without_traceback(
         self, _parse_args, _run_jobs, _resolve
     ):
         errors = StringIO()
         output = StringIO()
-        with redirect_stdout(output), redirect_stderr(errors):
-            status = main.main()
+        with (
+            patch("main.os._exit", side_effect=SystemExit(130)) as exit_process,
+            redirect_stdout(output),
+            redirect_stderr(errors),
+            self.assertRaises(SystemExit) as raised,
+        ):
+            main.main()
 
-        self.assertEqual(status, 130)
+        self.assertEqual(raised.exception.code, 130)
+        exit_process.assert_called_once_with(130)
         self.assertIn("scan interrupted", errors.getvalue())
         self.assertNotIn("Traceback", errors.getvalue())
 
@@ -688,7 +741,7 @@ class MainTargetFlowTests(unittest.TestCase):
         f = Future()
         f.set_result(ScanResult("192.0.2.1", 80, "tcp", "open"))
         with patch("main.ThreadPoolExecutor") as executor_type:
-            executor = executor_type.return_value.__enter__.return_value
+            executor = executor_type.return_value
             executor.submit.return_value = f
             for invalid_concurrency in (None, 0, -5):
                 outcomes = list(
