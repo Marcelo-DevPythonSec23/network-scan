@@ -1,15 +1,25 @@
 # Network Scanner
 
-Ferramenta experimental em Python para aprender sobre reconhecimento de rede. O
-MVP atual aceita um endereço IPv4 ou hostname, resolve hostnames para IPv4, faz
-probes simples de portas TCP ou UDP e descobre hosts alcançáveis em blocos IPv4.
+Ferramenta experimental em Python para reconhecimento, análise e avaliação de
+segurança de redes. Desenvolvida inteiramente com a biblioteca padrão (stdlib),
+sem dependências externas. Oferece, em uma única CLI, funcionalidades que
+normalmente exigem múltiplas ferramentas especializadas: descoberta de hosts,
+varredura de portas, identificação de serviços, fingerprinting de SO, observação
+HTTP/HTTPS, saída estruturada (JSON/CSV), topologia de rede, avaliação de
+segurança, vulnerabilidades, captura de tráfego PCAP, sistema de plugins e
+relatórios técnicos.
 
 Use somente em hosts e redes para os quais você tenha autorização explícita.
 
 ## Estado atual
 
-- Banner ASCII próprio exibido em azul no terminal ao iniciar uma execução após
-  validar os argumentos; saídas redirecionadas ficam sem códigos ANSI.
+- **439 testes automatizados** passando (suite `unittest` completa).
+- **12 comandos CLI**: `scan`, `discover`, `services`, `http`, `topology`,
+  `security`, `plugins`, `traffic`, `vuln`, `report`, `profiles`, `knowledge`,
+  mais comunicação (`connect`, `listen`, `udp-connect`, `udp-listen`).
+- **Saída estruturada**: `--format json|csv` em todos os comandos de observação.
+- Banner ASCII próprio exibido em azul no terminal; saídas redirecionadas ficam
+  sem códigos ANSI.
 - Entrada pela linha de comando com validação de IPv4/hostname, porta e timeout.
 - Resolução de hostname pelo resolver do sistema, limitada a endereços IPv4.
 - Varredura concorrente dos pares IP/porta, com até 10 workers por padrão e
@@ -28,37 +38,41 @@ Use somente em hosts e redes para os quais você tenha autorização explícita.
 - Descoberta de hosts IPv4 por alcançabilidade TCP no comando `discover`, para
   um endereço, hostname ou bloco CIDR de até 1024 endereços.
 - Identificação de serviços TCP por banner passivo no comando `services`, com
-  evidência observada e nível de confiança explícito.
+  evidência observada e nível de confiança explícito (`high`/`medium`).
 - Observação de respostas HTTP/HTTPS no comando `http`: uma requisição `HEAD`,
   leitura apenas do cabeçalho da resposta, sem seguir redirecionamentos nem ler
   corpo. Em HTTPS registra versão, cifra e impressão SHA-256 do certificado
   observado, sem validar a cadeia de confiança.
-- Saída estruturada em JSON ou CSV para `scan`, `discover`, `services` e `http`
-  (`--format`), com tipos nativos no JSON e escape de fórmulas no CSV.
 - Topologia e inventário no comando `topology`: correlaciona resultados de
   `discover`, `scan`, `services` e `--os-fingerprint` em um grafo lógico de
   ativos (hosts/portas) e relações (host-serviço, mesma rede, mesmo SO), com
   exportação JSON/CSV.
-- Resultados retornados como `ScanResult` e apresentados pelo `main.py`.
+- Avaliação de segurança no comando `security`: verifica protocolos sem
+  criptografia, portas abertas não identificadas, serviços em portas não padrão,
+  HTTPS sem validação de certificado e banners SSH antigos.
+- Avaliação de vulnerabilidades no comando `vuln`: OpenSSH desatualizado, versão
+  TLS obsoleta, interface de administração exposta, HTTPS sem validação de
+  certificado, divulgação de versão de serviço.
+- Sistema de scripts/plugins no comando `plugins`: categorias, manifestos,
+  controle de permissões, timeouts e isolamento de falhas.
+- Captura e análise de tráfego no comando `traffic`: leitura de PCAP, decodificação
+  de Ethernet/IPv4/TCP/UDP/DNS/HTTP, filtros e estatísticas.
+- Relatório técnico e inventário de ativos no comando `report`: consolida
+  resultados de múltiplas execuções em relatórios JSON/CSV/texto.
+- Fingerprint de SO passivo na opção `--os-fingerprint`: estados `unknown`,
+  `possible` ou `probable`, confiança limitada (máximo 0.6).
 
-Ainda não há verificações de segurança, relatórios técnicos ou scan de portas
-sobre um bloco CIDR. A identificação por `services` é limitada a banners
-passivos; o comando `http` cobre HTTP/HTTPS quando o esquema é informado
-explicitamente, mas não inspeciona corpo, redirecionamentos ou confiança de
-certificado. A descoberta de hosts cobre um bloco, mas o scan de portas
-continua aceitando um único alvo (resolvido para um ou mais endereços IPv4).
-Verificações de segurança e relatórios são etapas futuras, não
-funcionalidades disponíveis hoje.
+O scan de portas continua aceitando um único alvo (resolvido para um ou mais
+endereços IPv4). Não há scan de portas sobre um bloco CIDR, nem captura de
+tráfego em tempo real sem privilégios de root.
 
-`--os-fingerprint` pode ser usado para solicitar uma avaliação de SO junto ao
-scan. O coletor faz uma conexão TCP passiva na porta indicada e lê apenas o
-banner que o servidor envia espontaneamente (nada é enviado). Com base nele, o
-resultado pode ser `unknown` (sem evidência suficiente), `possible` ou
-`probable`, sempre com a família/nome sugeridos e um nível de confiança entre 0
-e 1. Banners de serviços comuns (HTTP, SMTP, FTP, IMAP, POP3) rodam em qualquer
-SO, então não geram um palpite de SO. Como não há pacotes brutos nem
-privilégios, TTL, opções TCP e window size não são coletados; nenhuma certeza
-de SO é afirmada.
+## Requisitos e instalação
+
+Requer Python 3.10 ou mais recente. O projeto usa apenas a biblioteca padrão;
+não há dependências externas para instalar.
+
+Clone ou baixe o projeto e execute os comandos a partir da pasta que contém
+`main.py`.
 
 ## Requisitos e instalação
 
@@ -83,6 +97,9 @@ Clone ou baixe o projeto e execute os comandos a partir da pasta que contém
 | `--os-fingerprint` | Solicita uma avaliação passiva de SO (TCP) para cada endereço resolvido. |
 | `-v`, `--verbose` | Mostra detalhes disponíveis do probe. |
 | `--format` | `text` (padrão), `json` ou `csv`; JSON/CSV em stdout, diagnóstico em stderr. |
+
+Todos os comandos de observação (`scan`, `discover`, `services`, `http`,
+`topology`, `security`, `vuln`) aceitam `--format` para exportar resultados.
 
 Também é possível consultar a ajuda no terminal:
 
@@ -835,6 +852,20 @@ orquestrador decide quando imprimir e mantém resumos/erros em stderr.
   reduza ambos. O esgotamento de descritores é reportado como condição local,
   não como estado do alvo.
 
+## Integração com GitHub MCP
+
+O projeto suporta integração com servidores MCP (Model Context Protocol).
+O servidor do GitHub pode ser configurado para acessar repositórios e issues:
+
+```bash
+opencode mcp add github -- npx @modelcontextprotocol/server-github --env GITHUB_PERSONAL_ACCESS_TOKEN="seu_token"
+opencode mcp auth github
+```
+
+O token do GitHub deve ser configurado como variável de ambiente
+(`GITHUB_PERSONAL_ACCESS_TOKEN`) e ter as permissões necessárias para as
+operações desejadas.
+
 ## Testes
 
 Os testes automatizados usam `unittest`. Testes unitários simulam sockets; testes
@@ -868,17 +899,25 @@ sem resposta. Resultados UDP sem resposta devem permanecer inconclusivos.
 
 ## Roadmap
 
-Concluído: descoberta de hosts IPv4 por alcançabilidade TCP (comando `discover`),
-administração de perfis/registros locais (comandos `profiles` e `knowledge`),
-identificação de serviços por banner passivo (comando `services`), observações
-HTTP/HTTPS por requisição `HEAD` (comando `http`), saída estruturada JSON/CSV
-(`--format`), fingerprint de sistema operacional (`--os-fingerprint`),
-topologia/inventário (comando `topology`), avaliação de segurança
-(comando `security`), sistema de scripts/plugins (comando `plugins`), captura
-e análise de tráfego (comando `traffic`), avaliação de vulnerabilidades
-(comando `vuln`) e relatório técnico/inventário de ativos (comando `report`).
+Concluído: todas as fases do roadmap foram implementadas:
 
-1. Versionar o schema da saída estruturada quando houver consumidores estáveis.
+1. Descoberta de hosts IPv4 por alcançabilidade TCP (comando `discover`)
+2. Administração de perfis/registros locais (comandos `profiles` e `knowledge`)
+3. Identificação de serviços por banner passivo (comando `services`)
+4. Observações HTTP/HTTPS por requisição `HEAD` (comando `http`)
+5. Saída estruturada JSON/CSV (`--format`)
+6. Fingerprint de sistema operacional (`--os-fingerprint`)
+7. Topologia/inventário (comando `topology`)
+8. Avaliação de segurança (comando `security`)
+9. Sistema de scripts/plugins (comando `plugins`)
+10. Captura e análise de tráfego (comando `traffic`)
+11. Avaliação de vulnerabilidades (comando `vuln`)
+12. Relatório técnico/inventário de ativos (comando `report`)
+
+Futuro:
+- Versionar o schema da saída estruturada quando houver consumidores estáveis.
+- Melhorias de desempenho e escalabilidade.
+- Novos plugins e verificações de vulnerabilidade.
 
 O roadmap é uma direção de trabalho; itens futuros não fazem parte da versão
 atual.

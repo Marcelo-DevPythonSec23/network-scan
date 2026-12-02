@@ -870,4 +870,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     }
     if arguments and arguments[0] in subcommands:
         return _parse_communication_args(arguments)
+    if arguments and arguments[0] == "scan":
+        return _parse_scan_args(arguments[1:])
     return _parse_scan_args(arguments)
