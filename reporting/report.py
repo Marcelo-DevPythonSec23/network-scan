@@ -10,7 +10,6 @@ from __future__ import annotations
 import json
 from typing import Literal
 
-from reporting.models import AssetRecord, ExecutionRecord, ObservationHistory
 from reporting.inventory import AssetInventory
 
 

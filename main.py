@@ -39,7 +39,6 @@ from topology.collector import collect_from_discovery, collect_from_scan
 from topology.collector import collect_from_services, collect_from_os_fingerprint
 from topology.graph import TopologyGraph
 from models.asset import Asset
-from models.relationship import Relationship
 from assessment.finding import Finding, FindingSeverity
 from assessment.security import assess_security
 from plugins.engine import PluginEngine, PluginExecutionError, PluginPermissionError

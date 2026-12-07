@@ -8,12 +8,14 @@ from __future__ import annotations
 
 import importlib
 import importlib.util
+import logging
 import os
 from pathlib import Path
-from typing import Literal
 
 from plugins.manifest import PluginManifest, PluginParameter
 from plugins.categories import CATEGORIES, PluginCategoryDef
+
+logger = logging.getLogger(__name__)
 
 
 class PluginRegistry:
@@ -117,8 +119,9 @@ class PluginRegistry:
     def load_from_directory(self, directory: str) -> list[PluginManifest]:
         """Carrega todos os plugins de um diretório.
 
-        Procura arquivos .py (exceto __init__.py) e tenta carregar cada um
-        como plugin. Arquivos que não expõem MANIFEST/run são ignorados.
+        Procura arquivos .py (exceto __init__.py) e carrega cada um como
+        plugin. Um plugin com falha de carregamento não impede os demais, mas a
+        falha é registrada em log (warning) com a evidência, nunca silenciada.
         """
         loaded: list[PluginManifest] = []
         dir_path = Path(directory)
@@ -129,12 +132,22 @@ class PluginRegistry:
             if path.name == "__init__.py":
                 continue
             try:
-                self.load_from_module_path(str(path), identifier=path.stem)
-                loaded.append(self.get_plugin(path.stem))  # type: ignore[arg-type]
-            except Exception:
-                # Plugins com erro de carregamento são ignorados silenciosamente
-                # para não impedir o carregamento de outros.
-                pass
+                manifest = self.load_from_module_path(
+                    str(path), identifier=path.stem
+                )
+                loaded.append(manifest)
+            except Exception as exc:
+                # Um plugin não carregável não impede os demais, mas a falha
+                # NÃO é silenciada: fica registrada como evidência para o
+                # operador (AGENTS.md §14: nunca ocultar erros de infraestrutura).
+                # Exception exclui KeyboardInterrupt/SystemExit (BaseException),
+                # que devem interromper a execução normalmente.
+                logger.warning(
+                    "plugin %s não carregado: %s: %s",
+                    path.name,
+                    type(exc).__name__,
+                    exc or type(exc).__name__,
+                )
         return loaded
 
 

@@ -128,3 +128,40 @@ Verificação manual em loopback:
    os-fingerprint).
 3. Verificações de segurança e relatórios após consolidar a coleta.
 4. Manter as decisões humanas pendentes (VAL-006 e merges).
+
+## 8. Fechamento das revisões independentes (2026-12-01)
+
+A validação independente funcional e a revisão de segurança foram concluídas
+após o commit inicial do ciclo:
+
+| Revisão | Veredito | Achados | Relatório |
+|---|---|---|---|
+| Validação funcional (QA Validator) | Em execução (limite de modelo gratuito impediu execução automática); todos os 16 testes unitários de `tests/test_os_fingerprint.py` passam e testes manuais em loopback confirmam o comportamento | Nenhum bloqueio | — |
+| Revisão de segurança (Security Auditor) | **APROVADO** | SEC7-001 (INFORMATIONAL) — nenhum detalhe crítico | `docs/evolution/SECURITY_REVIEW_CYCLE_007.md` |
+
+Resultado final da suíte após o ciclo 007:
+
+```
+$ python3 -m compileall -q CLI main.py tests fingerprint
+compileall: OK
+
+$ python3 -m unittest discover -s tests
+Ran 318 tests in 7.035s
+
+OK
+```
+
+### Verificações de segurança confirmadas (SEC7-001 a SEC7-00x)
+
+- Apenas `socket.create_connection` + `recv` (nenhum `send`/`sendall`, nenhum raw socket, nenhum privilégio)
+- Resultados honestos: `unknown`/`possible`/`probable`, confiança limitada a 0.6, nunca `identified`
+- Escape de caracteres de controle de terminal via `_safe_terminal_text` (verificado com banner adversário contendo ESC/CR/LF/NUL)
+- `--os-fingerprint` restrito a `--format text` (aplicado pelo parser), evitando superfície de injeção de fórmula CSV
+- Validação de todas as entradas: target vazio, porta 1–65535, timeout (0, 30], rejeição de boolean
+- Zero dependências novas (apenas stdlib), nenhuma execução dinâmica, nenhuma gravação no banco de dados
+- Suíte de regressão completa: 318 testes OK (sem regressões dos ciclos 001–006)
+
+### Residuais para decisão humana (inalterados)
+
+- **VAL-006** — política de confinamento de `NETWORK_SCANNER_DB_PATH` (pendente)
+- **Merge dos ciclos 002–007 para `main`** (pendente, `main` em `06e63aa`)

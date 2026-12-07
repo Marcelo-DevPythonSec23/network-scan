@@ -248,5 +248,61 @@ class PluginEngineTests(unittest.TestCase):
         self.assertEqual(results["plugin.two"], {"result": "ok"})
 
 
+class PluginLoadFailureTests(unittest.TestCase):
+    """Falhas de carregamento não devem ser silenciadas (AGENTS.md §14)."""
+
+    def _write_plugin(self, directory: str, name: str, content: str) -> None:
+        pathlib = __import__("pathlib").Path(directory)
+        (pathlib / f"{name}.py").write_text(content, encoding="utf-8")
+
+    def test_failed_plugin_does_not_block_others_and_is_logged(self):
+        import logging
+        import pathlib
+        import tempfile
+
+        from plugins.registry import PluginRegistry
+
+        valid_plugin = (
+            "from plugins.manifest import PluginManifest\n\n"
+            "MANIFEST = PluginManifest(\n"
+            '    identifier="test.ok", name="OK", version="1.0",\n'
+            '    author="A", description="D", category="audit",\n'
+            '    compatibility="1.0",\n'
+            ")\n\n"
+            "def run(params):\n"
+            '    return "ok"\n'
+        )
+        broken_plugin = "def run(params)\n    return 'syntax error'\n"
+
+        with tempfile.TemporaryDirectory() as tmp:
+            self._write_plugin(tmp, "ok_plugin", valid_plugin)
+            self._write_plugin(tmp, "broken_plugin", broken_plugin)
+
+            registry = PluginRegistry()
+            with self.assertLogs("plugins.registry", level="WARNING") as logs:
+                loaded = registry.load_from_directory(tmp)
+
+            # O plugin válido foi carregado apesar do quebrado.
+            self.assertEqual(len(loaded), 1)
+            self.assertEqual(loaded[0].identifier, "test.ok")
+            # A falha foi registrada com evidência (não silenciada).
+            self.assertTrue(
+                any("broken_plugin" in message for message in logs.output),
+                f"warning esperado para broken_plugin; obtido: {logs.output}",
+            )
+
+    def test_failed_plugin_does_not_raise(self):
+        import tempfile
+
+        from plugins.registry import PluginRegistry
+
+        with tempfile.TemporaryDirectory() as tmp:
+            self._write_plugin(tmp, "broken", "raise RuntimeError('boom')\n")
+            registry = PluginRegistry()
+            with self.assertLogs("plugins.registry", level="WARNING"):
+                loaded = registry.load_from_directory(tmp)
+            self.assertEqual(loaded, [])
+
+
 if __name__ == "__main__":
     unittest.main()

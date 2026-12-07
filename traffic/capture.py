@@ -7,9 +7,8 @@ Quando não disponível, fornece uma mensagem clara informando a limitação.
 from __future__ import annotations
 
 import socket
-import struct
 from dataclasses import dataclass
-from typing import Callable, Literal
+from typing import Callable
 
 
 @dataclass(frozen=True)

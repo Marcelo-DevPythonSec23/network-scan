@@ -8,7 +8,6 @@ Nenhuma verificação executa exploração ou validação ativa de exploração.
 
 from __future__ import annotations
 
-from typing import Literal
 
 from discovery.result import ScanResult
 from fingerprint.service import ServiceIdentification

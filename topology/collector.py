@@ -8,7 +8,6 @@ apenas correlciona evidências observadas.
 
 from __future__ import annotations
 
-from typing import Literal
 
 from discovery.result import ScanResult
 from discovery.hosts import HostResult

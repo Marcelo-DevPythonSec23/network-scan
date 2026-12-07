@@ -14,7 +14,6 @@ import errno
 import socket
 from typing import Literal
 
-from discovery.result import ScanResult
 from fingerprint.OS import OSFingerprint, OSEvidence
 
 # Maximum bytes read from a spontaneous banner.  A banner is never requested;

@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import concurrent.futures
 import errno
-from typing import Literal
 
 from plugins.manifest import PluginManifest, PluginParameter
 from plugins.categories import get_category, PluginCategoryDef

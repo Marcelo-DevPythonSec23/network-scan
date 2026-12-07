@@ -8,7 +8,6 @@ executa exploração, autenticação ou alteração de estado do alvo.
 
 from __future__ import annotations
 
-from typing import Literal
 
 from discovery.result import ScanResult
 from fingerprint.service import ServiceIdentification

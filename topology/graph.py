@@ -10,11 +10,9 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
-from typing import Literal
 
 from models.asset import Asset
 from models.relationship import Relationship
-from models.observation import Observation
 
 
 class TopologyGraph:
