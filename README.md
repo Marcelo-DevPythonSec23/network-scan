@@ -13,10 +13,11 @@ Use somente em hosts e redes para os quais você tenha autorização explícita.
 
 ## Estado atual
 
-- **439 testes automatizados** passando (suite `unittest` completa).
-- **12 comandos CLI**: `scan`, `discover`, `services`, `http`, `topology`,
-  `security`, `plugins`, `traffic`, `vuln`, `report`, `profiles`, `knowledge`,
-  mais comunicação (`connect`, `listen`, `udp-connect`, `udp-listen`).
+- **487 testes automatizados** passando (suite `unittest` completa).
+- **13 comandos CLI**: `scan`, `discover`, `services`, `http`, `topology`,
+  `security`, `plugins`, `traffic`, `vuln`, `cve`, `report`, `profiles`,
+  `knowledge`, mais comunicação (`connect`, `listen`, `udp-connect`,
+  `udp-listen`).
 - **Saída estruturada**: `--format json|csv` em todos os comandos de observação.
 - Banner ASCII próprio exibido em azul no terminal; saídas redirecionadas ficam
   sem códigos ANSI.
@@ -61,6 +62,10 @@ Use somente em hosts e redes para os quais você tenha autorização explícita.
   resultados de múltiplas execuções em relatórios JSON/CSV/texto.
 - Fingerprint de SO passivo na opção `--os-fingerprint`: estados `unknown`,
   `possible` ou `probable`, confiança limitada (máximo 0.6).
+- **Inteligência de vulnerabilidades**: comando `cve` (subcomandos `list`,
+  `show`, `search`, `stats`) sobre base local SQLite, com registros validados
+  contra fontes primárias e motor de avaliação baseado em evidências
+  (`POSSIBLE`, `CONFIRMED`, `NOT_AFFECTED`, `PATCHED`, `INCONCLUSIVE`).
 
 O scan de portas continua aceitando um único alvo (resolvido para um ou mais
 endereços IPv4). Não há scan de portas sobre um bloco CIDR, nem captura de
@@ -747,6 +752,10 @@ network/errors.py   erros esperados da camada de comunicação
 knowledge/api.py    download e validação do CSV IANA
 knowledge/database.py schema SQLite e perfis iniciais
 knowledge/repository.py consultas, edição de perfis e substituição transacional dos dados IANA
+knowledge/vuln_models.py modelos da base de inteligência de vulnerabilidades
+knowledge/vuln_repository.py persistência e consulta de vulnerabilidades (SQL parametrizado)
+knowledge/vuln_seed.py base inicial validada contra fontes primárias
+assessment/vuln_engine.py motor de avaliação baseado em evidências
 knowledge/models.py modelo de entrada da base
 knowledge/profiles.json perfis locais usados na seleção de portas
 ```
@@ -866,6 +875,75 @@ O token do GitHub deve ser configurado como variável de ambiente
 (`GITHUB_PERSONAL_ACCESS_TOKEN`) e ter as permissões necessárias para as
 operações desejadas.
 
+## Inteligência de vulnerabilidades
+
+O comando `cve` consulta a base local de inteligência de vulnerabilidades
+armazenada no mesmo SQLite do conhecimento de portas
+(`~/.network-scanner/knowledge.sqlite3`). A base é evolutiva: as tabelas de
+portas/perfis existentes são preservadas e o schema de vulnerabilidades é
+versionado em `schema_metadata`.
+
+```bash
+python3 main.py cve list --limit 20 --sort severity
+python3 main.py cve show CVE-2024-6387 -v
+python3 main.py cve search openssh
+python3 main.py cve search --category DNS --severity critical
+python3 main.py cve search --protocol TCP --format json
+python3 main.py cve stats
+```
+
+| Subcomando | Função |
+|---|---|
+| `list` | Lista registros com paginação (`--limit`, `--offset`, `--sort`) |
+| `show CVE-ID` | Consulta individual completa (`-v` inclui limitações detalhadas) |
+| `search` | Filtros combináveis: `keyword`, `--product`, `--vendor`, `--category`, `--protocol`, `--severity`, `--cwe`, `--year`, `--exploitation-status`, `--verification-status` |
+| `stats` | Totais por severidade, categoria, protocolo, fabricante, ano, exploração conhecida e qualidade dos registros |
+
+Todos os filtros são aplicados como parâmetros SQL vinculados (nunca por
+interpolação de string), prevenindo SQL injection.
+
+### Base inicial validada
+
+O banco é semeado de forma idempotente (`INSERT OR REPLACE` por CVE ID):
+executar a inicialização repetidamente não duplica registros. Cada registro
+declara sua origem em `source.kind`:
+
+- `official` — dado publicado pela fonte primária (CNA/fabricante);
+- `secondary` — fonte secundária confiável;
+- `inferred` — inferência técnica do scanner;
+- `unverified` — ainda não verificado.
+
+Registros iniciais validados: `CVE-2024-6387` (OpenSSH 8.5p1–9.7p1 inclusive),
+`CVE-2025-10230` (Samba WINS hook, três condições simultâneas),
+`CVE-2026-143152` (Linux TCP FIN coalescing), `CVE-2024-26227`
+(Windows DNS Server, exige privilégios de consulta DNS).
+
+### Motor de avaliação baseado em evidências
+
+O motor (`assessment/vuln_engine.py`) **não** associa uma porta aberta a uma
+CVE. Ele compara a evidência coletada com o registro e classifica:
+
+| Estado | Significado |
+|---|---|
+| `POSSIBLE` | Indicação compatível, porém insuficiente (ex.: banner remoto com versão na faixa afetada — backport possível) |
+| `CONFIRMED` | Evidência suficiente conforme critérios documentados (ex.: inventário autenticado) |
+| `NOT_AFFECTED` | Evidências demonstram que as condições não se aplicam |
+| `PATCHED` | Evidência confiável de correção instalada (versão observada ≥ versão corrigida) |
+| `INCONCLUSIVE` | Dados insuficientes (ex.: apenas estado de porta, sem versão) |
+
+Exemplo de leitura honesta: um banner `SSH-2.0-OpenSSH_9.7p1` observado
+remotamente produz `POSSIBLE`, nunca `CONFIRMED`, porque o banner não exclui
+um backport da distribuição. A confirmação exige inventário autenticado.
+
+### Limitações do scanner
+
+- A base é local e estática; não há atualização automática a partir da Internet.
+- A detecção remota de versão é limitada a banners e respostas de protocolo.
+- O scanner não confirma vulnerabilidades: ele produz indicações com evidência
+  e estado.
+- PCAPs isolados não comprovam condições internas do kernel (ex.:
+  CVE-2026-143152 exige identificação do ambiente e validação em laboratório).
+
 ## Testes
 
 Os testes automatizados usam `unittest`. Testes unitários simulam sockets; testes
@@ -893,6 +971,7 @@ servidor HTTP real em loopback (incluindo redirecionamento não seguido). Os
 testes de saída estruturada cobrem tipos nativos do JSON, achatamento de
 evidências/cabeçalhos/TLS no CSV, escape de fórmulas, banner fora do stdout e
 os fluxos JSON/CSV de `scan`, `discover`, `services` e `http`.
+Os testes de inteligência de vulnerabilidades cobrem schema e migração, semeadura idempotente, modelos inválidos, paginação, filtros combinados, segurança contra SQL injection, ausência de invenção de números em base vazia, os cinco estados do motor de avaliação (incluindo banner remoto → `POSSIBLE` e porta isolada → `INCONCLUSIVE`), a CLI `cve` em texto/JSON/CSV, CVE inexistente, argumentos inválidos e códigos de retorno.
 Nenhum teste depende da Internet. Uma checagem manual complementar pode usar um host de laboratório autorizado com
 uma porta TCP conhecida como aberta e outra fechada, além de probes UDP com e
 sem resposta. Resultados UDP sem resposta devem permanecer inconclusivos.

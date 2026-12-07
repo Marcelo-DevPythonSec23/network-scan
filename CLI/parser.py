@@ -11,6 +11,7 @@ from discovery.hosts import DEFAULT_DISCOVERY_PORTS
 from fingerprint.http import DEFAULT_HTTP_PORTS, MAX_HTTP_PATH, MAX_HTTP_TIMEOUT
 from fingerprint.service import DEFAULT_SERVICE_PORTS, MAX_SERVICE_TIMEOUT
 from knowledge.models import MAX_PROFILE_NAME_LENGTH, PROFILE_NAME_PATTERN
+from knowledge.vuln_models import EXPLOITATION_STATUSES, SEVERITIES, VERIFICATION_STATUSES
 
 
 DEFAULT_CONCURRENCY = 10
@@ -820,6 +821,87 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
     _add_output_format(report_inventory)
 
 
+    cve = commands.add_parser(
+        "cve",
+        help="query the network vulnerability intelligence base",
+        description=(
+            "List, show, search and summarize the locally stored network "
+            "vulnerability intelligence records. Records were validated "
+            "against primary sources; inferred data is never presented as "
+            "official fact."
+        ),
+    )
+    cve_cmd = cve.add_subparsers(dest="cve_command")
+
+    cve_list = cve_cmd.add_parser(
+        "list", help="list stored CVEs with pagination"
+    )
+    cve_list.add_argument(
+        "--limit", type=int, default=20, metavar="N",
+        help="records per page (1-100; default: 20)",
+    )
+    cve_list.add_argument(
+        "--offset", type=int, default=0, metavar="N",
+        help="records to skip (default: 0)",
+    )
+    cve_list.add_argument(
+        "--sort", choices=("cve", "severity", "published_date", "cvss"),
+        default="cve", help="sort order (default: cve)",
+    )
+    _add_output_format(cve_list)
+
+    cve_show = cve_cmd.add_parser(
+        "show", help="show one CVE in full"
+    )
+    cve_show.add_argument(
+        "cve_id", metavar="CVE-ID",
+        help="vulnerability identifier (e.g. CVE-2024-6387)",
+    )
+    cve_show.add_argument(
+        "-v", "--verbose", action="store_true",
+        help="also show detection methods and limitations",
+    )
+    _add_output_format(cve_show)
+
+    cve_search = cve_cmd.add_parser(
+        "search", help="search with combinable filters"
+    )
+    cve_search.add_argument(
+        "keyword", nargs="?", metavar="KEYWORD",
+        help="free-text keyword over name, description and CVE ID",
+    )
+    cve_search.add_argument("--product", help="filter by product")
+    cve_search.add_argument("--vendor", help="filter by vendor")
+    cve_search.add_argument("--category", help="filter by technical category")
+    cve_search.add_argument("--protocol", help="filter by protocol")
+    cve_search.add_argument(
+        "--severity", choices=SEVERITIES, help="filter by severity"
+    )
+    cve_search.add_argument("--cwe", help="filter by CWE (e.g. CWE-416)")
+    cve_search.add_argument("--year", help="filter by publication year")
+    cve_search.add_argument(
+        "--exploitation-status", choices=EXPLOITATION_STATUSES,
+        help="filter by exploitation status",
+    )
+    cve_search.add_argument(
+        "--verification-status", choices=VERIFICATION_STATUSES,
+        help="filter by verification status",
+    )
+    cve_search.add_argument(
+        "--limit", type=int, default=20, metavar="N",
+        help="records per page (1-100; default: 20)",
+    )
+    cve_search.add_argument(
+        "--offset", type=int, default=0, metavar="N",
+        help="records to skip (default: 0)",
+    )
+    _add_output_format(cve_search)
+
+    cve_stats = cve_cmd.add_parser(
+        "stats", help="show base statistics"
+    )
+    _add_output_format(cve_stats)
+
     tcp_client = commands.add_parser("connect", help="connect to a TCP endpoint")
     tcp_client.add_argument("host", type=_target, help="IPv4 address or hostname")
     tcp_client.add_argument("port", type=_port)
@@ -865,8 +947,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     arguments = list(sys.argv[1:] if argv is None else argv)
     subcommands = {
         "discover", "services", "http", "topology", "security", "plugins",
-        "traffic", "vuln", "report", "profiles", "knowledge", "connect",
-        "listen", "udp-connect", "udp-listen",
+        "traffic", "vuln", "cve", "report", "profiles", "knowledge",
+        "connect", "listen", "udp-connect", "udp-listen",
     }
     if arguments and arguments[0] in subcommands:
         return _parse_communication_args(arguments)

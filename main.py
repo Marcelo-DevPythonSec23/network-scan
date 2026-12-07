@@ -3,6 +3,7 @@
 import argparse
 import errno
 import ipaddress
+import json
 import logging
 import os
 import socket
@@ -59,6 +60,11 @@ from traffic.filters import (
 from traffic.capture import start_live_capture, PrivilegeError, is_capture_available
 from knowledge.api import KnowledgeSourceError, fetch_iana_ports
 from knowledge.database import KnowledgeDatabase, builtin_profile_names
+from knowledge.vuln_repository import (
+    VulnerabilityNotFoundError,
+    VulnerabilityRepository,
+)
+from knowledge.vuln_seed import build_seed_vulnerabilities
 from knowledge.repository import (
     BuiltinProfileError,
     PortRepository,
@@ -1722,6 +1728,263 @@ def _run_report(args: argparse.Namespace) -> int:
     return 2
 
 
+def initialize_vulnerability_base() -> VulnerabilityRepository:
+    """Open the knowledge base and seed the validated initial records once.
+
+    Seeding is idempotent: records use INSERT OR REPLACE keyed by CVE ID, so
+    running this repeatedly never duplicates entries (AGENTS.md §5).
+    """
+    database = KnowledgeDatabase()
+    repository = VulnerabilityRepository(database)
+    if repository.count() == 0:
+        for vulnerability in build_seed_vulnerabilities():
+            repository.save_vulnerability(vulnerability)
+        logger.info(
+            "vulnerability intelligence base seeded with %d record(s)",
+            repository.count(),
+        )
+    return repository
+
+
+def _cve_row_listing(rows: list[dict]) -> None:
+    for row in rows:
+        categories = ",".join(row["categories"]) if row["categories"] else "-"
+        year = row["year"] or "?"
+        print(
+            f"{row['cve_id']} | {row['severity']} | {row['product']} | "
+            f"{categories} | {year} | {row['verification_status']} | {row['name']}"
+        )
+
+
+def _run_cve_list(args: argparse.Namespace) -> int:
+    """List stored CVEs with pagination."""
+    with KnowledgeDatabase() as database:
+        repository = VulnerabilityRepository(database)
+        try:
+            rows = repository.list_vulnerabilities(
+                limit=args.limit, offset=args.offset, sort=args.sort
+            )
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        output_format = getattr(args, "format", "text")
+        if output_format == "json":
+            print(json.dumps(rows, ensure_ascii=False, indent=2))
+        elif output_format == "csv":
+            print("cve_id,severity,product,categories,year,verification_status,name")
+            for row in rows:
+                print(
+                    ",".join(
+                        [
+                            row["cve_id"], row["severity"],
+                            row["product"].replace(",", ";"),
+                            ";".join(row["categories"]),
+                            row["year"] or "",
+                            row["verification_status"],
+                            row["name"].replace(",", ";"),
+                        ]
+                    )
+                )
+        else:
+            if not rows:
+                print("no vulnerabilities stored in the base")
+                return 0
+            _cve_row_listing(rows)
+            print(
+                f"\n{len(rows)} record(s) shown (offset {args.offset}); "
+                f"total {repository.count()}",
+                file=sys.stderr,
+            )
+    return 0
+
+
+def _run_cve_show(args: argparse.Namespace) -> int:
+    """Show one CVE with all its child records."""
+    with KnowledgeDatabase() as database:
+        repository = VulnerabilityRepository(database)
+        try:
+            record = repository.get_vulnerability(args.cve_id)
+        except VulnerabilityNotFoundError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+
+        output_format = getattr(args, "format", "text")
+        if output_format == "json":
+            print(json.dumps(record, ensure_ascii=False, indent=2))
+            return 0
+        if output_format == "csv":
+            print("field,value")
+            for key in ("cve_id", "name", "severity"):
+                print(f"{key},{record[key]}")
+            return 0
+
+        verbose = getattr(args, "verbose", False)
+        print(f"{record['cve_id']}: {record['name']}")
+        print(f"  severity: {record['severity']} ({record['verification_status'] if 'verification_status' in record else record['source']['kind']})")
+        print(f"  cvss: {record['cvss'] if record['cvss'] is not None else 'not available'}")
+        if record["cvss_vector"]:
+            print(f"  cvss vector: {record['cvss_vector']}")
+        if record["cwe"]:
+            print(f"  cwe: {record['cwe']}")
+        print(f"  product: {record['vendor']} / {record['product']} / {record['component']}")
+        print(f"  published: {record['published_date'] or 'not available'}")
+        print(f"  updated: {record['updated_date'] or 'not available'}")
+        print(f"  remote detection: {record['remote_detection']}")
+        print(f"  exploitation: {record['exploitation_status']} (known exploited: {'yes' if record['known_exploited'] else 'no'})")
+        print(f"  description: {record['description']}")
+        print(f"  impact: {record['impact']}")
+        print("  affected versions:")
+        for item in record["affected_versions"]:
+            context = f" — {item['context']}" if item["context"] else ""
+            print(f"    - {item['vendor']} {item['product']}: {item['version_spec']}{context}")
+        print("  fixed versions:")
+        for item in record["fixed_versions"]:
+            note = f" — {item['backport_note']}" if item["backport_note"] else ""
+            print(f"    - {item['version_spec']}{note}")
+        print("  exploitation conditions:")
+        for item in record["conditions"]:
+            flags = []
+            if item["requires_authenticated_access"]:
+                flags.append("authenticated")
+            if item["requires_specific_config"]:
+                flags.append("config")
+            suffix = f" [{', '.join(flags)}]" if flags else ""
+            print(f"    - {item['description']}{suffix}")
+        print("  detection methods:")
+        for item in record["detection_methods"]:
+            print(
+                f"    - {item['name']} ({item['remote_detection']}): "
+                f"{item['description']}"
+            )
+            if verbose:
+                for limitation in item.get("limitations", ()):
+                    print(f"      limitation: {limitation}")
+        if verbose:
+            print("  limitations:")
+            for limitation in record["limitations"]:
+                print(f"    - {limitation}")
+        print("  official references:")
+        for reference in record["references"]:
+            label = f" ({reference['label']})" if reference["label"] else ""
+            print(f"    - [{reference['kind']}] {reference['url']}{label}")
+        print(
+            f"  last validated: {record['last_validated_at']} | "
+            f"source: {record['source']['kind']} ({record['source']['description']})"
+        )
+    return 0
+
+
+def _run_cve_search(args: argparse.Namespace) -> int:
+    """Search with combinable filters, all values bound as SQL parameters."""
+    with KnowledgeDatabase() as database:
+        repository = VulnerabilityRepository(database)
+        try:
+            rows = repository.search_vulnerabilities(
+                keyword=args.keyword,
+                product=args.product,
+                vendor=args.vendor,
+                category=args.category,
+                protocol=args.protocol,
+                severity=args.severity,
+                cwe=args.cwe,
+                year=args.year,
+                exploitation_status=args.exploitation_status,
+                verification_status=args.verification_status,
+                limit=args.limit,
+                offset=args.offset,
+            )
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        output_format = getattr(args, "format", "text")
+        if output_format == "json":
+            print(json.dumps(rows, ensure_ascii=False, indent=2))
+        elif output_format == "csv":
+            print("cve_id,severity,product,categories,year,verification_status,name")
+            for row in rows:
+                print(
+                    ",".join(
+                        [
+                            row["cve_id"], row["severity"],
+                            row["product"].replace(",", ";"),
+                            ";".join(row["categories"]),
+                            row["year"] or "",
+                            row["verification_status"],
+                            row["name"].replace(",", ";"),
+                        ]
+                    )
+                )
+        else:
+            if not rows:
+                print("no vulnerabilities matched the filters")
+                return 0
+            _cve_row_listing(rows)
+            print(
+                f"\n{len(rows)} record(s) matched",
+                file=sys.stderr,
+            )
+    return 0
+
+
+def _run_cve_stats(args: argparse.Namespace) -> int:
+    """Show aggregate statistics; never invents numbers for an empty base."""
+    with KnowledgeDatabase() as database:
+        repository = VulnerabilityRepository(database)
+        stats = repository.stats()
+        output_format = getattr(args, "format", "text")
+        if output_format == "json":
+            print(json.dumps(stats, ensure_ascii=False, indent=2))
+            return 0
+        if output_format == "csv":
+            print("section,key,count")
+            for section, values in stats.items():
+                if isinstance(values, dict):
+                    for key, count in values.items():
+                        print(f"{section},{key},{count}")
+                else:
+                    print(f"{section},,{values}")
+            return 0
+
+        if stats["total"] == 0:
+            print("the vulnerability intelligence base is empty")
+            return 0
+        print(f"total CVEs: {stats['total']}")
+        for label, key in (
+            ("by severity", "by_severity"),
+            ("by category", "by_category"),
+            ("by protocol", "by_protocol"),
+            ("by vendor", "by_vendor"),
+            ("by year", "by_year"),
+        ):
+            values = stats[key]
+            if not values:
+                continue
+            rendered = ", ".join(f"{k}: {v}" for k, v in values.items())
+            print(f"{label}: {rendered}")
+        print(f"known exploited: {stats['known_exploited']}")
+        print(f"records with outdated validation: {stats['outdated_records']}")
+        print(f"records without sufficient data: {stats['insufficient_data']}")
+    return 0
+
+
+def _run_cve(args: argparse.Namespace) -> int:
+    """Route the cve subcommand to its handler."""
+    subcommand = getattr(args, "cve_command", None)
+    if subcommand == "list":
+        return _run_cve_list(args)
+    if subcommand == "show":
+        return _run_cve_show(args)
+    if subcommand == "search":
+        return _run_cve_search(args)
+    if subcommand == "stats":
+        return _run_cve_stats(args)
+    print(
+        "error: cve subcommand required (list, show, search, stats)",
+        file=sys.stderr,
+    )
+    return 2
+
+
 def _run_profiles(args: argparse.Namespace) -> int:
     """List, inspect or edit local port profiles."""
     action = args.profile_action
@@ -1954,6 +2217,9 @@ def main() -> int:
     if command == "report":
         logger.info("generating report: %s", getattr(args, "report_command", None))
         return _run_report(args)
+    if command == "cve":
+        logger.info("querying vulnerability intelligence: %s", getattr(args, "cve_command", None))
+        return _run_cve(args)
     if command == "profiles":
         logger.info("administering local profiles: %s", args.profile_action)
         return _run_profiles(args)
