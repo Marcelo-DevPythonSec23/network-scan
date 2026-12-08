@@ -1,6 +1,7 @@
 """Tests for structured output (JSON/CSV) and its CLI integration."""
 
 import csv
+import importlib
 import json
 import sys
 import unittest
@@ -10,6 +11,7 @@ from io import StringIO
 from unittest.mock import patch
 
 import main
+from CLI.commands import scan as scan_cmd
 from CLI.output import (
     HOST_FIELDS,
     HTTP_FIELDS,
@@ -244,9 +246,36 @@ class CsvRenderingTests(unittest.TestCase):
         self.assertEqual(_flatten({"a": 1, "b": None}), "a=1")
 
 
+# Handlers vivem em CLI/commands/<comando>.py desde EVO-015 Etapa I; os
+# patches devem alcancar o modulo que realmente executa o fluxo.
+_COMMAND_MODULES = {
+    "discover": "CLI.commands.discovery",
+    "services": "CLI.commands.services",
+    "http": "CLI.commands.http",
+    "topology": "CLI.commands.topology",
+    "security": "CLI.commands.security",
+    "plugins": "CLI.commands.plugins",
+    "traffic": "CLI.commands.traffic",
+    "vuln": "CLI.commands.vulnerability",
+    "cve": "CLI.commands.vulnerability",
+    "report": "CLI.commands.reports",
+}
+
+
 class _MainFlow:
     def _run(self, args, **patches):
         stdout, stderr = StringIO(), StringIO()
+        command = getattr(args, "command", None)
+        # ``scan`` e o comando padrao (sem ``command``); seu handler vive em
+        # CLI.commands.scan desde a EVO-015 Etapa I.
+        module_name = _COMMAND_MODULES.get(command, "CLI.commands.scan")
+        handler_module = None
+        if module_name:
+            try:
+                handler_module = importlib.import_module(module_name)
+            except ModuleNotFoundError:
+                # Comando ainda nao migrado para CLI/commands (foco incremental).
+                handler_module = None
         with (
             patch.object(main, "parse_args", return_value=args),
             patch.object(main, "show_banner"),
@@ -254,9 +283,30 @@ class _MainFlow:
             redirect_stderr(stderr),
         ):
             for target, value in patches.items():
-                patcher = patch.object(main, target, **value)
+                # Patch no modulo do handler quando o simbolo existe la;
+                # caso contrario, no main (compatibilidade com comandos ainda
+                # nao migrados). Nomes legados do main (``_run_host_jobs``)
+                # sao mapeados para o nome publico do handler
+                # (``run_host_jobs``) apos a extracao da EVO-015 Etapa I.
+                patched = False
+                if handler_module is not None:
+                    handler_target = target
+                    if not hasattr(handler_module, handler_target) and target.startswith("_"):
+                        handler_target = target.lstrip("_")
+                    if hasattr(handler_module, handler_target):
+                        patcher = patch.object(handler_module, handler_target, **value)
+                        patched = True
+                if not patched:
+                    patcher = patch.object(main, target, **value)
                 patcher.start()
                 self.addCleanup(patcher.stop)
+                if patched:
+                    # Tambem cobre a referencia importada pelo main, quando
+                    # existir, para que o dispatch observe o mock.
+                    if hasattr(main, target):
+                        patcher = patch.object(main, target, **value)
+                        patcher.start()
+                        self.addCleanup(patcher.stop)
             status = main.main()
         return status, stdout.getvalue(), stderr.getvalue()
 
@@ -309,9 +359,9 @@ class ScanFormatFlowTests(_MainFlow, unittest.TestCase):
         stdout, stderr = StringIO(), StringIO()
         with (
             patch.object(main, "parse_args", return_value=self._args()),
-            patch.object(main, "resolve_ipv4", return_value=("127.0.0.1",)),
+            patch.object(scan_cmd, "resolve_ipv4", return_value=("127.0.0.1",)),
             patch.object(
-                main, "_run_probe_jobs",
+                scan_cmd, "run_probe_jobs",
                 return_value=iter(self._outcomes()),
             ),
             redirect_stdout(stdout),

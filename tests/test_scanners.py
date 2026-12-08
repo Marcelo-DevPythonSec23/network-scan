@@ -12,6 +12,7 @@ from io import StringIO
 from unittest.mock import MagicMock, patch
 
 import main
+from CLI.commands import scan as scan_cmd
 from CLI.parser import parse_args
 from CLI.banner import BLUE, RESET, show_banner
 from discovery.result import ScanResult
@@ -318,13 +319,13 @@ class ScanFlowTests(unittest.TestCase):
         stdout, stderr = StringIO(), StringIO()
         with (
             patch.object(main, "parse_args", return_value=args),
-            patch.object(main, "resolve_ipv4", return_value=("127.0.0.1",)),
-            patch.object(main, "_run_probe_jobs"),
+            patch.object(scan_cmd, "resolve_ipv4", return_value=("127.0.0.1",)),
+            patch.object(scan_cmd, "run_probe_jobs"),
             patch.object(main, "show_banner"),
             redirect_stdout(stdout),
             redirect_stderr(stderr),
         ):
-            main._run_probe_jobs.return_value = iter(outcomes or ())
+            scan_cmd.run_probe_jobs.return_value = iter(outcomes or ())
             status = main.main()
         return status, stdout.getvalue(), stderr.getvalue()
 

@@ -14,6 +14,7 @@ from io import StringIO
 from unittest.mock import MagicMock, patch
 
 import main
+from CLI.commands import http as http_cmd
 from CLI.parser import MAX_HTTP_TIMEOUT, parse_args
 from fingerprint.http import (
     MAX_HTTP_HEADERS,
@@ -414,8 +415,8 @@ class HttpFlowTests(unittest.TestCase):
             ),
         )
         with (
-            patch.object(main, "resolve_ipv4", return_value=("127.0.0.1",)),
-            patch.object(main, "observe_http", return_value=result),
+            patch.object(http_cmd, "resolve_ipv4", return_value=("127.0.0.1",)),
+            patch.object(http_cmd, "observe_http", return_value=result),
         ):
             status, stdout, stderr = self._run(self._args())
 
@@ -432,8 +433,8 @@ class HttpFlowTests(unittest.TestCase):
             limitations=("redirects are not followed", "certificate chain is not validated"),
         )
         with (
-            patch.object(main, "resolve_ipv4", return_value=("127.0.0.1",)),
-            patch.object(main, "observe_http", return_value=result),
+            patch.object(http_cmd, "resolve_ipv4", return_value=("127.0.0.1",)),
+            patch.object(http_cmd, "observe_http", return_value=result),
         ):
             status, stdout, _stderr = self._run(
                 self._args(scheme="https", ports=(443,), verbose=True)
@@ -452,8 +453,8 @@ class HttpFlowTests(unittest.TestCase):
             limitations=("redirects are not followed", "certificate chain is not validated"),
         )
         with (
-            patch.object(main, "resolve_ipv4", return_value=("127.0.0.1",)),
-            patch.object(main, "observe_http", return_value=result),
+            patch.object(http_cmd, "resolve_ipv4", return_value=("127.0.0.1",)),
+            patch.object(http_cmd, "observe_http", return_value=result),
         ):
             status, stdout, _stderr = self._run(
                 self._args(scheme="https", ports=(443,), verbose=False)
@@ -468,8 +469,8 @@ class HttpFlowTests(unittest.TestCase):
             evidence=(HttpEvidence("tcp_connect", "connection refused"),),
         )
         with (
-            patch.object(main, "resolve_ipv4", return_value=("127.0.0.1",)),
-            patch.object(main, "observe_http", return_value=result) as probe,
+            patch.object(http_cmd, "resolve_ipv4", return_value=("127.0.0.1",)),
+            patch.object(http_cmd, "observe_http", return_value=result) as probe,
         ):
             status, _stdout, _stderr = self._run(
                 self._args(scheme="https", ports=None)
@@ -485,8 +486,8 @@ class HttpFlowTests(unittest.TestCase):
             evidence=(HttpEvidence("response", "HTTP 200 OK"),),
         )
         with (
-            patch.object(main, "resolve_ipv4", return_value=("127.0.0.1",)),
-            patch.object(main, "observe_http", return_value=result),
+            patch.object(http_cmd, "resolve_ipv4", return_value=("127.0.0.1",)),
+            patch.object(http_cmd, "observe_http", return_value=result),
         ):
             status, stdout, _stderr = self._run(self._args(verbose=True))
 
@@ -497,8 +498,8 @@ class HttpFlowTests(unittest.TestCase):
     def test_file_descriptor_exhaustion_is_actionable(self):
         error = OSError(errno.EMFILE, os.strerror(errno.EMFILE))
         with (
-            patch.object(main, "resolve_ipv4", return_value=("127.0.0.1",)),
-            patch.object(main, "observe_http", side_effect=error),
+            patch.object(http_cmd, "resolve_ipv4", return_value=("127.0.0.1",)),
+            patch.object(http_cmd, "observe_http", side_effect=error),
         ):
             status, stdout, stderr = self._run(self._args())
 
@@ -508,7 +509,7 @@ class HttpFlowTests(unittest.TestCase):
         self.assertIn("0 HTTP response(s) observed out of 1 probed", stderr)
 
     def test_resolution_failure_is_a_configuration_error(self):
-        with patch.object(main, "resolve_ipv4", side_effect=socket.gaierror("not found")):
+        with patch.object(http_cmd, "resolve_ipv4", side_effect=socket.gaierror("not found")):
             status, stdout, stderr = self._run(self._args())
 
         self.assertEqual(status, 2)

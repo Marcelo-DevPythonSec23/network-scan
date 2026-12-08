@@ -11,6 +11,8 @@ from io import StringIO
 from unittest.mock import call, patch
 
 import main
+from CLI.commands import discovery as discovery_cmd
+from CLI.engine import run_host_jobs
 from CLI.parser import (
     DEFAULT_DISCOVERY_PORTS,
     MAX_DISCOVERY_PORTS,
@@ -254,7 +256,7 @@ class DiscoveryFlowTests(unittest.TestCase):
         stdout, stderr = StringIO(), StringIO()
         with (
             patch("main.parse_args", return_value=args),
-            patch("main._run_host_jobs") as run_jobs,
+            patch.object(discovery_cmd, "run_host_jobs") as run_jobs,
             redirect_stdout(stdout),
             redirect_stderr(stderr),
         ):
@@ -361,7 +363,7 @@ class DiscoveryFlowTests(unittest.TestCase):
         self.assertEqual(stdout, "")
 
     def test_interrupt_prints_message_and_exits_130(self):
-        with patch("main.os._exit", side_effect=SystemExit(130)) as exit_now:
+        with patch("os._exit", side_effect=SystemExit(130)) as exit_now:
             with self.assertRaises(SystemExit) as raised:
                 self._run(self._args(), side_effect=KeyboardInterrupt)
 
@@ -373,7 +375,7 @@ class DiscoveryFlowTests(unittest.TestCase):
         stdout, stderr = StringIO(), StringIO()
         with (
             patch("main.parse_args", return_value=args),
-            patch("main._run_discovery", return_value=0) as discover,
+            patch.object(main, "run_discovery", return_value=0) as discover,
             redirect_stdout(stdout),
             redirect_stderr(stderr),
         ):
@@ -390,9 +392,9 @@ class RunHostJobsTests(unittest.TestCase):
         def probe(host, ports, timeout):
             return HostResult(host, "up", ports[0], f"TCP/{ports[0]} open")
 
-        with patch("main.discover_host", side_effect=probe) as discover:
+        with patch("CLI.engine.discover_host", side_effect=probe) as discover:
             outcomes = list(
-                main._run_host_jobs(
+                run_host_jobs(
                     ("192.0.2.1", "192.0.2.2"), (80, 443), 2.0, 2
                 )
             )
@@ -406,8 +408,8 @@ class RunHostJobsTests(unittest.TestCase):
         )
 
     def test_worker_exception_is_yielded_with_its_host(self):
-        with patch("main.discover_host", side_effect=RuntimeError("boom")):
-            outcomes = list(main._run_host_jobs(("192.0.2.1",), (80,), 1.0, 1))
+        with patch("CLI.engine.discover_host", side_effect=RuntimeError("boom")):
+            outcomes = list(run_host_jobs(("192.0.2.1",), (80,), 1.0, 1))
 
         self.assertEqual(outcomes[0][0], "192.0.2.1")
         self.assertIsInstance(outcomes[0][1], RuntimeError)

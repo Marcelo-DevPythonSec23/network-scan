@@ -12,6 +12,7 @@ from io import StringIO
 from unittest.mock import patch
 
 import main
+from CLI.commands import services as services_cmd
 from CLI.parser import (
     DEFAULT_SERVICE_PORTS,
     MAX_SERVICE_TIMEOUT,
@@ -313,9 +314,9 @@ class ServiceFlowTests(unittest.TestCase):
     def test_flow_prints_evidence_and_summary_in_order(self):
         results = self._results()
         with (
-            patch.object(main, "resolve_ipv4", return_value=("127.0.0.1",)),
+            patch.object(services_cmd, "resolve_ipv4", return_value=("127.0.0.1",)),
             patch.object(
-                main, "identify_service", side_effect=lambda host, port, timeout: results[port]
+                services_cmd, "identify_service", side_effect=lambda host, port, timeout: results[port]
             ),
         ):
             status, stdout, stderr = self._run(self._args())
@@ -329,9 +330,9 @@ class ServiceFlowTests(unittest.TestCase):
     def test_verbose_shows_limitations(self):
         results = self._results()
         with (
-            patch.object(main, "resolve_ipv4", return_value=("127.0.0.1",)),
+            patch.object(services_cmd, "resolve_ipv4", return_value=("127.0.0.1",)),
             patch.object(
-                main, "identify_service", side_effect=lambda host, port, timeout: results[port]
+                services_cmd, "identify_service", side_effect=lambda host, port, timeout: results[port]
             ),
         ):
             status, stdout, _stderr = self._run(self._args(verbose=True))
@@ -345,8 +346,8 @@ class ServiceFlowTests(unittest.TestCase):
             evidence=(ServiceEvidence("banner", "unrecognized banner: evil\x1b[31m"),),
         )
         with (
-            patch.object(main, "resolve_ipv4", return_value=("127.0.0.1",)),
-            patch.object(main, "identify_service", return_value=result),
+            patch.object(services_cmd, "resolve_ipv4", return_value=("127.0.0.1",)),
+            patch.object(services_cmd, "identify_service", return_value=result),
         ):
             status, stdout, _stderr = self._run(self._args(ports=(22,)))
 
@@ -357,8 +358,8 @@ class ServiceFlowTests(unittest.TestCase):
     def test_file_descriptor_exhaustion_is_actionable(self):
         error = OSError(errno.EMFILE, os.strerror(errno.EMFILE))
         with (
-            patch.object(main, "resolve_ipv4", return_value=("127.0.0.1",)),
-            patch.object(main, "identify_service", side_effect=error),
+            patch.object(services_cmd, "resolve_ipv4", return_value=("127.0.0.1",)),
+            patch.object(services_cmd, "identify_service", side_effect=error),
         ):
             status, stdout, stderr = self._run(self._args())
 
@@ -370,7 +371,7 @@ class ServiceFlowTests(unittest.TestCase):
     def test_resolution_failure_is_a_configuration_error(self):
         with (
             patch.object(
-                main, "resolve_ipv4", side_effect=socket.gaierror("not found")
+                services_cmd, "resolve_ipv4", side_effect=socket.gaierror("not found")
             ),
         ):
             status, stdout, stderr = self._run(self._args())

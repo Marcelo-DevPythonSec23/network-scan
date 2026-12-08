@@ -20,6 +20,9 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, call, patch
 
 import main
+from CLI.engine import run_probe_jobs
+from CLI.commands import communication as communication_cmd
+from CLI.commands import knowledge as knowledge_cmd
 from CLI.parser import parse_args
 from discovery.dns import resolve_ipv4
 from discovery.result import ScanResult
@@ -93,8 +96,8 @@ class MainTargetFlowTests(unittest.TestCase):
         self.assertIn("usage: main.py", output.getvalue())
         self.assertNotIn("NETWORK SCANNER", output.getvalue())
 
-    @patch("main.scan_port", return_value=ScanResult("192.0.2.1", 443, "tcp", "open"))
-    @patch("main.resolve_ipv4", return_value=("192.0.2.1",))
+    @patch("CLI.commands.scan.scan_port", return_value=ScanResult("192.0.2.1", 443, "tcp", "open"))
+    @patch("CLI.commands.scan.resolve_ipv4", return_value=("192.0.2.1",))
     @patch(
         "main.parse_args",
         return_value=Namespace(
@@ -130,8 +133,8 @@ class MainTargetFlowTests(unittest.TestCase):
         stderr = StringIO()
         with (
             patch("main.parse_args", return_value=args),
-            patch("main.connect_tcp") as connect,
-            patch("main.interactive_bridge") as bridge,
+            patch("CLI.commands.communication.connect_tcp") as connect,
+            patch("CLI.commands.communication.interactive_bridge") as bridge,
             redirect_stdout(stdout),
             redirect_stderr(stderr),
         ):
@@ -160,9 +163,9 @@ class MainTargetFlowTests(unittest.TestCase):
 
         with (
             patch("main.parse_args", return_value=listen_args),
-            patch("main.tcp_listener") as mock_tcp_l,
-            patch("main.accept_tcp_session", return_value=mock_session),
-            patch("main.interactive_bridge") as mock_bridge,
+            patch("CLI.commands.communication.tcp_listener") as mock_tcp_l,
+            patch("CLI.commands.communication.accept_tcp_session", return_value=mock_session),
+            patch("CLI.commands.communication.interactive_bridge") as mock_bridge,
             redirect_stdout(StringIO()),
             redirect_stderr(StringIO()),
         ):
@@ -182,8 +185,8 @@ class MainTargetFlowTests(unittest.TestCase):
 
         with (
             patch("main.parse_args", return_value=udp_c_args),
-            patch("main.connect_udp") as mock_udp_c,
-            patch("main.interactive_bridge") as mock_bridge,
+            patch("CLI.commands.communication.connect_udp") as mock_udp_c,
+            patch("CLI.commands.communication.interactive_bridge") as mock_bridge,
             redirect_stdout(StringIO()),
             redirect_stderr(StringIO()),
         ):
@@ -201,8 +204,8 @@ class MainTargetFlowTests(unittest.TestCase):
 
         with (
             patch("main.parse_args", return_value=udp_l_args),
-            patch("main.udp_listener") as mock_udp_l,
-            patch("main.interactive_bridge") as mock_bridge,
+            patch("CLI.commands.communication.udp_listener") as mock_udp_l,
+            patch("CLI.commands.communication.interactive_bridge") as mock_bridge,
             redirect_stdout(StringIO()),
             redirect_stderr(StringIO()),
         ):
@@ -233,10 +236,10 @@ class MainTargetFlowTests(unittest.TestCase):
                 errors = StringIO()
                 stderr_at_bind = []
                 with (
-                    patch("main.tcp_listener") as tcp_listener,
-                    patch("main.udp_listener") as udp_listener,
-                    patch("main.accept_tcp_session") as accept_session,
-                    patch("main.interactive_bridge"),
+                    patch("CLI.commands.communication.tcp_listener") as tcp_listener,
+                    patch("CLI.commands.communication.udp_listener") as udp_listener,
+                    patch("CLI.commands.communication.accept_tcp_session") as accept_session,
+                    patch("CLI.commands.communication.interactive_bridge"),
                     redirect_stderr(errors),
                 ):
                     if command == "listen":
@@ -256,7 +259,7 @@ class MainTargetFlowTests(unittest.TestCase):
                         return listener_factory.return_value
 
                     listener_factory.side_effect = record_stderr_at_bind
-                    status = main._run_communication(args)
+                    status = communication_cmd.run_communication(args)
 
                 self.assertEqual(status, 0)
                 self.assertEqual(stderr_at_bind, [warning + "\n"])
@@ -271,7 +274,7 @@ class MainTargetFlowTests(unittest.TestCase):
         errors = StringIO()
         with (
             patch("main.parse_args", return_value=args),
-            patch("main.connect_tcp", side_effect=main.NetworkError("connection failed")),
+            patch("CLI.commands.communication.connect_tcp", side_effect=communication_cmd.NetworkError("connection failed")),
             redirect_stderr(errors),
         ):
             status = main.main()
@@ -289,7 +292,7 @@ class MainTargetFlowTests(unittest.TestCase):
         errors = StringIO()
         with (
             patch("main.parse_args", return_value=args),
-            patch("main.connect_tcp", side_effect=KeyboardInterrupt),
+            patch("CLI.commands.communication.connect_tcp", side_effect=KeyboardInterrupt),
             redirect_stderr(errors),
         ):
             status = main.main()
@@ -298,8 +301,8 @@ class MainTargetFlowTests(unittest.TestCase):
         self.assertIn("communication interrupted", errors.getvalue())
         self.assertNotIn("Traceback", errors.getvalue())
 
-    @patch("main.scan_port")
-    @patch("main.resolve_ipv4", return_value=("203.0.113.10", "203.0.113.11"))
+    @patch("CLI.commands.scan.scan_port")
+    @patch("CLI.commands.scan.resolve_ipv4", return_value=("203.0.113.10", "203.0.113.11"))
     @patch(
         "main.parse_args",
         return_value=Namespace(
@@ -324,9 +327,9 @@ class MainTargetFlowTests(unittest.TestCase):
         )
         self.assertIn("target: example.com", output.getvalue())
 
-    @patch("main.fetch_iana_ports")
-    @patch("main.scan_port")
-    @patch("main.resolve_ipv4", return_value=("192.0.2.1",))
+    @patch("CLI.commands.knowledge.fetch_iana_ports")
+    @patch("CLI.commands.scan.scan_port")
+    @patch("CLI.commands.scan.resolve_ipv4", return_value=("192.0.2.1",))
     @patch(
         "main.parse_args",
         return_value=Namespace(
@@ -354,7 +357,7 @@ class MainTargetFlowTests(unittest.TestCase):
         fetch_iana_ports.assert_not_called()
 
     @patch(
-        "main.fetch_iana_ports",
+        "CLI.commands.knowledge.fetch_iana_ports",
         return_value=(PortEntry(8443, "tcp", "https-alt", "HTTPS alternate"),),
     )
     @patch(
@@ -380,7 +383,7 @@ class MainTargetFlowTests(unittest.TestCase):
         self.assertEqual(records, (PortEntry(8443, "tcp", "https-alt", "HTTPS alternate"),))
         fetch_iana_ports.assert_called_once_with()
 
-    @patch("main.resolve_ipv4", side_effect=socket.gaierror("not found"))
+    @patch("CLI.commands.scan.resolve_ipv4", side_effect=socket.gaierror("not found"))
     @patch(
         "main.parse_args",
         return_value=Namespace(
@@ -392,7 +395,7 @@ class MainTargetFlowTests(unittest.TestCase):
         error_output = StringIO()
         output = StringIO()
         with redirect_stderr(error_output), redirect_stdout(output), patch(
-            "main.scan_port"
+            "CLI.commands.scan.scan_port"
         ) as scan_port:
             status = main.main()
 
@@ -401,8 +404,8 @@ class MainTargetFlowTests(unittest.TestCase):
         self.assertIn("could not resolve missing.example", error_output.getvalue())
         scan_port.assert_not_called()
 
-    @patch("main.scan_port", return_value=ScanResult("192.0.2.1", 443, "tcp", "open"))
-    @patch("main.resolve_ipv4", return_value=("192.0.2.1",))
+    @patch("CLI.commands.scan.scan_port", return_value=ScanResult("192.0.2.1", 443, "tcp", "open"))
+    @patch("CLI.commands.scan.resolve_ipv4", return_value=("192.0.2.1",))
     @patch(
         "main.parse_args",
         return_value=Namespace(
@@ -427,12 +430,12 @@ class MainTargetFlowTests(unittest.TestCase):
         self.assertIn("TCP/443 connect attempted", output.getvalue())
 
     @patch(
-        "main.scan_port",
+        "CLI.commands.scan.scan_port",
         return_value=ScanResult(
             "192.0.2.1", 22, "tcp", "unknown", "connection timed out", reason="timeout"
         ),
     )
-    @patch("main.resolve_ipv4", return_value=("192.0.2.1",))
+    @patch("CLI.commands.scan.resolve_ipv4", return_value=("192.0.2.1",))
     @patch(
         "main.parse_args",
         return_value=Namespace(
@@ -476,9 +479,9 @@ class MainTargetFlowTests(unittest.TestCase):
             calls.append((host, port, timeout))
             return next(prepared)
 
-        with patch("main.ThreadPoolExecutor", RecordingExecutor):
+        with patch("CLI.engine.ThreadPoolExecutor", RecordingExecutor):
             outcomes = list(
-                main._run_probe_jobs(
+                run_probe_jobs(
                     probe,
                     (("192.0.2.1", 80), ("192.0.2.1", 443)),
                     timeout=2.5,
@@ -505,7 +508,7 @@ class MainTargetFlowTests(unittest.TestCase):
             return ScanResult(host, port, "tcp", "open")
 
         outcomes = list(
-            main._run_probe_jobs(
+            run_probe_jobs(
                 probe,
                 (("192.0.2.1", 80), ("192.0.2.1", 443)),
                 timeout=1.0,
@@ -523,11 +526,11 @@ class MainTargetFlowTests(unittest.TestCase):
         succeeded.set_result(ScanResult("192.0.2.1", 443, "tcp", "open"))
         futures = iter((failed, succeeded))
 
-        with patch("main.ThreadPoolExecutor") as executor_type:
+        with patch("CLI.engine.ThreadPoolExecutor") as executor_type:
             executor = executor_type.return_value
             executor.submit.side_effect = lambda *_args: next(futures)
             outcomes = list(
-                main._run_probe_jobs(
+                run_probe_jobs(
                     lambda *_args: None,
                     (("192.0.2.1", 22), ("192.0.2.1", 443)),
                     timeout=1.0,
@@ -539,7 +542,7 @@ class MainTargetFlowTests(unittest.TestCase):
         self.assertIsInstance(outcomes[1][2], ScanResult)
 
     @patch(
-        "main._run_probe_jobs",
+        "CLI.commands.scan.run_probe_jobs",
         return_value=iter(
             (
                 ("192.0.2.1", 22, RuntimeError("worker failure")),
@@ -547,7 +550,7 @@ class MainTargetFlowTests(unittest.TestCase):
             )
         ),
     )
-    @patch("main.resolve_ipv4", return_value=("192.0.2.1",))
+    @patch("CLI.commands.scan.resolve_ipv4", return_value=("192.0.2.1",))
     @patch(
         "main.parse_args",
         return_value=Namespace(
@@ -580,8 +583,8 @@ class MainTargetFlowTests(unittest.TestCase):
                     errors = StringIO()
                     with (
                         patch("main.parse_args", return_value=args),
-                        patch("main.resolve_ipv4", return_value=("192.0.2.1",)),
-                        patch("main._run_probe_jobs") as run_jobs,
+                        patch("CLI.commands.scan.resolve_ipv4", return_value=("192.0.2.1",)),
+                        patch("CLI.commands.scan.run_probe_jobs") as run_jobs,
                         redirect_stdout(StringIO()),
                         redirect_stderr(errors),
                     ):
@@ -616,9 +619,9 @@ class MainTargetFlowTests(unittest.TestCase):
         )
         with (
             patch("main.parse_args", return_value=args),
-            patch("main.resolve_ipv4", return_value=("192.0.2.1",)),
+            patch("CLI.commands.scan.resolve_ipv4", return_value=("192.0.2.1",)),
             patch(
-                "main._run_probe_jobs",
+                "CLI.commands.scan.run_probe_jobs",
                 side_effect=OSError(errno.EACCES, os.strerror(errno.EACCES)),
             ),
             redirect_stdout(StringIO()),
@@ -634,7 +637,7 @@ class MainTargetFlowTests(unittest.TestCase):
             raise OSError(errno.EMFILE, os.strerror(errno.EMFILE))
 
         outcomes = list(
-            main._run_probe_jobs(
+            run_probe_jobs(
                 probe,
                 (("192.0.2.1", 22), ("192.0.2.1", 23)),
                 timeout=1.0,
@@ -655,10 +658,10 @@ class MainTargetFlowTests(unittest.TestCase):
             def shutdown(self, wait=True, cancel_futures=False):
                 return None
 
-        with patch("main.ThreadPoolExecutor", return_value=ExhaustedExecutor()):
+        with patch("CLI.engine.ThreadPoolExecutor", return_value=ExhaustedExecutor()):
             with self.assertRaises(OSError) as raised:
                 list(
-                    main._run_probe_jobs(
+                    run_probe_jobs(
                         lambda *_args: None,
                         (("192.0.2.1", 22),),
                         timeout=1.0,
@@ -677,9 +680,9 @@ class MainTargetFlowTests(unittest.TestCase):
         errors = StringIO()
         with (
             patch("main.parse_args", return_value=args),
-            patch("main.resolve_ipv4", return_value=("192.0.2.1",)),
+            patch("CLI.commands.scan.resolve_ipv4", return_value=("192.0.2.1",)),
             patch(
-                "main.scan_port",
+                "CLI.commands.scan.scan_port",
                 side_effect=OSError(errno.EMFILE, os.strerror(errno.EMFILE)),
             ),
             redirect_stdout(StringIO()),
@@ -702,8 +705,8 @@ class MainTargetFlowTests(unittest.TestCase):
         errors = StringIO()
         with (
             patch("main.parse_args", return_value=args),
-            patch("main.resolve_ipv4", return_value=("192.0.2.1",)),
-            patch("main.ThreadPoolExecutor") as executor_type,
+            patch("CLI.commands.scan.resolve_ipv4", return_value=("192.0.2.1",)),
+            patch("CLI.engine.ThreadPoolExecutor") as executor_type,
             redirect_stdout(StringIO()),
             redirect_stderr(errors),
         ):
@@ -780,7 +783,7 @@ class MainTargetFlowTests(unittest.TestCase):
             "def slow_probe(*_args):\n"
             "    print('probe-started', file=sys.stderr, flush=True)\n"
             "    time.sleep(30)\n"
-            "with patch('main.scan_port', new=slow_probe):\n"
+            "with patch('CLI.commands.scan.scan_port', new=slow_probe):\n"
             "    sys.argv = ['main.py', '127.0.0.1', '-p', '443', "
             "'--timeout', '30', '--concurrency', '1']\n"
             "    raise SystemExit(main.main())\n"
@@ -815,8 +818,8 @@ class MainTargetFlowTests(unittest.TestCase):
         self.assertLess(elapsed, 5.0, f"SIGINT shutdown took {elapsed:.3f}s")
         print(f"SIGINT shutdown measured in {elapsed:.3f}s", file=sys.stderr)
 
-    @patch("main.resolve_ipv4", return_value=("192.0.2.1",))
-    @patch("main._run_probe_jobs", side_effect=KeyboardInterrupt)
+    @patch("CLI.commands.scan.resolve_ipv4", return_value=("192.0.2.1",))
+    @patch("CLI.commands.scan.run_probe_jobs", side_effect=KeyboardInterrupt)
     @patch(
         "main.parse_args",
         return_value=Namespace(
@@ -831,7 +834,7 @@ class MainTargetFlowTests(unittest.TestCase):
         errors = StringIO()
         output = StringIO()
         with (
-            patch("main.os._exit", side_effect=SystemExit(130)) as exit_process,
+            patch("os._exit", side_effect=SystemExit(130)) as exit_process,
             redirect_stdout(output),
             redirect_stderr(errors),
             self.assertRaises(SystemExit) as raised,
@@ -843,7 +846,7 @@ class MainTargetFlowTests(unittest.TestCase):
         self.assertIn("scan interrupted", errors.getvalue())
         self.assertNotIn("Traceback", errors.getvalue())
 
-    @patch("main.resolve_ipv4", return_value=("192.0.2.1",))
+    @patch("CLI.commands.scan.resolve_ipv4", return_value=("192.0.2.1",))
     @patch(
         "main.parse_args",
         return_value=Namespace(
@@ -863,7 +866,7 @@ class MainTargetFlowTests(unittest.TestCase):
         self.assertEqual(status, 2)
         self.assertIn("error: unknown profile 'nonexistent'", errors.getvalue())
 
-    @patch("main.resolve_ipv4", return_value=("192.0.2.1",))
+    @patch("CLI.commands.scan.resolve_ipv4", return_value=("192.0.2.1",))
     @patch(
         "main.parse_args",
         return_value=Namespace(
@@ -884,8 +887,8 @@ class MainTargetFlowTests(unittest.TestCase):
         self.assertIn("error: profile 'database' has no ports for udp", errors.getvalue())
 
     @patch(
-        "main.fetch_iana_ports",
-        side_effect=main.KnowledgeSourceError("download failed"),
+        "CLI.commands.knowledge.fetch_iana_ports",
+        side_effect=knowledge_cmd.KnowledgeSourceError("download failed"),
     )
     @patch(
         "main.parse_args",
@@ -908,12 +911,12 @@ class MainTargetFlowTests(unittest.TestCase):
     def test_probe_jobs_handles_none_or_negative_concurrency_safely(self):
         f = Future()
         f.set_result(ScanResult("192.0.2.1", 80, "tcp", "open"))
-        with patch("main.ThreadPoolExecutor") as executor_type:
+        with patch("CLI.engine.ThreadPoolExecutor") as executor_type:
             executor = executor_type.return_value
             executor.submit.return_value = f
             for invalid_concurrency in (None, 0, -5):
                 outcomes = list(
-                    main._run_probe_jobs(
+                    run_probe_jobs(
                         lambda *_args: None,
                         (("192.0.2.1", 80),),
                         timeout=1.0,

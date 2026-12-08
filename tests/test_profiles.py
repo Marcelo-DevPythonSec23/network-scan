@@ -12,6 +12,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import main
+from CLI.commands import profiles as profiles_cmd
 from CLI.parser import parse_args
 from knowledge.database import KnowledgeDatabase, builtin_profile_names
 from knowledge.models import PortEntry
@@ -375,7 +376,7 @@ class ProfileCommandTests(unittest.TestCase):
             with (
                 patch.object(main, "parse_args", return_value=self._args("list")),
                 patch.object(
-                    main, "KnowledgeDatabase", side_effect=sqlite3.Error("boom")
+                    profiles_cmd, "KnowledgeDatabase", side_effect=sqlite3.Error("boom")
                 ),
                 redirect_stdout(StringIO()),
                 redirect_stderr(StringIO()) as stderr,
