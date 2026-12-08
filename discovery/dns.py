@@ -23,7 +23,7 @@ def resolve_ipv4(target: str) -> tuple[str, ...]:
         type=socket.SOCK_STREAM,
     )
     # Keep resolver order, but avoid scanning duplicate addresses repeatedly.
-    addresses = tuple(dict.fromkeys(record[4][0] for record in records))
+    addresses = tuple(dict.fromkeys(str(record[4][0]) for record in records))
     if not addresses:
         raise socket.gaierror(f"no IPv4 addresses found for {target}")
     return addresses
