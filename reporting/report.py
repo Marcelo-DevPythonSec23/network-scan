@@ -56,7 +56,7 @@ class TechnicalReport:
         ports_probed: int,
         findings_count: int,
         vulnerabilities_count: int,
-        status: str = "completed",
+        status: Literal["completed", "failed", "interrupted"] = "completed",
         error_message: str | None = None,
     ) -> None:
         from datetime import datetime, timezone

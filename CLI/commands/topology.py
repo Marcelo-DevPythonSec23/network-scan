@@ -17,9 +17,9 @@ from CLI.engine import (
     FILE_DESCRIPTOR_ERROR,
     run_host_jobs,
     run_ordered_jobs,
-    safe_terminal_text,
 )
 from discovery.dns import resolve_ipv4
+from discovery.hosts import HostResult
 from discovery.result import ScanResult
 from discovery.tcp import scan_port
 from fingerprint.OS import OSFingerprint
@@ -27,8 +27,6 @@ from fingerprint.os_fingerprint import assess_os
 from fingerprint.service import ServiceIdentification, identify_service
 from knowledge.database import KnowledgeDatabase
 from knowledge.repository import PortRepository
-from models.asset import Asset
-from models.relationship import Relationship
 from topology.collector import (
     collect_from_discovery,
     collect_from_os_fingerprint,
@@ -89,7 +87,7 @@ def run_topology(args: argparse.Namespace) -> int:
     # Os resultados da descoberta são reutilizados pelas etapas seguintes:
     # executar run_host_jobs uma segunda vez duplicaria todos os probes TCP
     # sobre os mesmos alvos e portas (EVO-015 Etapa II).
-    host_results: list[tuple[str, object]] = []
+    host_results: list[tuple[str, HostResult | Exception]] = []
     try:
         for host, outcome in run_host_jobs(
             addresses, tuple(ports), args.timeout, args.concurrency
@@ -149,14 +147,14 @@ def run_topology(args: argparse.Namespace) -> int:
         ]
         service_identifications: list[tuple[str, int, ServiceIdentification]] = []
         try:
-            for job, outcome in run_ordered_jobs(
+            for service_job, service_outcome in run_ordered_jobs(
                 lambda item: identify_service(item[0], item[1], args.timeout),
                 service_jobs,
                 args.concurrency,
             ):
-                host, port = job
-                if isinstance(outcome, Exception):
-                    if isinstance(outcome, OSError) and outcome.errno in {
+                host, port = service_job
+                if isinstance(service_outcome, Exception):
+                    if isinstance(service_outcome, OSError) and service_outcome.errno in {
                         errno.EMFILE,
                         errno.ENFILE,
                     }:
@@ -165,7 +163,7 @@ def run_topology(args: argparse.Namespace) -> int:
                         return 1
                     worker_failed = True
                     continue
-                service_identifications.append((host, port, outcome))
+                service_identifications.append((host, port, service_outcome))
         except OSError as exc:
             if exc.errno not in {errno.EMFILE, errno.ENFILE}:
                 raise

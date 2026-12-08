@@ -8,7 +8,7 @@ from fingerprint.service import ServiceEvidence
 from fingerprint.http import HttpObservation
 from fingerprint.http import HttpEvidence
 from fingerprint.http import TlsObservation
-from assessment.finding import Finding, FindingSeverity, FindingConfidence
+from assessment.finding import Finding
 from assessment.security import (
     check_unencrypted_protocol,
     check_service_on_non_standard_port,

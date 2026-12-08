@@ -7,7 +7,7 @@ esses metadados antes de executar o módulo.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Literal
 
 

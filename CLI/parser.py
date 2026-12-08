@@ -569,7 +569,7 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
         help="filter plugins by category",
     )
 
-    plugin_categories = plugin_cmd.add_parser(
+    plugin_cmd.add_parser(
         "categories",
         help="list plugin categories",
     )

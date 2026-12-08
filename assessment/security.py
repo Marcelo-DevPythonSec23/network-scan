@@ -160,7 +160,7 @@ def check_service_on_non_standard_port(
                 ),
                 limitations=(
                     "A identificação do serviço se baseia em banner; a porta não "
-                    "padrão pode ser uma escolha legítima de arquitetura."
+                    "padrão pode ser uma escolha legítima de arquitetura.",
                 ),
             )
     return None
@@ -204,7 +204,7 @@ def check_unidentified_open_port(
         ).format(port=port),
         limitations=(
             "A ausência de banner não prova que a porta esteja inativa nem que "
-            "haja um serviço vulnerável."
+            "haja um serviço vulnerável.",
         ),
     )
 
@@ -249,7 +249,7 @@ def check_https_without_validation(
         ),
         limitations=(
             "O scanner não valida cadeias de certificados TLS por design; este "
-            "achado é um lembrete, não uma detecção de certificado inválido."
+            "achado é um lembrete, não uma detecção de certificado inválido.",
         ),
     )
 
@@ -293,7 +293,7 @@ def check_old_ssh_version(
                     ),
                     limitations=(
                         "O banner pode ser forçado ou personalizado; não confirma "
-                        "a versão real do software instalado."
+                        "a versão real do software instalado.",
                     ),
                 )
     return None
@@ -313,8 +313,8 @@ def assess_security(
 
     # Índice de serviços por (target, port).
     services_by_target_port: dict[tuple[str, int], ServiceIdentification] = {}
-    for address, port, identification in service_results:
-        services_by_target_port[(address, port)] = identification
+    for address, port, service_id in service_results:
+        services_by_target_port[(address, port)] = service_id
 
     # Índice de HTTP por (target, port).
     http_by_target_port: dict[tuple[str, int], HttpObservation] = {}

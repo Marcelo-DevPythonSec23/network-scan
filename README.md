@@ -1,5 +1,9 @@
 # Network Scanner
 
+[![CI](https://github.com/Marcelo-DevPythonSec23/network-scan/actions/workflows/ci.yml/badge.svg)](https://github.com/Marcelo-DevPythonSec23/network-scan/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
+[![Tests](https://img.shields.io/badge/tests-498%20passing-brightgreen.svg)](#testes)
+
 Ferramenta experimental em Python para reconhecimento, análise e avaliação de
 segurança de redes. Desenvolvida inteiramente com a biblioteca padrão (stdlib),
 sem dependências externas. Oferece, em uma única CLI, funcionalidades que
@@ -11,14 +15,40 @@ relatórios técnicos.
 
 Use somente em hosts e redes para os quais você tenha autorização explícita.
 
+## Índice
+
+- [Estado atual](#estado-atual)
+- [Requisitos e instalação](#requisitos-e-instalação)
+- [Uso](#uso)
+- [Descoberta de hosts](#descoberta-de-hosts)
+- [Perfis e registros locais](#perfis-e-registros-locais)
+- [Identificação de serviços](#identificação-de-serviços)
+- [Observações HTTP/HTTPS](#observações-httphttps)
+- [Saída estruturada](#saída-estruturada)
+- [Topologia e inventário](#topologia-e-inventário)
+- [Avaliação de segurança](#avaliação-de-segurança)
+- [Avaliação de vulnerabilidades](#avaliação-de-vulnerabilidades)
+- [Relatório técnico e inventário de ativos](#relatório-técnico-e-inventário-de-ativos)
+- [Sistema de scripts e plugins](#sistema-de-scripts-e-plugins)
+- [Captura e análise de tráfego](#captura-e-análise-de-tráfego)
+- [Comunicação de rede](#comunicação-de-rede)
+- [Arquitetura atual](#arquitetura-atual)
+- [Interpretação e limitações](#interpretação-e-limitações)
+- [Integração com GitHub MCP](#integração-com-github-mcp)
+- [Inteligência de vulnerabilidades](#inteligência-de-vulnerabilidades)
+- [Testes](#testes)
+- [Roadmap](#roadmap)
+
 ## Estado atual
 
-- **487 testes automatizados** passando (suite `unittest` completa).
+- **498 testes automatizados** passando (suite `unittest` completa, dividida em
+  `tests/unit` e `tests/integration`).
 - **13 comandos CLI**: `scan`, `discover`, `services`, `http`, `topology`,
   `security`, `plugins`, `traffic`, `vuln`, `cve`, `report`, `profiles`,
   `knowledge`, mais comunicação (`connect`, `listen`, `udp-connect`,
   `udp-listen`).
-- **Saída estruturada**: `--format json|csv` em todos os comandos de observação.
+- **Saída estruturada**: `--format json|csv` nos comandos de observação; a
+  matriz real de suporte está em [Saída estruturada](#saída-estruturada).
 - Banner ASCII próprio exibido em azul no terminal; saídas redirecionadas ficam
   sem códigos ANSI.
 - Entrada pela linha de comando com validação de IPv4/hostname, porta e timeout.
@@ -70,14 +100,6 @@ Use somente em hosts e redes para os quais você tenha autorização explícita.
 O scan de portas continua aceitando um único alvo (resolvido para um ou mais
 endereços IPv4). Não há scan de portas sobre um bloco CIDR, nem captura de
 tráfego em tempo real sem privilégios de root.
-
-## Requisitos e instalação
-
-Requer Python 3.10 ou mais recente. O projeto usa apenas a biblioteca padrão;
-não há dependências externas para instalar.
-
-Clone ou baixe o projeto e execute os comandos a partir da pasta que contém
-`main.py`.
 
 ## Requisitos e instalação
 
@@ -348,38 +370,278 @@ stderr, e caracteres de controle são escapados na saída.
 
 ## Saída estruturada
 
-Os comandos `scan`, `discover`, `services` e `http` aceitam `--format`:
+`--format` aceita `text` (padrão), `json` e `csv`. A tabela abaixo reflete a
+implementação atual; comandos fora dela têm apenas saída textual.
+
+| Comando | `text` | `json` | `csv` |
+|---|---|---|---|
+| `scan` (padrão, sem subcomando) | sim | sim | sim |
+| `discover` | sim | sim | sim |
+| `services` | sim | sim | sim |
+| `http` | sim | sim | sim |
+| `topology` | sim | sim | sim |
+| `security` | sim | sim | sim |
+| `vuln` | sim | sim | sim |
+| `report generate` | sim | sim | sim |
+| `report inventory` | sim | sim | sim |
+| `cve list` / `show` / `search` / `stats` | sim | sim | sim |
+| `traffic read` / `stats` | sim | sim | sim |
+| `plugins list` / `categories` / `run` | sim | sim | não¹ |
+
+¹ `plugins` aceita `--format csv` no parser, mas o handler hoje implementa
+apenas `json`; com `csv` a saída permanece textual. Isso é uma inconsistência
+conhecida, documentada em vez de mascarada.
+
+Apenas texto: `profiles`, `knowledge`, `connect`, `listen`, `udp-connect`,
+`udp-listen`, `traffic live` e `--update-knowledge`.
 
 ```bash
 python3 main.py 192.168.1.10 -p 443 --format json
 python3 main.py discover 192.0.2.0/24 --ports 443 --format csv > hosts.csv
 python3 main.py services 192.168.1.10 --ports 22,80 --format json | jq .
 python3 main.py http example.com --scheme https --format json
+python3 main.py cve list --format csv > cves.csv
 ```
 
-| Formato | Comportamento |
-|---|---|
-| `text` | Padrão. Saída legível no terminal, com escape de caracteres de controle. |
-| `json` | Um único array JSON em stdout, preservando números, `null`, listas e texto Unicode. |
-| `csv` | Cabeçalho e linhas em stdout; valores aninhados (evidências, cabeçalhos HTTP e TLS) são achatados em uma célula. |
+### Contrato comum
 
-Regras comuns:
-
-- Em `json`/`csv`, stdout contém apenas o documento; banner, resumos e erros vão
-  para stderr. Assim o resultado pode ser redirecionado ou lido por `jq` sem
-  limpeza.
-- Os campos mantêm os nomes do modelo: `host`, `port`, `protocol`, `state`,
-  `reason`, `detail`, `target` no scan; `host`, `state`, `port`, `evidence` em
-  `discover`; serviço, confiança, evidências e limitações em `services`;
-  status, cabeçalhos, TLS, evidências e limitações em `http`.
-- Em `discover`, a saída estruturada inclui também hosts `unresponsive`; no
-  texto eles só aparecem com `-v`. O estado continua sendo uma observação, não
-  um veredito de que o host esteja desligado.
+- Em `json`/`csv`, **stdout contém apenas o documento**. Banner, resumos e
+  erros vão para stderr, então a saída pode ser redirecionada ou lida por `jq`
+  sem limpeza.
+- `json` é um único documento (array ou objeto) em UTF-8, preservando números,
+  booleanos, `null`, listas e texto. Valores ausentes são `null`, nunca a string
+  `"None"`.
+- `csv` sempre imprime o cabeçalho. Valores nulos viram célula vazia. Listas e
+  objetos aninhados (evidências, cabeçalhos, TLS) são achatados em uma única
+  célula `campo=valor; ...`.
+- Códigos de retorno independem do formato: `0` sucesso, `1` falha parcial de
+  execução/probe, `2` erro de configuração (alvo, perfil, argumento).
 - Células CSV que começariam com `=`, `+`, `-`, `@`, tabulação ou retorno de
   carro recebem um apóstrofo inicial para não serem interpretadas como fórmula
   por planilhas. O JSON mantém o valor original.
+- `-v/--verbose` afeta apenas `text`; `json`/`csv` têm esquema fixo.
 - `--os-fingerprint` e `--update-knowledge` continuam exclusivos de
-  `--format text`, porque não produzem um documento estruturado.
+  `--format text`, porque não produzem documento estruturado.
+
+### Esquemas e exemplos
+
+**`scan`** — um array; um objeto por porta.
+
+| Campo | Tipo | Observação |
+|---|---|---|
+| `host` | string | endereço efetivamente sondado |
+| `port` | int | porta |
+| `protocol` | string | `tcp` ou `udp` |
+| `state` | string | `open`, `closed` ou `unknown` |
+| `reason` | string \| null | motivo curto do estado |
+| `detail` | string \| null | detalhe opcional do probe |
+| `target` | string | alvo como informado pelo usuário |
+
+```json
+[
+  {
+    "host": "127.0.0.1",
+    "port": 22,
+    "protocol": "tcp",
+    "state": "closed",
+    "reason": null,
+    "detail": null,
+    "target": "127.0.0.1"
+  }
+]
+```
+
+**`discover`** — um objeto por host, incluindo `unresponsive`.
+
+| Campo | Tipo |
+|---|---|
+| `host` | string |
+| `state` | `up` \| `unresponsive` |
+| `port` | int \| null |
+| `evidence` | string |
+
+```json
+[
+  {
+    "host": "192.0.2.1",
+    "state": "unresponsive",
+    "port": null,
+    "evidence": "no reachability signal from TCP ports 22; last observation: TCP/22 timeout"
+  }
+]
+```
+
+**`services`** — um objeto por porta.
+
+| Campo | Tipo | Observação |
+|---|---|---|
+| `host` | string | |
+| `port` | int | |
+| `protocol` | string | `tcp` |
+| `state` | string | `identified`, `unidentified` ou `unreachable` |
+| `service` | string \| null | só quando identificado |
+| `confidence` | string \| null | `low`, `medium`, `high` |
+| `evidence` | array de `{method, observation}` | observações passivas |
+| `limitations` | array de string | limites da inferência |
+
+```json
+[
+  {
+    "host": "127.0.0.1",
+    "port": 22,
+    "protocol": "tcp",
+    "state": "unreachable",
+    "service": null,
+    "confidence": null,
+    "evidence": [
+      {"method": "tcp_connect", "observation": "connection refused (RST)"}
+    ],
+    "limitations": [
+      "passive banner only: no application request was sent",
+      "a missing or unrecognized banner does not prove the port is unused"
+    ]
+  }
+]
+```
+
+**`http`** — um objeto por porta.
+
+| Campo | Tipo |
+|---|---|
+| `host` | string |
+| `port` | int |
+| `scheme` | `http` \| `https` |
+| `state` | `observed` \| `unreachable` \| `error` |
+| `status_code` | int \| null |
+| `reason` | string \| null |
+| `headers` | array de `{name, value}` |
+| `tls` | objeto \| null |
+| `evidence` | array de `{method, observation}` |
+| `limitations` | array de string |
+
+```json
+[
+  {
+    "host": "127.0.0.1",
+    "port": 22,
+    "scheme": "http",
+    "state": "unreachable",
+    "status_code": null,
+    "reason": null,
+    "headers": [],
+    "tls": null,
+    "evidence": [
+      {"method": "tcp_connect", "observation": "connection refused (RST)"}
+    ],
+    "limitations": ["redirects are not followed", "response body is not read (HEAD request)"]
+  }
+]
+```
+
+**`topology`** — um objeto com `assets` e `relationships`.
+
+- `assets[]`: `asset_id`, `address`, `hostname`, `os_family`, `os_name`,
+  `os_confidence`, `first_seen`, `last_seen`, `tags[]`.
+- `relationships[]`: `relationship_id`, `source_asset_id`, `target_asset_id`,
+  `type`, `evidence`, `method`, `confidence`, `first_seen`, `last_seen`.
+
+```json
+{
+  "assets": [
+    {
+      "asset_id": "host:127.0.0.1",
+      "address": "127.0.0.1",
+      "hostname": null,
+      "os_family": null,
+      "os_name": null,
+      "os_confidence": null,
+      "first_seen": "2026-12-08T17:12:50.976252+00:00",
+      "last_seen": "2026-12-08T17:12:50.976264+00:00",
+      "tags": []
+    }
+  ],
+  "relationships": []
+}
+```
+
+**`security`** — um array de achados (vazio quando não há).
+
+| Campo | Tipo |
+|---|---|
+| `finding_id` | string |
+| `target` | string |
+| `port` | int |
+| `protocol` | string |
+| `check_id` | string |
+| `title` | string |
+| `description` | string |
+| `severity` | string |
+| `confidence` | string |
+| `evidence` | string |
+| `recommendation` | string |
+| `timestamp` | string |
+| `limitations` | array de string |
+
+**`vuln`** — um array de correspondências do catálogo de `vuln.checks` (vazio
+quando não há), com os campos abaixo. Este comando usa o catálogo local de
+verificações; a inteligência de CVEs por evidência fica no comando `cve`.
+
+| Campo | Tipo |
+|---|---|
+| `vuln_id` | string |
+| `cve_id` | string |
+| `target` | string |
+| `port` | int |
+| `protocol` | string |
+| `title` | string |
+| `description` | string |
+| `severity` | string |
+| `confidence` | string |
+| `evidence` | string |
+| `recommendation` | string |
+| `references` | array de string |
+| `timestamp` | string |
+
+**`cve list` / `search`** — array de registros.
+
+| Campo | Tipo |
+|---|---|
+| `cve_id` | string |
+| `name` | string |
+| `severity` | string |
+| `product` | string |
+| `vendor` | string |
+| `categories` | array de string |
+| `year` | string |
+| `verification_status` | string |
+
+`cve show` devolve um único objeto com o registro completo (incluindo faixas de
+versão, referências e metadados). `cve stats` devolve um objeto com contagens:
+
+```json
+{
+  "total": 4,
+  "by_severity": {"high": 4},
+  "by_category": {"DNS": 1, "SSH": 1},
+  "by_protocol": {},
+  "by_vendor": {"Microsoft": 1, "OpenSSH": 1},
+  "by_year": {"2024": 2},
+  "known_exploited": 0,
+  "outdated_records": 0,
+  "insufficient_data": 0
+}
+```
+
+**`report`** — `report inventory --format json` imprime
+`{assets[], executions[], observations[]}` (cada ativo traz `services[]` e
+`open_ports[]`). `report generate --format json` imprime `report_id`, `title`,
+`generated_at`, `summary` (contagens por severidade) e `inventory` (mesmo
+objeto do inventário). Com `--format csv`, os mesmos dados são achatados em
+linhas.
+
+**`traffic`** — `traffic read --format json` imprime um array de pacotes
+decodificados; `traffic stats --format json` imprime um objeto de contagens por
+protocolo/host/porta. `csv` achata os mesmos campos em colunas.
 
 ## Topologia e inventário
 
@@ -732,9 +994,24 @@ internet. Somente `--update-knowledge` acessa a fonte externa.
 ## Arquitetura atual
 
 ```text
+main.py             ponto de entrada: logging, banner e dispatch dos comandos
 CLI/parser.py       argumentos e validação de target/opções
+CLI/engine.py       primitivas compartilhadas (concorrência, escape, erros de fd)
 CLI/output.py       serialização de resultados em JSON e CSV
-main.py             coordena scan, comunicação e apresentação
+CLI/commands/       um handler por comando (run_<comando>)
+  scan.py           varredura TCP/UDP (comando padrão)
+  discovery.py      comando discover
+  services.py       comando services
+  http.py           comando http
+  topology.py       comando topology
+  security.py       comando security
+  plugins.py        comando plugins
+  traffic.py        comando traffic
+  vulnerability.py  comandos vuln e cve
+  reports.py        comando report
+  profiles.py       comando profiles
+  knowledge.py      comando knowledge e atualização IANA
+  communication.py  comandos connect/listen/udp-connect/udp-listen
 network/__init__.py pacote isolado para comunicação TCP/UDP
 discovery/dns.py    resolução do target para IPv4
 discovery/result.py formato compartilhado ScanResult
@@ -760,6 +1037,12 @@ knowledge/models.py modelo de entrada da base
 knowledge/profiles.json perfis locais usados na seleção de portas
 ```
 
+O `main.py` apenas inicializa logging, imprime o banner (em stderr quando a
+saída é estruturada) e encaminha cada comando ao handler correspondente em
+`CLI/commands/`. Nenhum fluxo específico de comando permanece no ponto de
+entrada. `CLI/engine.py` concentra as primitivas usadas por vários handlers,
+evitando duplicação de código de concorrência e de tratamento de erro.
+
 Fluxo dos dados:
 
 ```text
@@ -776,13 +1059,15 @@ services:    CLI services → resolução IPv4 → ThreadPoolExecutor → conex�
 http:        CLI http → resolução IPv4 → ThreadPoolExecutor → conexão (TLS
              opcional) → HEAD → leitura do cabeçalho → HttpObservation
              → terminal/render_rows
+topology:    CLI topology → descoberta única → reutiliza os resultados para
+             scan/services/SO → grafo de ativos e relações → terminal/JSON/CSV
 communication: CLI command → network client/listener → NetworkSession
                → interactive byte bridge → stdout/stderr
 ```
 
 Os módulos de discovery e fingerprint não imprimem resultados. A serialização
-estruturada fica em `CLI/output.py`, que recebe os modelos e devolve texto; o
-orquestrador decide quando imprimir e mantém resumos/erros em stderr.
+estruturada fica em `CLI/output.py`, que recebe os modelos e devolve texto; cada
+handler decide quando imprimir e mantém resumos/erros em stderr.
 
 ## Interpretação e limitações
 
@@ -946,12 +1231,55 @@ um backport da distribuição. A confirmação exige inventário autenticado.
 
 ## Testes
 
-Os testes automatizados usam `unittest`. Testes unitários simulam sockets; testes
-de integração usam somente loopback (`127.0.0.1`), sem hosts externos:
+A suíte automatizada usa `unittest` e está dividida em dois pacotes:
+
+```text
+tests/
+  unit/          regras puras e fluxos com sockets/SQLite simulados
+  integration/   sockets, SQLite, arquivos e servidores reais em loopback
+```
+
+`tests/unit` não faz I/O real de rede, arquivo ou banco. `tests/integration`
+exercita os componentes de verdade, mas apenas contra `127.0.0.1`/`::1`,
+`TEST-NET` e bancos temporários — nunca hosts externos.
 
 ```bash
-python3 -m unittest discover -s tests
+# suíte completa (498 testes)
+python3 -m unittest discover -s tests -t .
+
+# apenas unitários (171 testes, ~0,2 s)
+python3 -m unittest discover -s tests/unit -t tests/unit
+
+# apenas integração (327 testes)
+python3 -m unittest discover -s tests/integration -t tests/integration
 ```
+
+### Cobertura e qualidade
+
+```bash
+# cobertura de branches (total medido: 73%)
+coverage run -m unittest discover -s tests -t .
+coverage report
+
+# lint (Ruff, regras de correção E4/E7/E9/F)
+ruff check .
+
+# type checking (mypy, Python 3.10)
+mypy
+```
+
+A configuração de Ruff, mypy e coverage fica em `pyproject.toml`. A pipeline
+`.github/workflows/ci.yml` executa, em Python 3.10–3.13: `compileall`, Ruff,
+mypy, testes unitários, testes de integração e cobertura (`coverage.xml`
+publicado como artifact). Nenhuma ferramenta de desenvolvimento é dependência
+de runtime.
+
+Cobertura por área (medida localmente, branch coverage): `CLI/output.py` 100%,
+`discovery/tcp.py` 100%, `fingerprint/OS.py` 100%, `CLI/parser.py` 96%,
+`CLI/engine.py` 91%, `assessment/security.py` 91%, `topology/graph.py` 90%.
+Handlers com I/O de rede mais pesado (`reports.py`, `traffic.py`,
+`security.py`, `plugins.py`) têm cobertura menor e estão listados no relatório
+como prioridade de evolução.
 
 Eles cobrem validação de IPv4/hostname, concorrência, parsing dos comandos de
 comunicação, sessões TCP/UDP e trocas locais em loopback; resolução simulada
@@ -970,7 +1298,10 @@ SNI por hostname, limite de leitura, escape de caracteres de controle e um
 servidor HTTP real em loopback (incluindo redirecionamento não seguido). Os
 testes de saída estruturada cobrem tipos nativos do JSON, achatamento de
 evidências/cabeçalhos/TLS no CSV, escape de fórmulas, banner fora do stdout e
-os fluxos JSON/CSV de `scan`, `discover`, `services` e `http`.
+os fluxos JSON/CSV de `scan`, `discover`, `services` e `http`. O teste de
+dispatch confirma o mapeamento de cada comando ao seu handler, a preservação do
+código de retorno e o destino do banner (stdout em texto, stderr em
+JSON/CSV).
 Os testes de inteligência de vulnerabilidades cobrem schema e migração, semeadura idempotente, modelos inválidos, paginação, filtros combinados, segurança contra SQL injection, ausência de invenção de números em base vazia, os cinco estados do motor de avaliação (incluindo banner remoto → `POSSIBLE` e porta isolada → `INCONCLUSIVE`), a CLI `cve` em texto/JSON/CSV, CVE inexistente, argumentos inválidos e códigos de retorno.
 Nenhum teste depende da Internet. Uma checagem manual complementar pode usar um host de laboratório autorizado com
 uma porta TCP conhecida como aberta e outra fechada, além de probes UDP com e

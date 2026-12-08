@@ -2,7 +2,7 @@
 
 Movido do antigo ``main.py`` monolítico; contrato e saida preservados.
 """
-from CLI.output import HOST_FIELDS
+from CLI.output import HOST_FIELDS, OutputFormat
 import argparse
 import errno
 from discovery.hosts import expand_target
@@ -13,8 +13,6 @@ import socket
 import sys
 from CLI.engine import FILE_DESCRIPTOR_ERROR
 from CLI.engine import run_host_jobs
-from CLI.engine import run_ordered_jobs
-from CLI.engine import run_probe_jobs
 from CLI.engine import safe_terminal_text
 
 
@@ -43,7 +41,7 @@ def run_discovery(args: argparse.Namespace) -> int:
 
     up_hosts = 0
     worker_failed = False
-    output_format = getattr(args, "format", "text")
+    output_format: OutputFormat = getattr(args, "format", "text")
     rows: list[dict[str, object]] | None = [] if output_format != "text" else None
     try:
         for host, outcome in run_host_jobs(

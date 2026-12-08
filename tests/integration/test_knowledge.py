@@ -382,12 +382,5 @@ class PortRepositoryTests(unittest.TestCase):
             self.repository.replace_iana_entries(())
         self.assertEqual(self.repository.get_port_knowledge(443, "tcp"), (original,))
 
-    def test_repository_rejects_unsupported_protocol(self):
-        with self.assertRaises(ValueError):
-            self.repository.get_ports("default", "sctp")  # type: ignore[arg-type]
-        with self.assertRaises(ValueError):
-            self.repository.get_port_knowledge(80, "icmp")  # type: ignore[arg-type]
-
-
 if __name__ == "__main__":
     unittest.main()

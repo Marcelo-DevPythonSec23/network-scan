@@ -3,14 +3,10 @@
 import unittest
 
 from discovery.result import ScanResult
-from fingerprint.service import ServiceIdentification
-from fingerprint.service import ServiceEvidence
 from fingerprint.http import HttpObservation
 from fingerprint.http import HttpEvidence
 from fingerprint.http import TlsObservation
-from fingerprint.OS import OSFingerprint
-from fingerprint.OS import OSEvidence
-from vuln.vulnerability import Vulnerability, VulnSeverity, VulnConfidence
+from vuln.vulnerability import Vulnerability
 from vuln.checks import (
     check_outdated_ssh,
     check_obsolete_tls,

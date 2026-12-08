@@ -291,8 +291,8 @@ def assess_vulnerabilities(
 
     # Índice de serviços por (target, port).
     services_by_target_port: dict[tuple[str, int], ServiceIdentification] = {}
-    for address, port, identification in service_results:
-        services_by_target_port[(address, port)] = identification
+    for address, port, service_id in service_results:
+        services_by_target_port[(address, port)] = service_id
 
     # Índice de HTTP por (target, port).
     http_by_target_port: dict[tuple[str, int], HttpObservation] = {}

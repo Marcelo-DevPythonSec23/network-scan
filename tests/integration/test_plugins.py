@@ -10,7 +10,6 @@ from plugins.engine import (
     PluginExecutionError,
     PluginPermissionError,
 )
-from plugins.categories import CATEGORIES, get_category
 
 
 class PluginParameterTests(unittest.TestCase):
@@ -256,8 +255,6 @@ class PluginLoadFailureTests(unittest.TestCase):
         (pathlib / f"{name}.py").write_text(content, encoding="utf-8")
 
     def test_failed_plugin_does_not_block_others_and_is_logged(self):
-        import logging
-        import pathlib
         import tempfile
 
         from plugins.registry import PluginRegistry

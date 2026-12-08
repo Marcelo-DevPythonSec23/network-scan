@@ -48,7 +48,9 @@ class BannerTimeout(TimeoutError):
 # Banner signatures ordered from most to least specific. ``high`` confidence
 # means the marker is protocol-specific; ``medium`` means a greeting that
 # strongly suggests a family but could be emulated by another server.
-_RULES = (
+_RULES: tuple[
+    tuple[re.Pattern[str], str, ServiceConfidence, str], ...
+] = (
     (re.compile(r"^SSH-\d+(?:\.\d+)?-"), "ssh", "high", "SSH identification string"),
     (
         re.compile(r"^220[\s-].*(?:SMTP|ESMTP)", re.IGNORECASE),

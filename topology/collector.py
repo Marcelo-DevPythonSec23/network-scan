@@ -155,7 +155,7 @@ def collect_from_os_fingerprint(
 
 def collect_all(
     graph: TopologyGraph | None = None,
-    **collections: object,
+    **collections,
 ) -> TopologyGraph:
     """Constrói um grafo a partir de coleções nomeadas de resultados.
 

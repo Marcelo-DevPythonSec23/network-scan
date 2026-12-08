@@ -29,7 +29,7 @@ class PluginCategoryDef:
     max_timeout: float = 300.0
 
 
-CATEGORIES: dict[PluginCategory, PluginCategoryDef] = {
+CATEGORIES: dict[str, PluginCategoryDef] = {
     "discovery": PluginCategoryDef(
         name="discovery",
         title="Descoberta",
@@ -103,7 +103,7 @@ CATEGORIES: dict[PluginCategory, PluginCategoryDef] = {
 }
 
 
-def get_category(name: PluginCategory) -> PluginCategoryDef:
+def get_category(name: PluginCategory) -> PluginCategoryDef | None:
     """Retorna a definição de uma categoria, ou None se não existir."""
     return CATEGORIES.get(name)
 

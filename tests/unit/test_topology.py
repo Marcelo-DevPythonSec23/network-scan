@@ -1,7 +1,6 @@
 """Tests for topology graph and collector."""
 
 import unittest
-from unittest.mock import patch
 
 from models.asset import Asset
 from models.relationship import Relationship

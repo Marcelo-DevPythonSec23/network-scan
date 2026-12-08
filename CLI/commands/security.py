@@ -132,7 +132,7 @@ def run_security(args: argparse.Namespace) -> int:
         http_ports = [80, 443]
         http_jobs = [(address, port) for address in addresses for port in http_ports]
         try:
-            for job, outcome in run_ordered_jobs(
+            for http_job, http_outcome in run_ordered_jobs(
                 lambda item: observe_http(
                     item[0],
                     item[1],
@@ -143,9 +143,9 @@ def run_security(args: argparse.Namespace) -> int:
                 http_jobs,
                 args.concurrency,
             ):
-                address, port = job
-                if isinstance(outcome, Exception):
-                    if isinstance(outcome, OSError) and outcome.errno in {
+                address, port = http_job
+                if isinstance(http_outcome, Exception):
+                    if isinstance(http_outcome, OSError) and http_outcome.errno in {
                         errno.EMFILE,
                         errno.ENFILE,
                     }:
@@ -154,7 +154,7 @@ def run_security(args: argparse.Namespace) -> int:
                         return 1
                     worker_failed = True
                     continue
-                http_results.append((address, port, outcome))
+                http_results.append((address, port, http_outcome))
         except OSError as exc:
             if exc.errno not in {errno.EMFILE, errno.ENFILE}:
                 raise
@@ -220,7 +220,6 @@ def run_security(args: argparse.Namespace) -> int:
 
 
 def _findings_to_json(findings: list[Finding]) -> str:
-    import json
 
     data = [
         {

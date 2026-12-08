@@ -284,7 +284,7 @@ def build_topology_from_scan_results(
         )
 
     # --- Fingerprint de SO ---------------------------------------------
-    for address, status, family, name, confidence, evidence_items in os_results:
+    for address, os_status, os_family, os_name, os_confidence, os_items in os_results:
         asset_id = f"host:{address}"
         if asset_id not in graph._assets:
             graph.add_asset(
@@ -298,22 +298,22 @@ def build_topology_from_scan_results(
                 asset_id=asset_id,
                 address=address,
                 hostname=current.hostname if current else None,
-                os_family=family,
-                os_name=name,
-                os_confidence=confidence,
+                os_family=os_family,
+                os_name=os_name,
+                os_confidence=os_confidence,
             )
         )
-        ev = "; ".join(f"{m}: {o}" for m, o in evidence_items)
-        if status != "unknown":
+        ev = "; ".join(f"{m}: {o}" for m, o in os_items)
+        if os_status != "unknown":
             graph.add_relationship(
                 Relationship(
                     relationship_id=f"rel:{asset_id}:os-fingerprint",
                     source_asset_id=asset_id,
-                    target_asset_id=f"os:{family or 'unknown'}",
+                    target_asset_id=f"os:{os_family or 'unknown'}",
                     type="shares-os",
-                    evidence=ev or f"TCP fingerprint {status}",
+                    evidence=ev or f"TCP fingerprint {os_status}",
                     method="passive-tcp-banner",
-                    confidence=confidence or 0.0,
+                    confidence=os_confidence or 0.0,
                 )
             )
 

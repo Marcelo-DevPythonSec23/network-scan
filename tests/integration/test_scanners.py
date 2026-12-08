@@ -131,7 +131,7 @@ class ParserTests(unittest.TestCase):
 
 class DocumentationTests(unittest.TestCase):
     def test_readme_warns_about_udp_amplification_and_authorized_scope(self):
-        readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(
+        readme = (Path(__file__).resolve().parents[2] / "README.md").read_text(
             encoding="utf-8"
         )
         limitations = readme.split("## Interpretação e limitações", 1)[1].split(

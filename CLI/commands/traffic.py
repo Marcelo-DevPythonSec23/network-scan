@@ -12,7 +12,6 @@ from traffic.filters import filter_by_host
 from traffic.filters import filter_by_port
 from traffic.filters import filter_by_protocol
 from traffic.capture import is_capture_available
-import json
 from traffic.pcap import read_pcap
 from traffic.capture import start_live_capture
 from traffic.filters import summarize_packets
@@ -172,7 +171,7 @@ def run_traffic(args: argparse.Namespace) -> int:
             return 2
 
         try:
-            packets = start_live_capture(
+            live_packets = start_live_capture(
                 interface=getattr(args, "interface", None),
                 timeout=getattr(args, "timeout", 10.0),
                 max_packets=getattr(args, "max_packets", 1000),
@@ -194,10 +193,10 @@ def run_traffic(args: argparse.Namespace) -> int:
                     "original_len": len(p.data),
                     "data": p.data,
                 })()
-                for p in packets
+                for p in live_packets
             ]
         )
-        print(f"Captura ao vivo: {len(packets)} pacotes capturados")
+        print(f"Captura ao vivo: {len(live_packets)} pacotes capturados")
         print(f"  TCP: {summary['tcp']}, UDP: {summary['udp']}, Outros: {summary['other']}")
         print(f"  Bytes: {summary['total_bytes']}")
         return 0

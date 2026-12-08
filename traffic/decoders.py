@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import socket
 import struct
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 # ---------------------------------------------------------------------------
@@ -132,7 +132,7 @@ def _mac_str(mac: bytes) -> str:
     return ":".join(f"{b:02x}" for b in mac)
 
 
-def _read_dns_name(data: str, offset: int) -> tuple[str, int]:
+def _read_dns_name(data: bytes, offset: int) -> tuple[str, int]:
     """Lê um nome DNS (com suporte a ponteiros de compressão)."""
     labels: list[str] = []
     jumped = False

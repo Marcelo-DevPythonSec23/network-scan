@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from CLI.engine import FILE_DESCRIPTOR_ERROR
-from CLI.output import SERVICE_FIELDS
+from CLI.output import SERVICE_FIELDS, OutputFormat
 import argparse
 import errno
 from fingerprint.service import identify_service
@@ -43,7 +43,7 @@ def run_services(args: argparse.Namespace) -> int:
     jobs = [(address, port) for address in addresses for port in args.ports]
     identified = 0
     worker_failed = False
-    output_format = getattr(args, "format", "text")
+    output_format: OutputFormat = getattr(args, "format", "text")
     rows: list[dict[str, object]] | None = [] if output_format != "text" else None
     try:
         for job, outcome in run_ordered_jobs(

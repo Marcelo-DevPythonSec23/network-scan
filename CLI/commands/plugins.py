@@ -8,7 +8,6 @@ from plugins.engine import PluginExecutionError
 from plugins.engine import PluginPermissionError
 import argparse
 import errno
-import json
 from plugins.registry import registry as plugin_registry
 import sys
 

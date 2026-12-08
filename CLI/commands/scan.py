@@ -21,10 +21,9 @@ from CLI.engine import (
     run_probe_jobs,
     safe_terminal_text,
 )
-from CLI.output import SCAN_FIELDS, render_rows, scan_row
+from CLI.output import SCAN_FIELDS, OutputFormat, render_rows, scan_row
 from CLI.parser import DEFAULT_CONCURRENCY
 from discovery.dns import resolve_ipv4
-from discovery.result import ScanResult
 from discovery.tcp import scan_port
 from discovery.udp import scan_udp_port
 from fingerprint.os_fingerprint import assess_os
@@ -37,6 +36,7 @@ logger = logging.getLogger(__name__)
 
 
 def run_scan(args: argparse.Namespace) -> int:
+    ports: tuple[int, ...]
     if args.port is not None:
         ports = (args.port,)
     else:
@@ -80,7 +80,7 @@ def run_scan(args: argparse.Namespace) -> int:
     jobs = [(address, port) for address in addresses for port in ports]
     probe_failed = False
     concurrency = getattr(args, "concurrency", DEFAULT_CONCURRENCY)
-    output_format = getattr(args, "format", "text")
+    output_format: OutputFormat = getattr(args, "format", "text")
     rows: list[dict[str, object]] | None = [] if output_format != "text" else None
     try:
         for address, port, outcome in run_probe_jobs(

@@ -9,21 +9,13 @@ absence of an optional field is never filled with a guess.
 from __future__ import annotations
 
 import sqlite3
-from typing import Literal, Sequence
+from typing import Literal
 
 from knowledge.database import KnowledgeDatabase
 from knowledge.vuln_models import (
-    REMOTE_DETECTIONS,
     SEVERITIES,
     VERIFICATION_STATUSES,
-    AffectedProduct,
-    AffectedVersion,
-    DetectionMethod,
-    FixedVersion,
     Vulnerability,
-    VulnerabilityCondition,
-    VulnerabilityReference,
-    VulnerabilitySource,
 )
 from knowledge.vuln_models import (
     EXPLOITATION_STATUSES,

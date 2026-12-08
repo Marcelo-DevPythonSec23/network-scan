@@ -5,6 +5,7 @@ import io
 import urllib.error
 import urllib.parse
 import urllib.request
+from typing import Literal, cast
 
 from knowledge.models import PortEntry
 
@@ -104,7 +105,9 @@ def parse_iana_csv(body: bytes) -> tuple[PortEntry, ...]:
             port_range = _parse_port_range(raw_port, line_number)
             description = (row.get("Description") or "").strip()
             for port in port_range:
-                entry = PortEntry(port, protocol, service, description)
+                entry = PortEntry(
+                    port, cast("Literal['tcp', 'udp']", protocol), service, description
+                )
                 key = (entry.port, entry.protocol, entry.service)
                 previous = entries.get(key)
                 if previous is not None and previous != entry:

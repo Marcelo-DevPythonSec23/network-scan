@@ -12,7 +12,7 @@ import errno
 
 from plugins.manifest import PluginManifest, PluginParameter
 from plugins.categories import get_category, PluginCategoryDef
-from plugins.registry import registry
+from plugins.registry import PluginRegistry, registry
 
 
 class PluginExecutionError(Exception):
@@ -30,7 +30,7 @@ class PluginEngine:
     e isola falhas de plugins individuais.
     """
 
-    def __init__(self, registry_instance: object | None = None) -> None:
+    def __init__(self, registry_instance: PluginRegistry | None = None) -> None:
         self._registry = registry_instance or registry
         self._results: dict[str, object] = {}
 
@@ -138,6 +138,8 @@ class PluginEngine:
             return 30.0
         user_timeout = params.get("timeout")
         if user_timeout is not None:
+            if not isinstance(user_timeout, (int, float, str)):
+                return cat_def.default_timeout
             try:
                 timeout = float(user_timeout)
             except (TypeError, ValueError):
@@ -206,7 +208,8 @@ class PluginEngine:
         # Executa com timeout e isolamento de falhas.
         try:
             with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
-                future = executor.submit(module.run, params)
+                plugin_run = getattr(module, "run")
+                future = executor.submit(plugin_run, params)
                 result = future.result(timeout=effective_timeout)
         except concurrent.futures.TimeoutError:
             raise PluginExecutionError(

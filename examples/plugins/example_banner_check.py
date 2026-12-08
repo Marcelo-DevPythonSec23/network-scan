@@ -26,7 +26,7 @@ MANIFEST = PluginManifest(
     result_format="json",
 )
 
-import socket
+import socket  # noqa: E402 - sys.path adjustment happens in the plugin loader
 
 
 def run(params):

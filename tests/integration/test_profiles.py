@@ -372,7 +372,7 @@ class ProfileCommandTests(unittest.TestCase):
         self.assertNotIn("\x1b", stdout)
 
     def test_database_errors_are_reported_without_traceback(self):
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory():
             with (
                 patch.object(main, "parse_args", return_value=self._args("list")),
                 patch.object(

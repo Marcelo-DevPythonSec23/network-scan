@@ -12,12 +12,6 @@ from traffic.decoders import (
     decode_dns,
     decode_http,
     decode_packet,
-    EthernetFrame,
-    IPv4Packet,
-    TCPSegment,
-    UDPDatagram,
-    DNSQuery,
-    HTTPMessage,
 )
 
 

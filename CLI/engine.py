@@ -17,10 +17,14 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
+from typing import TypeVar
 
-from discovery.hosts import discover_host
+from discovery.hosts import HostResult, discover_host
 from discovery.result import ScanResult
 
+
+T = TypeVar("T")
+R = TypeVar("R")
 
 Probe = Callable[[str, int, float], ScanResult]
 ProbeOutcome = tuple[str, int, ScanResult | Exception]
@@ -45,10 +49,10 @@ def safe_terminal_text(value: str) -> str:
 
 
 def run_ordered_jobs(
-    run: Callable[[object], object],
-    items: Sequence[object],
+    run: Callable[[T], R],
+    items: Sequence[T],
     concurrency: int,
-) -> Iterator[tuple[object, object]]:
+) -> Iterator[tuple[T, R | Exception]]:
     """Run ``run(item)`` concurrently, yielding outcomes in submission order.
 
     Worker exceptions are returned with their item so one unexpected failure
@@ -91,12 +95,12 @@ def run_probe_jobs(
     """Run probes concurrently and yield each outcome in submission order."""
     job_list = tuple(jobs)
 
-    def run(job: object) -> ScanResult:
-        host, port = job  # type: ignore[misc]
+    def run(job: tuple[str, int]) -> ScanResult:
+        host, port = job
         return probe(host, port, timeout)
 
     for job, outcome in run_ordered_jobs(run, job_list, concurrency):
-        host, port = job  # type: ignore[misc]
+        host, port = job
         yield host, port, outcome
 
 
@@ -105,10 +109,10 @@ def run_host_jobs(
     ports: tuple[int, ...],
     timeout: float,
     concurrency: int,
-) -> Iterator[tuple[str, object]]:
+) -> Iterator[tuple[str, HostResult | Exception]]:
     """Run host discovery concurrently, yielding each host and its outcome."""
 
-    def run(host: object) -> object:
-        return discover_host(str(host), ports, timeout)
+    def run(host: str) -> HostResult:
+        return discover_host(host, ports, timeout)
 
     return run_ordered_jobs(run, tuple(hosts), concurrency)

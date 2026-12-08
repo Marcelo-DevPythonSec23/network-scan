@@ -731,7 +731,7 @@ class MainTargetFlowTests(unittest.TestCase):
         with exit 0. With the probes re-raising EMFILE/ENFILE, a real scan under
         a low file-descriptor limit must exit non-zero with actionable guidance.
         """
-        project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         low_limit = 10
         with tempfile.TemporaryDirectory() as workdir:
             database_path = os.path.join(workdir, "knowledge.sqlite3")
@@ -788,7 +788,7 @@ class MainTargetFlowTests(unittest.TestCase):
             "'--timeout', '30', '--concurrency', '1']\n"
             "    raise SystemExit(main.main())\n"
         )
-        project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         process = subprocess.Popen(
             [sys.executable, "-c", child_code],
             cwd=project_root,

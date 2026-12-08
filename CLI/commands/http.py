@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fingerprint.http import DEFAULT_HTTP_PORTS
 from CLI.engine import FILE_DESCRIPTOR_ERROR
-from CLI.output import HTTP_FIELDS
+from CLI.output import HTTP_FIELDS, OutputFormat
 import argparse
 import errno
 from CLI.output import http_row
@@ -66,7 +66,7 @@ def run_http(args: argparse.Namespace) -> int:
     jobs = [(address, port) for address in addresses for port in ports]
     observed = 0
     worker_failed = False
-    output_format = getattr(args, "format", "text")
+    output_format: OutputFormat = getattr(args, "format", "text")
     rows: list[dict[str, object]] | None = [] if output_format != "text" else None
     try:
         for job, outcome in run_ordered_jobs(

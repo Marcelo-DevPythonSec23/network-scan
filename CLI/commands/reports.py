@@ -193,7 +193,7 @@ def run_report(args: argparse.Namespace) -> int:
             http_ports = [80, 443]
             http_jobs = [(address, port) for address in addresses for port in http_ports]
             try:
-                for job, outcome in run_ordered_jobs(
+                for http_job, http_outcome in run_ordered_jobs(
                     lambda item: observe_http(
                         item[0], item[1], tls=(item[1] == 443), path="/",
                         timeout=args.timeout,
@@ -201,9 +201,9 @@ def run_report(args: argparse.Namespace) -> int:
                     http_jobs,
                     args.concurrency,
                 ):
-                    addr, port = job
-                    if isinstance(outcome, Exception):
-                        if isinstance(outcome, OSError) and outcome.errno in {
+                    addr, port = http_job
+                    if isinstance(http_outcome, Exception):
+                        if isinstance(http_outcome, OSError) and http_outcome.errno in {
                             errno.EMFILE, errno.ENFILE,
                         }:
                             print(FILE_DESCRIPTOR_ERROR, file=sys.stderr)
@@ -227,7 +227,6 @@ def run_report(args: argparse.Namespace) -> int:
                 return 1
 
         if output_format == "json":
-            import json
             print(report.to_json())
         elif output_format == "csv":
             print(generate_report(report, "csv"))

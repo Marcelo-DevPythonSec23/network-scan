@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import struct
 from dataclasses import dataclass
-from typing import Iterator, Literal
+from typing import Iterator
 
 
 PCAP_MAGIC_LE = 0xA1B2C3D4
