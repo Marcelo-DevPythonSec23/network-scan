@@ -270,7 +270,17 @@ def run_traffic(args: argparse.Namespace) -> int:
             warnings=pcap.warnings,
         )
         report["streams"] = streams
-        print(generate_traffic_report(report, output_format=output_format))
+        rendered = generate_traffic_report(report, output_format=output_format)
+        output_path = getattr(args, "output", None)
+        if output_path:
+            with open(output_path, "w", encoding="utf-8") as fh:
+                fh.write(rendered)
+                if not rendered.endswith("\n"):
+                    fh.write("\n")
+            print(f"Relatório de tráfego salvo em: {output_path}")
+            print(f"  Fluxos: {len(report.get('flows', []))}  Achados: {len(report.get('findings', []))}  Streams: {len(report.get('streams', []))}")
+        else:
+            print(rendered)
         return 0
 
     if subcommand == "follow":

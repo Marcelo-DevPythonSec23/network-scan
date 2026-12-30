@@ -861,7 +861,7 @@ python3 main.py traffic stats capture.pcap --format json
 python3 main.py traffic flows capture.pcap --host 192.168.1.10 --format json
 python3 main.py traffic debug capture.pcap --protocol dns --format text
 python3 main.py traffic timeline capture.pcap --bucket-seconds 60 --format json
-python3 main.py traffic export capture.pcap --format json
+python3 main.py traffic export capture.pcap --format json --output report.json
 python3 main.py traffic follow capture.pcap --flow "tcp:10.0.0.1:12345->10.0.0.2:80" --format json
 python3 main.py traffic read capture.pcap --host 192.168.1.10 --port 80 --protocol tcp --contains "GET" -v
 python3 main.py traffic stats capture.pcap --filter "tcp host=192.168.1.10 port=80 contains=GET" --format json

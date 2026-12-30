@@ -215,7 +215,9 @@ def build_traffic_report(
         if sev in severity_counts:
             severity_counts[sev] += 1
     return {
+        "schema_version": "1.0",
         "report_type": "traffic_analysis",
+        "generated_by": "network-scan traffic export",
         "file": file_path,
         "format": capture_format,
         "summary": summary,

@@ -249,6 +249,27 @@ class TrafficExportTests(unittest.TestCase):
         finally:
             os.unlink(path)
 
+    def test_export_json_writes_output_file(self):
+        with tempfile.NamedTemporaryFile(suffix=".pcap", delete=False) as f:
+            path = f.name
+        out = path + ".report.json"
+        try:
+            packets = [_make_simple_pcap_packet(0x0800, "192.168.1.10", "192.168.1.20", 6, 12345, 80, 0x02)]
+            _write_simple_pcap(path, packets)
+            args = Namespace(command="traffic", traffic_command="export", file=path, format="json", host=None, port=None, protocol=None, contains=None, limit=0, bucket_seconds=1, filter=None, output=out)
+            output = StringIO()
+            with redirect_stdout(output):
+                status = run_traffic(args)
+            self.assertEqual(status, 0)
+            self.assertTrue(os.path.exists(out))
+            payload = json.loads(open(out).read())
+            self.assertEqual(payload["schema_version"], "1.0")
+            self.assertIn("streams", payload)
+        finally:
+            os.unlink(path)
+            if os.path.exists(out):
+                os.unlink(out)
+
     def test_generate_traffic_report_csv_has_flow_and_finding_rows(self):
         from reporting.report import build_traffic_report, generate_traffic_report
         report = build_traffic_report(

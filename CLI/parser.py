@@ -731,6 +731,7 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
     traffic_export.add_argument("--filter", metavar="EXPR", help="simple reusable filter expression (e.g. 'tcp host=10.0.0.1 port=80 contains=GET')")
     traffic_export.add_argument("--bucket-seconds", type=int, default=1, metavar="N", help="timeline bucket size in seconds (default: 1)")
     traffic_export.add_argument("--limit", type=int, default=0, metavar="N", help="maximum number of flows/findings to include (0 = all)")
+    traffic_export.add_argument("--output", metavar="FILE", help="write report to file (also prints to stdout)")
     _add_output_format(traffic_export)
 
     traffic_follow = traffic_cmd.add_parser(
