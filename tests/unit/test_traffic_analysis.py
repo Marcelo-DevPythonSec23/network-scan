@@ -162,6 +162,17 @@ class TrafficStreamTests(unittest.TestCase):
         self.assertIn("GET / HTTP/1.1", streams[0]["directions"]["a_to_b"]["text_preview"])
         self.assertEqual(streams[0]["directions"]["a_to_b"]["segments"][0]["packet_index"], 0)
 
+    def test_reconstruct_tcp_streams_reports_gap(self):
+        from traffic.streams import reconstruct_tcp_streams
+        packets = [
+            _pkt(0, 100.0, _eth_ipv4_tcp("10.0.0.1", "10.0.0.2", 12345, 80, 1, 0, 0x18, b"ABC")),
+            _pkt(1, 100.1, _eth_ipv4_tcp("10.0.0.1", "10.0.0.2", 12345, 80, 10, 0, 0x18, b"DEF")),
+        ]
+        streams = reconstruct_tcp_streams(packets, linktype=1)
+        direction = streams[0]["directions"]["a_to_b"]
+        self.assertEqual(direction["gaps"], 1)
+        self.assertEqual(direction["segments"][1]["gap_before"], 6)
+
     def test_follow_cli_json(self):
         with tempfile.NamedTemporaryFile(suffix=".pcap", delete=False) as f:
             path = f.name

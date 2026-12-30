@@ -112,18 +112,35 @@ def reconstruct_tcp_streams(packets: list[PcapPacket], *, linktype: int = 1) -> 
             deduped = []
             seen = set()
             chunks = []
+            next_expected = None
+            gaps = 0
+            overlaps = 0
             for seg in segs:
                 marker = (seg["seq"], seg["payload_len"], seg["_payload"])
                 if marker in seen:
                     continue
                 seen.add(marker)
+                seq = int(seg["seq"])
+                plen = int(seg["payload_len"])
+                if next_expected is not None:
+                    if seq > next_expected:
+                        gaps += 1
+                    elif seq < next_expected:
+                        overlaps += 1
                 chunks.append(seg["_payload"])
-                deduped.append({k: v for k, v in seg.items() if k != "_payload"})
+                cleaned = {k: v for k, v in seg.items() if k != "_payload"}
+                cleaned["gap_before"] = max(0, seq - next_expected) if next_expected is not None and seq > next_expected else 0
+                cleaned["overlap_before"] = max(0, next_expected - seq) if next_expected is not None and seq < next_expected else 0
+                deduped.append(cleaned)
+                end = seq + plen
+                next_expected = end if next_expected is None else max(next_expected, end)
             data = b"".join(chunks)
             flow["directions"][direction_name]["segments"] = deduped
             flow["directions"][direction_name]["bytes_hex_preview"] = data[:256].hex()
             flow["directions"][direction_name]["text_preview"] = data[:256].decode("latin-1", errors="replace")
             flow["directions"][direction_name]["payload_len"] = len(data)
+            flow["directions"][direction_name]["gaps"] = gaps
+            flow["directions"][direction_name]["overlaps"] = overlaps
         flow["packet_indexes"] = sorted(set(flow["packet_indexes"]))
         result.append(flow)
     return result

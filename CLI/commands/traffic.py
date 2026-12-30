@@ -303,7 +303,10 @@ def run_traffic(args: argparse.Namespace) -> int:
                 print(f"- {stream['key']} packets={len(stream.get('packet_indexes', []))}")
                 for direction_name in ("a_to_b", "b_to_a"):
                     direction = stream["directions"][direction_name]
-                    print(f"  {direction_name}: bytes={direction['payload_len']} segments={len(direction['segments'])}")
+                    print(
+                        f"  {direction_name}: bytes={direction['payload_len']} segments={len(direction['segments'])} "
+                        f"gaps={direction.get('gaps',0)} overlaps={direction.get('overlaps',0)}"
+                    )
                     if direction.get("text_preview"):
                         preview = direction['text_preview'].replace('\n', '\\n')[:200]
                         print(f"    preview: {preview}")
