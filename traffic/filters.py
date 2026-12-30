@@ -182,20 +182,35 @@ def summarize_packets(packets, *, linktype: int = 1) -> dict:
     bytes_total = 0
     hosts: set[str] = set()
     ports: set[int] = set()
+    src_counter: dict[str, int] = {}
+    dst_counter: dict[str, int] = {}
+    port_counter: dict[int, int] = {}
     dns = 0
     http = 0
+    first_ts = None
+    last_ts = None
 
     for pkt in packets:
         bytes_total += pkt.original_len
+        ts = getattr(pkt, "timestamp", None)
+        if ts is not None:
+            if first_ts is None or ts < first_ts:
+                first_ts = ts
+            if last_ts is None or ts > last_ts:
+                last_ts = ts
         view = _decode_view(pkt, linktype=linktype)
         if view.src_ip:
             hosts.add(view.src_ip)
+            src_counter[view.src_ip] = src_counter.get(view.src_ip, 0) + 1
         if view.dst_ip:
             hosts.add(view.dst_ip)
+            dst_counter[view.dst_ip] = dst_counter.get(view.dst_ip, 0) + 1
         if view.src_port is not None:
             ports.add(view.src_port)
+            port_counter[view.src_port] = port_counter.get(view.src_port, 0) + 1
         if view.dst_port is not None:
             ports.add(view.dst_port)
+            port_counter[view.dst_port] = port_counter.get(view.dst_port, 0) + 1
         if view.transport == "tcp":
             tcp += 1
         elif view.transport == "udp":
@@ -207,6 +222,10 @@ def summarize_packets(packets, *, linktype: int = 1) -> dict:
         if view.is_http:
             http += 1
 
+    def _top(counter: dict, limit: int = 10):
+        return [{"key": k, "count": v} for k, v in sorted(counter.items(), key=lambda item: (-item[1], str(item[0])))[:limit]]
+
+    duration = (last_ts - first_ts) if first_ts is not None and last_ts is not None else 0.0
     return {
         "total_packets": total,
         "tcp": tcp,
@@ -219,4 +238,10 @@ def summarize_packets(packets, *, linktype: int = 1) -> dict:
         "unique_ports": len(ports),
         "hosts": sorted(hosts),
         "ports": sorted(ports),
+        "top_sources": _top(src_counter),
+        "top_destinations": _top(dst_counter),
+        "top_ports": _top(port_counter),
+        "first_seen": first_ts,
+        "last_seen": last_ts,
+        "duration_seconds": max(0.0, duration),
     }

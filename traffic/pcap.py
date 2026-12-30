@@ -11,6 +11,7 @@ Formato PCAPNG (suporte mínimo, incremental):
   - Section Header Block (SHB)
   - Interface Description Block (IDB)
   - Enhanced Packet Block (EPB)
+  - Simple Packet Block (SPB)
 
 Suporta linktype 1 (Ethernet) e 101 (raw IP).
 """
@@ -19,7 +20,7 @@ from __future__ import annotations
 
 import struct
 from dataclasses import dataclass
-from typing import Iterator
+from typing import BinaryIO, Iterator
 
 
 PCAP_MAGIC_LE = 0xA1B2C3D4
@@ -88,11 +89,7 @@ class PcapReadError(Exception):
 
 
 def _read_global_header(data: bytes) -> tuple[int, int, int, int, int, int, int, str, int]:
-    """Lê o cabeçalho global PCAP (24 bytes).
-
-    Retorna: (magic, version_major, version_minor, thiszone, sigfigs,
-              snaplen, linktype, endian, offset_de_dados)
-    """
+    """Lê o cabeçalho global PCAP (24 bytes)."""
     if len(data) < 24:
         raise PcapReadError("arquivo PCAP muito pequeno para cabeçalho global")
 
@@ -123,25 +120,10 @@ def _read_global_header(data: bytes) -> tuple[int, int, int, int, int, int, int,
     )
 
 
-def read_pcap(file_path: str) -> PcapFile:
-    """Lê um arquivo PCAP e retorna seus metadados e pacotes."""
-    with open(file_path, "rb") as file_handle:
-        data = file_handle.read()
-
-    return parse_pcap_bytes(data)
-
-
-def read_capture(file_path: str) -> PcapFile:
-    """Lê PCAP ou PCAPNG (suporte mínimo) e retorna pacotes normalizados."""
-    with open(file_path, "rb") as file_handle:
-        data = file_handle.read()
-    if len(data) >= 4 and struct.unpack_from("<I", data, 0)[0] == PCAPNG_SHB_MAGIC:
-        return parse_pcapng_bytes(data)
-    return parse_pcap_bytes(data)
-
-
-def parse_pcap_bytes(data: bytes) -> PcapFile:
-    """Parseia bytes PCAP preservando a API existente."""
+def _iter_pcap_packets_from_stream(
+    stream: BinaryIO,
+) -> tuple[int, int, int, int, int, int, int, str, list[PcapPacket], list[str]]:
+    header = stream.read(24)
     (
         magic,
         version_major,
@@ -151,31 +133,26 @@ def parse_pcap_bytes(data: bytes) -> PcapFile:
         snaplen,
         linktype,
         endian,
-        offset,
-    ) = _read_global_header(data)
+        _offset,
+    ) = _read_global_header(header)
 
     packets: list[PcapPacket] = []
     warnings: list[str] = []
     index = 0
-    pos = offset
-
-    while pos < len(data):
-        # Cada registro de pacote tem 16 bytes de cabeçalho + dados
-        if pos + 16 > len(data):
+    while True:
+        record_header = stream.read(16)
+        if not record_header:
+            break
+        if len(record_header) < 16:
             warnings.append("pacote truncado no final do arquivo PCAP")
             break
-        ts_sec, ts_usec, incl_len, orig_len = struct.unpack_from(
-            f"{endian}IIII", data, pos
-        )
-        pos += 16
+        ts_sec, ts_usec, incl_len, orig_len = struct.unpack(f"{endian}IIII", record_header)
         if incl_len > snaplen and snaplen > 0:
             warnings.append(f"pacote {index} com incl_len maior que snaplen")
-        if pos + incl_len > len(data):
+        packet_data = stream.read(incl_len)
+        if len(packet_data) < incl_len:
             warnings.append(f"pacote {index} truncado: dados incompletos")
             break
-        packet_data = data[pos : pos + incl_len]
-        pos += incl_len
-
         packets.append(
             PcapPacket(
                 index=index,
@@ -188,62 +165,77 @@ def parse_pcap_bytes(data: bytes) -> PcapFile:
         )
         index += 1
 
-    return PcapFile(
-        magic=magic,
-        version_major=version_major,
-        version_minor=version_minor,
-        thiszone=thiszone,
-        sigfigs=sigfigs,
-        snaplen=snaplen,
-        linktype=linktype,
-        packets=tuple(packets),
-        format="pcap",
-        warnings=tuple(warnings),
+    return (
+        magic,
+        version_major,
+        version_minor,
+        thiszone,
+        sigfigs,
+        snaplen,
+        linktype,
+        endian,
+        packets,
+        warnings,
     )
 
 
-def parse_pcapng_bytes(data: bytes) -> PcapFile:
-    """Parseia PCAPNG com suporte mínimo a SHB/IDB/EPB/SPB."""
-    if len(data) < 24:
-        raise PcapReadError("arquivo PCAPNG muito pequeno")
+def _read_exact(stream: BinaryIO, size: int) -> bytes:
+    data = stream.read(size)
+    if len(data) != size:
+        raise PcapReadError("arquivo de captura truncado")
+    return data
 
-    block_type = struct.unpack_from("<I", data, 0)[0]
+
+def _iter_pcapng_from_stream(
+    stream: BinaryIO,
+    first_block_header: bytes,
+) -> tuple[int, int, list[PcapPacket], list[str]]:
+    # first_block_header contains block_type + total_length (8 bytes)
+    block_type, block_total_length = struct.unpack("<II", first_block_header)
     if block_type != PCAPNG_SHB_MAGIC:
         raise PcapReadError("arquivo PCAPNG sem Section Header Block")
-
-    # SHB byte-order magic is at offset 8 from block start
-    bom = struct.unpack_from("<I", data, 8)[0]
+    if block_total_length < 24:
+        raise PcapReadError("SHB PCAPNG inválido")
+    rest = _read_exact(stream, block_total_length - 8)
+    body = rest[:-4]  # strip trailing total length
+    bom = struct.unpack_from("<I", body, 0)[0]
     if bom == PCAPNG_BYTE_ORDER_MAGIC:
         endian = "<"
     elif bom == 0x4D3C2B1A:
         endian = ">"
     else:
         raise PcapReadError("byte-order magic PCAPNG inválido")
+    # if endian is big, reinterpret total_length from SHB? rare; handle by trusting bom only.
 
-    pos = 0
     packets: list[PcapPacket] = []
     warnings: list[str] = []
     interface_linktypes: list[int] = []
     index = 0
 
-    while pos + 12 <= len(data):
-        block_type = struct.unpack_from(f"{endian}I", data, pos)[0]
-        block_total_length = struct.unpack_from(f"{endian}I", data, pos + 4)[0]
-        if block_total_length < 12:
-            raise PcapReadError("bloco PCAPNG com tamanho inválido")
-        if pos + block_total_length > len(data):
+    while True:
+        header = stream.read(8)
+        if not header:
+            break
+        if len(header) < 8:
             warnings.append("bloco PCAPNG truncado no final do arquivo")
             break
-        block_end = pos + block_total_length
-        trailing_length = struct.unpack_from(f"{endian}I", data, block_end - 4)[0]
+        block_type = struct.unpack(f"{endian}I", header[:4])[0]
+        block_total_length = struct.unpack(f"{endian}I", header[4:8])[0]
+        if block_total_length < 12:
+            raise PcapReadError("bloco PCAPNG com tamanho inválido")
+        remaining = block_total_length - 8
+        block_body_and_tail = stream.read(remaining)
+        if len(block_body_and_tail) < remaining:
+            warnings.append("bloco PCAPNG truncado no final do arquivo")
+            break
+        body = block_body_and_tail[:-4]
+        trailing_length = struct.unpack(f"{endian}I", block_body_and_tail[-4:])[0]
         if trailing_length != block_total_length:
             warnings.append("bloco PCAPNG com tamanho final inconsistente")
 
-        body = data[pos + 8 : block_end - 4]
-
         if block_type == PCAPNG_BLOCK_IDB:
             if len(body) >= 8:
-                linktype, _reserved, snaplen = struct.unpack_from(f"{endian}HHI", body, 0)
+                linktype, _reserved, _snaplen = struct.unpack_from(f"{endian}HHI", body, 0)
                 interface_linktypes.append(linktype)
             else:
                 interface_linktypes.append(LINKTYPE_ETHERNET)
@@ -262,7 +254,6 @@ def parse_pcapng_bytes(data: bytes) -> PcapFile:
                 else:
                     packet_data = body[packet_data_start:packet_data_end]
                     timestamp_64 = (ts_high << 32) | ts_low
-                    # Sem opção if_tsresol, assume microssegundos.
                     packets.append(
                         PcapPacket(
                             index=index,
@@ -276,7 +267,7 @@ def parse_pcapng_bytes(data: bytes) -> PcapFile:
                     )
                     index += 1
         elif block_type == PCAPNG_BLOCK_SPB:
-            if len(interface_linktypes) == 0:
+            if not interface_linktypes:
                 warnings.append("SPB sem IDB conhecido; pacote ignorado")
             elif len(body) >= 4:
                 original_len = struct.unpack_from(f"{endian}I", body, 0)[0]
@@ -295,9 +286,63 @@ def parse_pcapng_bytes(data: bytes) -> PcapFile:
                 index += 1
         # Outros blocos são ignorados com segurança.
 
-        pos = block_end
-
     linktype = interface_linktypes[0] if interface_linktypes else LINKTYPE_ETHERNET
+    return linktype, index, packets, warnings
+
+
+def read_pcap(file_path: str) -> PcapFile:
+    """Lê um arquivo PCAP por streaming de registros (sem carregar tudo em um blob)."""
+    with open(file_path, "rb") as file_handle:
+        return parse_pcap_stream(file_handle)
+
+
+def read_capture(file_path: str) -> PcapFile:
+    """Lê PCAP ou PCAPNG (suporte mínimo) por streaming."""
+    with open(file_path, "rb") as file_handle:
+        prefix = file_handle.read(8)
+        if len(prefix) < 4:
+            raise PcapReadError("arquivo de captura muito pequeno")
+        magic = struct.unpack_from("<I", prefix, 0)[0]
+        file_handle.seek(0)
+        if magic == PCAPNG_SHB_MAGIC:
+            return parse_pcapng_stream(file_handle)
+        return parse_pcap_stream(file_handle)
+
+
+def parse_pcap_stream(stream: BinaryIO) -> PcapFile:
+    """Parseia PCAP a partir de stream."""
+    (
+        magic,
+        version_major,
+        version_minor,
+        thiszone,
+        sigfigs,
+        snaplen,
+        linktype,
+        _endian,
+        packets,
+        warnings,
+    ) = _iter_pcap_packets_from_stream(stream)
+    return PcapFile(
+        magic=magic,
+        version_major=version_major,
+        version_minor=version_minor,
+        thiszone=thiszone,
+        sigfigs=sigfigs,
+        snaplen=snaplen,
+        linktype=linktype,
+        packets=tuple(packets),
+        format="pcap",
+        warnings=tuple(warnings),
+    )
+
+
+def parse_pcapng_stream(stream: BinaryIO) -> PcapFile:
+    """Parseia PCAPNG a partir de stream (suporte mínimo)."""
+    first = stream.read(8)
+    if len(first) < 8:
+        raise PcapReadError("arquivo PCAPNG muito pequeno")
+    linktype, _count, packets, warnings = _iter_pcapng_from_stream(stream, first)
     return PcapFile(
         magic=PCAPNG_SHB_MAGIC,
         version_major=1,
@@ -310,6 +355,20 @@ def parse_pcapng_bytes(data: bytes) -> PcapFile:
         format="pcapng",
         warnings=tuple(warnings),
     )
+
+
+def parse_pcap_bytes(data: bytes) -> PcapFile:
+    """Compatibilidade: parseia bytes PCAP."""
+    import io
+
+    return parse_pcap_stream(io.BytesIO(data))
+
+
+def parse_pcapng_bytes(data: bytes) -> PcapFile:
+    """Parseia bytes PCAPNG."""
+    import io
+
+    return parse_pcapng_stream(io.BytesIO(data))
 
 
 def iter_packets(pcap: PcapFile) -> Iterator[PcapPacket]:

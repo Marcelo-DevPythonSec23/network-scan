@@ -79,6 +79,16 @@ def run_traffic(args: argparse.Namespace) -> int:
             print(f"  Bytes totais: {summary['total_bytes']}")
             print(f"  Hosts únicos: {summary['unique_hosts']}")
             print(f"  Portas únicas: {summary['unique_ports']}")
+            print(f"  Janela temporal: {summary.get('first_seen')} -> {summary.get('last_seen')} ({summary.get('duration_seconds', 0):.6f}s)")
+            if summary.get('top_sources'):
+                top = ', '.join(f"{item['key']}({item['count']})" for item in summary['top_sources'][:5])
+                print(f"  Top origens: {top}")
+            if summary.get('top_destinations'):
+                top = ', '.join(f"{item['key']}({item['count']})" for item in summary['top_destinations'][:5])
+                print(f"  Top destinos: {top}")
+            if summary.get('top_ports'):
+                top = ', '.join(f"{item['key']}({item['count']})" for item in summary['top_ports'][:5])
+                print(f"  Top portas: {top}")
             for warning in pcap.warnings:
                 print(f"  Aviso: {warning}")
         return 0
