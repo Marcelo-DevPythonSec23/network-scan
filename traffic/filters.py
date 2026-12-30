@@ -173,6 +173,39 @@ def filter_by_contains(packets, needle: str):
     return result
 
 
+def parse_filter_expression(expression: str | None) -> dict[str, str | int | None]:
+    """Parseia expressao simples de filtro (sem eval).
+
+    Sintaxe suportada (tokens separados por espaco): 
+    host=IP port=80 proto=tcp|udp|dns|http contains=texto tcp udp dns http
+    """
+    result: dict[str, str | int | None] = {"host": None, "port": None, "protocol": None, "contains": None}
+    if not expression:
+        return result
+    for raw in expression.replace(",", " ").split():
+        token = raw.strip()
+        if not token:
+            continue
+        lower = token.lower()
+        if lower in {"tcp", "udp", "dns", "http"}:
+            result["protocol"] = lower
+            continue
+        if "=" not in token:
+            continue
+        key, value = token.split("=", 1)
+        key = key.strip().lower()
+        value = value.strip()
+        if key in {"host", "ip", "src", "dst"} and value:
+            result["host"] = value
+        elif key in {"port"} and value:
+            result["port"] = int(value)
+        elif key in {"proto", "protocol"} and value.lower() in {"tcp", "udp", "dns", "http"}:
+            result["protocol"] = value.lower()
+        elif key in {"contains", "text"} and value:
+            result["contains"] = value
+    return result
+
+
 def apply_filters(
     packets,
     *,
@@ -180,16 +213,26 @@ def apply_filters(
     port: int | None = None,
     protocol: str | None = None,
     contains: str | None = None,
+    filter_expr: str | None = None,
     since: float | None = None,
     until: float | None = None,
     linktype: int = 1,
 ):
     """Aplica filtros combinados preservando a ordem original."""
+    parsed = parse_filter_expression(filter_expr)
+    if host is None and isinstance(parsed.get("host"), str):
+        host = str(parsed.get("host"))
+    if port is None and isinstance(parsed.get("port"), int):
+        port = int(parsed["port"])  # type: ignore[arg-type]
+    if protocol is None and isinstance(parsed.get("protocol"), str):
+        protocol = str(parsed.get("protocol"))
+    if contains is None and isinstance(parsed.get("contains"), str):
+        contains = str(parsed.get("contains"))
     filtered = list(packets)
     if host:
         filtered = filter_by_host(filtered, host, linktype=linktype)
     if port is not None:
-        filtered = filter_by_port(filtered, port, linktype=linktype)
+        filtered = filter_by_port(filtered, int(port), linktype=linktype)
     if protocol:
         filtered = filter_by_protocol(filtered, protocol, linktype=linktype)
     if contains:

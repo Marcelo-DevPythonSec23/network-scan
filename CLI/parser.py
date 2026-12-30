@@ -641,6 +641,10 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
         help="filter packets whose raw payload/decoded text contains TEXT (case-insensitive)",
     )
     traffic_read.add_argument(
+        "--filter", metavar="EXPR",
+        help="simple reusable filter expression (e.g. 'tcp host=10.0.0.1 port=80 contains=GET')",
+    )
+    traffic_read.add_argument(
         "-v", "--verbose", action="store_true",
         help="show full packet details",
     )
@@ -660,6 +664,7 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
         help="filter by protocol",
     )
     traffic_stats.add_argument("--contains", metavar="TEXT", help="filter packets whose payload contains TEXT (case-insensitive)")
+    traffic_stats.add_argument("--filter", metavar="EXPR", help="simple reusable filter expression (e.g. 'tcp host=10.0.0.1 port=80 contains=GET')")
     _add_output_format(traffic_stats)
 
     traffic_flows = traffic_cmd.add_parser(
@@ -674,6 +679,7 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
         help="filter by protocol",
     )
     traffic_flows.add_argument("--contains", metavar="TEXT", help="filter packets whose payload contains TEXT (case-insensitive)")
+    traffic_flows.add_argument("--filter", metavar="EXPR", help="simple reusable filter expression (e.g. 'tcp host=10.0.0.1 port=80 contains=GET')")
     traffic_flows.add_argument(
         "--limit", type=int, default=0, metavar="N",
         help="maximum number of flows to display (0 = all)",
@@ -692,6 +698,7 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
         help="filter by protocol",
     )
     traffic_debug.add_argument("--contains", metavar="TEXT", help="filter packets whose payload contains TEXT (case-insensitive)")
+    traffic_debug.add_argument("--filter", metavar="EXPR", help="simple reusable filter expression (e.g. 'tcp host=10.0.0.1 port=80 contains=GET')")
     traffic_debug.add_argument(
         "--limit", type=int, default=0, metavar="N",
         help="maximum number of findings to display (0 = all)",
@@ -707,6 +714,7 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
     traffic_timeline.add_argument("--port", type=int, help="filter by TCP/UDP port")
     traffic_timeline.add_argument("--protocol", choices=("tcp", "udp", "dns", "http"), help="filter by protocol")
     traffic_timeline.add_argument("--contains", metavar="TEXT", help="filter packets whose payload contains TEXT (case-insensitive)")
+    traffic_timeline.add_argument("--filter", metavar="EXPR", help="simple reusable filter expression (e.g. 'tcp host=10.0.0.1 port=80 contains=GET')")
     traffic_timeline.add_argument("--bucket-seconds", type=int, default=1, metavar="N", help="timeline bucket size in seconds (default: 1)")
     traffic_timeline.add_argument("--limit", type=int, default=0, metavar="N", help="maximum number of buckets to display (0 = all)")
     _add_output_format(traffic_timeline)
@@ -720,6 +728,7 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
     traffic_export.add_argument("--port", type=int, help="filter by TCP/UDP port")
     traffic_export.add_argument("--protocol", choices=("tcp", "udp", "dns", "http"), help="filter by protocol")
     traffic_export.add_argument("--contains", metavar="TEXT", help="filter packets whose payload contains TEXT (case-insensitive)")
+    traffic_export.add_argument("--filter", metavar="EXPR", help="simple reusable filter expression (e.g. 'tcp host=10.0.0.1 port=80 contains=GET')")
     traffic_export.add_argument("--bucket-seconds", type=int, default=1, metavar="N", help="timeline bucket size in seconds (default: 1)")
     traffic_export.add_argument("--limit", type=int, default=0, metavar="N", help="maximum number of flows/findings to include (0 = all)")
     _add_output_format(traffic_export)
@@ -733,6 +742,7 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
     traffic_follow.add_argument("--host", help="filter by host IP address")
     traffic_follow.add_argument("--port", type=int, help="filter by TCP/UDP port")
     traffic_follow.add_argument("--contains", metavar="TEXT", help="filter packets whose payload contains TEXT (case-insensitive)")
+    traffic_follow.add_argument("--filter", metavar="EXPR", help="simple reusable filter expression (e.g. 'tcp host=10.0.0.1 port=80 contains=GET')")
     traffic_follow.add_argument("--limit", type=int, default=0, metavar="N", help="maximum number of streams to show (0 = all)")
     _add_output_format(traffic_follow)
 

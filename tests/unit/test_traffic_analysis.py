@@ -139,6 +139,16 @@ class TrafficTimelineTests(unittest.TestCase):
             os.unlink(path)
 
 
+class FilterExpressionTests(unittest.TestCase):
+    def test_parse_filter_expression(self):
+        from traffic.filters import parse_filter_expression
+        parsed = parse_filter_expression("tcp host=10.0.0.1 port=80 contains=GET")
+        self.assertEqual(parsed["protocol"], "tcp")
+        self.assertEqual(parsed["host"], "10.0.0.1")
+        self.assertEqual(parsed["port"], 80)
+        self.assertEqual(parsed["contains"], "GET")
+
+
 class ContainsFilterTests(unittest.TestCase):
     def test_filter_by_contains_matches_payload(self):
         from traffic.filters import filter_by_contains

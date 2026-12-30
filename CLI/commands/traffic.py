@@ -36,6 +36,7 @@ def _filtered_packets(pcap, args: argparse.Namespace):
         port=getattr(args, "port", None),
         protocol=getattr(args, "protocol", None),
         contains=getattr(args, "contains", None),
+        filter_expr=getattr(args, "filter", None),
         linktype=pcap.linktype,
     )
     limit = getattr(args, "limit", 0)
