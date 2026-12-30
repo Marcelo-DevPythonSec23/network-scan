@@ -1,3 +1,4 @@
+import json
 import struct
 import socket
 import tempfile
@@ -147,6 +148,46 @@ class ContainsFilterTests(unittest.TestCase):
         ]
         filtered = filter_by_contains(packets, "WORLD")
         self.assertEqual([p.index for p in filtered], [0])
+
+
+class TrafficExportTests(unittest.TestCase):
+    def test_export_json_includes_traceable_flows_and_findings(self):
+        with tempfile.NamedTemporaryFile(suffix=".pcap", delete=False) as f:
+            path = f.name
+        try:
+            packets = [
+                _make_simple_pcap_packet(0x0800, "192.168.1.10", "192.168.1.20", 6, 12345, 80, 0x02),
+                _make_simple_pcap_packet(0x0800, "192.168.1.20", "192.168.1.10", 6, 80, 12345, 0x14),
+            ]
+            _write_simple_pcap(path, packets)
+            args = Namespace(command="traffic", traffic_command="export", file=path, format="json", host=None, port=None, protocol=None, contains=None, limit=0, bucket_seconds=1)
+            output = StringIO()
+            with redirect_stdout(output):
+                status = run_traffic(args)
+            self.assertEqual(status, 0)
+            payload = json.loads(output.getvalue())
+            self.assertEqual(payload["report_type"], "traffic_analysis")
+            self.assertIn("flows", payload)
+            self.assertIn("findings", payload)
+            self.assertIn("evidence_model", payload)
+            self.assertTrue(payload["flows"][0]["packet_indexes"])
+        finally:
+            os.unlink(path)
+
+    def test_generate_traffic_report_csv_has_flow_and_finding_rows(self):
+        from reporting.report import build_traffic_report, generate_traffic_report
+        report = build_traffic_report(
+            file_path="x.pcap",
+            capture_format="pcap",
+            summary={"total_packets": 1, "total_bytes": 10, "dns_queries": 0, "dns_responses": 0, "dns_unanswered": 0, "http_error_responses": 0},
+            flows=[{"key": "tcp:1.1.1.1:1->2.2.2.2:2", "packet_count": 1, "bytes_total": 10, "retransmissions": 0, "tcp_rst": 0, "packet_indexes": [0]}],
+            findings=[{"severity": "medium", "category": "tcp", "title": "x", "description": "d", "evidence": {"flow": "tcp:1.1.1.1:1->2.2.2.2:2", "packet_index": 0}}],
+            timeline=[],
+            warnings=[],
+        )
+        csv = generate_traffic_report(report, "csv")
+        self.assertIn("record:finding", csv)
+        self.assertIn("record:flow", csv)
 
 
 class PcapngTests(unittest.TestCase):

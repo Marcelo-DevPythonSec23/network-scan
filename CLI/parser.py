@@ -711,6 +711,19 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
     traffic_timeline.add_argument("--limit", type=int, default=0, metavar="N", help="maximum number of buckets to display (0 = all)")
     _add_output_format(traffic_timeline)
 
+    traffic_export = traffic_cmd.add_parser(
+        "export",
+        help="export a traceable traffic analysis report (flows/findings/timeline)",
+    )
+    traffic_export.add_argument("file", help="path to capture file (PCAP/PCAPNG)")
+    traffic_export.add_argument("--host", help="filter by host IP address")
+    traffic_export.add_argument("--port", type=int, help="filter by TCP/UDP port")
+    traffic_export.add_argument("--protocol", choices=("tcp", "udp", "dns", "http"), help="filter by protocol")
+    traffic_export.add_argument("--contains", metavar="TEXT", help="filter packets whose payload contains TEXT (case-insensitive)")
+    traffic_export.add_argument("--bucket-seconds", type=int, default=1, metavar="N", help="timeline bucket size in seconds (default: 1)")
+    traffic_export.add_argument("--limit", type=int, default=0, metavar="N", help="maximum number of flows/findings to include (0 = all)")
+    _add_output_format(traffic_export)
+
     traffic_live = traffic_cmd.add_parser(
         "live",
         help="capture live traffic (requires root privileges)",

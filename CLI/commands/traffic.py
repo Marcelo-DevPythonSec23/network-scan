@@ -8,6 +8,9 @@ import json
 import sys
 
 from CLI.engine import FILE_DESCRIPTOR_ERROR
+from typing import Literal, cast
+
+from reporting.report import build_traffic_report, generate_traffic_report
 from traffic.analysis import analyze_packets, build_timeline
 from traffic.capture import PrivilegeError, is_capture_available, start_live_capture
 from traffic.decoders import decode_packet
@@ -43,7 +46,8 @@ def _filtered_packets(pcap, args: argparse.Namespace):
 def run_traffic(args: argparse.Namespace) -> int:
     """Read and analyze PCAP/PCAPNG capture files."""
     subcommand = getattr(args, "traffic_command", None)
-    output_format = getattr(args, "format", "text")
+    raw_format = getattr(args, "format", "text")
+    output_format = cast(Literal["text", "json", "csv"], raw_format if raw_format in {"text", "json", "csv"} else "text")
 
     if subcommand == "stats":
         pcap = _load_capture(args.file)
@@ -238,6 +242,32 @@ def run_traffic(args: argparse.Namespace) -> int:
                 )
         return 0
 
+    if subcommand == "export":
+        pcap = _load_capture(args.file)
+        if pcap is None:
+            return 2
+        packets = _filtered_packets(pcap, args)
+        summary = summarize_packets(packets, linktype=pcap.linktype)
+        analysis = analyze_packets(packets, linktype=pcap.linktype)
+        timeline = build_timeline(packets, linktype=pcap.linktype, bucket_seconds=getattr(args, "bucket_seconds", 1) or 1)
+        flows = analysis.get("flows", [])
+        findings = analysis.get("findings", [])
+        limit = getattr(args, "limit", 0)
+        if limit and limit > 0:
+            flows = flows[:limit]
+            findings = findings[:limit]
+        report = build_traffic_report(
+            file_path=args.file,
+            capture_format=pcap.format,
+            summary={**summary, **analysis.get("summary", {})},
+            flows=flows,
+            findings=findings,
+            timeline=timeline,
+            warnings=pcap.warnings,
+        )
+        print(generate_traffic_report(report, output_format=output_format))
+        return 0
+
     if subcommand == "debug":
         pcap = _load_capture(args.file)
         if pcap is None:
@@ -333,7 +363,7 @@ def run_traffic(args: argparse.Namespace) -> int:
         return 0
 
     print(
-        "error: traffic subcommand required (read, stats, flows, debug, timeline, live)",
+        "error: traffic subcommand required (read, stats, flows, debug, timeline, export, live)",
         file=sys.stderr,
     )
     return 2
