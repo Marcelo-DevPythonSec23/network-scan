@@ -605,22 +605,22 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
 
     traffic = commands.add_parser(
         "traffic",
-        help="read and analyze PCAP capture files",
+        help="read and analyze PCAP/PCAPNG capture files",
         description=(
             "Read PCAP/PCAPNG capture files, decode network protocols "
-            "(Ethernet, IPv4, TCP, UDP, DNS, HTTP), apply filters and "
-            "produce traffic statistics. Live capture requires root "
-            "privileges for raw sockets."
+            "(Ethernet, IPv4, TCP, UDP, DNS, HTTP), reconstruct flows, "
+            "generate debugging indicators and produce traffic statistics. "
+            "Live capture requires root privileges for raw sockets."
         ),
     )
     traffic_cmd = traffic.add_subparsers(dest="traffic_command")
 
     traffic_read = traffic_cmd.add_parser(
         "read",
-        help="read and display packets from a PCAP file",
+        help="read and display packets from a PCAP/PCAPNG file",
     )
     traffic_read.add_argument(
-        "file", help="path to PCAP file",
+        "file", help="path to capture file (PCAP/PCAPNG)",
     )
     traffic_read.add_argument(
         "--limit", type=int, default=0, metavar="N",
@@ -644,12 +644,52 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
 
     traffic_stats = traffic_cmd.add_parser(
         "stats",
-        help="show traffic statistics from a PCAP file",
+        help="show traffic statistics from a capture file",
     )
     traffic_stats.add_argument(
-        "file", help="path to PCAP file",
+        "file", help="path to capture file (PCAP/PCAPNG)",
+    )
+    traffic_stats.add_argument("--host", help="filter by host IP address")
+    traffic_stats.add_argument("--port", type=int, help="filter by TCP/UDP port")
+    traffic_stats.add_argument(
+        "--protocol", choices=("tcp", "udp", "dns", "http"),
+        help="filter by protocol",
     )
     _add_output_format(traffic_stats)
+
+    traffic_flows = traffic_cmd.add_parser(
+        "flows",
+        help="reconstruct network flows from a capture file",
+    )
+    traffic_flows.add_argument("file", help="path to capture file (PCAP/PCAPNG)")
+    traffic_flows.add_argument("--host", help="filter by host IP address")
+    traffic_flows.add_argument("--port", type=int, help="filter by TCP/UDP port")
+    traffic_flows.add_argument(
+        "--protocol", choices=("tcp", "udp", "dns", "http"),
+        help="filter by protocol",
+    )
+    traffic_flows.add_argument(
+        "--limit", type=int, default=0, metavar="N",
+        help="maximum number of flows to display (0 = all)",
+    )
+    _add_output_format(traffic_flows)
+
+    traffic_debug = traffic_cmd.add_parser(
+        "debug",
+        help="analyze a capture for debugging indicators and anomalies",
+    )
+    traffic_debug.add_argument("file", help="path to capture file (PCAP/PCAPNG)")
+    traffic_debug.add_argument("--host", help="filter by host IP address")
+    traffic_debug.add_argument("--port", type=int, help="filter by TCP/UDP port")
+    traffic_debug.add_argument(
+        "--protocol", choices=("tcp", "udp", "dns", "http"),
+        help="filter by protocol",
+    )
+    traffic_debug.add_argument(
+        "--limit", type=int, default=0, metavar="N",
+        help="maximum number of findings to display (0 = all)",
+    )
+    _add_output_format(traffic_debug)
 
     traffic_live = traffic_cmd.add_parser(
         "live",

@@ -6,12 +6,93 @@ outros critérios, sem modificar os dados originais.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from traffic.decoders import decode_dns, decode_ethernet, decode_http, decode_ipv4, decode_tcp, decode_udp
 from traffic.pcap import PcapPacket
-from traffic.decoders import decode_ethernet, decode_ipv4, decode_tcp, decode_udp
+
+
+@dataclass(frozen=True)
+class PacketView:
+    """Visão decodificada mínima usada por filtros e análises."""
+
+    packet: PcapPacket
+    src_ip: str | None = None
+    dst_ip: str | None = None
+    ip_protocol: int | None = None
+    src_port: int | None = None
+    dst_port: int | None = None
+    transport: str | None = None
+    is_dns: bool = False
+    is_http: bool = False
+
+
+def _decode_view(packet: PcapPacket, linktype: int = 1) -> PacketView:
+    """Decodifica campos necessários para filtragem sem alterar o pacote."""
+    try:
+        if linktype == 1:
+            eth = decode_ethernet(packet.data)
+            if not eth.is_ipv4:
+                return PacketView(packet=packet)
+            ip = decode_ipv4(eth.payload)
+        elif linktype == 101:
+            ip = decode_ipv4(packet.data)
+        else:
+            return PacketView(packet=packet)
+    except Exception:
+        return PacketView(packet=packet)
+
+    src_ip = ip.src_ip
+    dst_ip = ip.dst_ip
+    transport = None
+    src_port = None
+    dst_port = None
+    is_dns = False
+    is_http = False
+
+    try:
+        if ip.is_tcp:
+            transport = "tcp"
+            tcp = decode_tcp(ip.payload)
+            src_port = tcp.src_port
+            dst_port = tcp.dst_port
+            if tcp.payload:
+                # Heurística conservadora: só marca HTTP quando parse parece HTTP.
+                try:
+                    http = decode_http(tcp.payload)
+                    if http.method or http.status_code:
+                        is_http = True
+                except Exception:
+                    pass
+        elif ip.is_udp:
+            transport = "udp"
+            udp = decode_udp(ip.payload)
+            src_port = udp.src_port
+            dst_port = udp.dst_port
+            if udp.payload and (udp.src_port == 53 or udp.dst_port == 53):
+                try:
+                    decode_dns(udp.payload)
+                    is_dns = True
+                except Exception:
+                    pass
+    except Exception:
+        pass
+
+    return PacketView(
+        packet=packet,
+        src_ip=src_ip,
+        dst_ip=dst_ip,
+        ip_protocol=ip.protocol,
+        src_port=src_port,
+        dst_port=dst_port,
+        transport=transport,
+        is_dns=is_dns,
+        is_http=is_http,
+    )
 
 
 def _get_ipv4(packet: PcapPacket):
-    """Tenta decodificar IPv4 de um pacote PCAP."""
+    """Compatibilidade: tenta decodificar IPv4 de um pacote PCAP."""
     try:
         eth = decode_ethernet(packet.data)
         if eth.is_ipv4:
@@ -21,51 +102,40 @@ def _get_ipv4(packet: PcapPacket):
     return None
 
 
-def filter_by_host(packets, host: str):
+def filter_by_host(packets, host: str, *, linktype: int = 1):
     """Retorna pacotes envolvendo o host especificado (origem ou destino)."""
     result = []
     for pkt in packets:
-        ip = _get_ipv4(pkt)
-        if ip and (ip.src_ip == host or ip.dst_ip == host):
+        view = _decode_view(pkt, linktype=linktype)
+        if host in (view.src_ip, view.dst_ip):
             result.append(pkt)
     return result
 
 
-def filter_by_port(packets, port: int):
+def filter_by_port(packets, port: int, *, linktype: int = 1):
     """Retorna pacotes TCP/UDP envolvendo a porta especificada."""
     result = []
     for pkt in packets:
-        ip = _get_ipv4(pkt)
-        if not ip:
-            continue
-        try:
-            if ip.is_tcp:
-                tcp = decode_tcp(ip.payload)
-                if tcp.src_port == port or tcp.dst_port == port:
-                    result.append(pkt)
-            elif ip.is_udp:
-                udp = decode_udp(ip.payload)
-                if udp.src_port == port or udp.dst_port == port:
-                    result.append(pkt)
-        except Exception:
-            continue
+        view = _decode_view(pkt, linktype=linktype)
+        if port in (view.src_port, view.dst_port):
+            result.append(pkt)
     return result
 
 
-def filter_by_protocol(packets, protocol: str):
+def filter_by_protocol(packets, protocol: str, *, linktype: int = 1):
     """Retorna pacotes pelo protocolo (tcp, udp, dns, http)."""
+    wanted = protocol.lower()
     result = []
     for pkt in packets:
-        ip = _get_ipv4(pkt)
-        if not ip:
-            continue
-        try:
-            if protocol == "tcp" and ip.is_tcp:
-                result.append(pkt)
-            elif protocol == "udp" and ip.is_udp:
-                result.append(pkt)
-        except Exception:
-            continue
+        view = _decode_view(pkt, linktype=linktype)
+        if wanted == "tcp" and view.transport == "tcp":
+            result.append(pkt)
+        elif wanted == "udp" and view.transport == "udp":
+            result.append(pkt)
+        elif wanted == "dns" and view.is_dns:
+            result.append(pkt)
+        elif wanted == "http" and view.is_http:
+            result.append(pkt)
     return result
 
 
@@ -82,41 +152,68 @@ def filter_by_timestamp(packets, since: float | None = None, until: float | None
     return result
 
 
-def summarize_packets(packets) -> dict:
+def apply_filters(
+    packets,
+    *,
+    host: str | None = None,
+    port: int | None = None,
+    protocol: str | None = None,
+    since: float | None = None,
+    until: float | None = None,
+    linktype: int = 1,
+):
+    """Aplica filtros combinados preservando a ordem original."""
+    filtered = list(packets)
+    if host:
+        filtered = filter_by_host(filtered, host, linktype=linktype)
+    if port is not None:
+        filtered = filter_by_port(filtered, port, linktype=linktype)
+    if protocol:
+        filtered = filter_by_protocol(filtered, protocol, linktype=linktype)
+    if since is not None or until is not None:
+        filtered = filter_by_timestamp(filtered, since=since, until=until)
+    return filtered
+
+
+def summarize_packets(packets, *, linktype: int = 1) -> dict:
     """Produz estatísticas resumidas de uma lista de pacotes."""
     total = len(packets)
     tcp = udp = other = 0
     bytes_total = 0
     hosts: set[str] = set()
     ports: set[int] = set()
+    dns = 0
+    http = 0
 
     for pkt in packets:
         bytes_total += pkt.original_len
-        ip = _get_ipv4(pkt)
-        if ip:
-            hosts.add(ip.src_ip)
-            hosts.add(ip.dst_ip)
-            try:
-                if ip.is_tcp:
-                    tcp += 1
-                    tcp_seg = decode_tcp(ip.payload)
-                    ports.add(tcp_seg.src_port)
-                    ports.add(tcp_seg.dst_port)
-                elif ip.is_udp:
-                    udp += 1
-                    udp_dg = decode_udp(ip.payload)
-                    ports.add(udp_dg.src_port)
-                    ports.add(udp_dg.dst_port)
-                else:
-                    other += 1
-            except Exception:
-                other += 1
+        view = _decode_view(pkt, linktype=linktype)
+        if view.src_ip:
+            hosts.add(view.src_ip)
+        if view.dst_ip:
+            hosts.add(view.dst_ip)
+        if view.src_port is not None:
+            ports.add(view.src_port)
+        if view.dst_port is not None:
+            ports.add(view.dst_port)
+        if view.transport == "tcp":
+            tcp += 1
+        elif view.transport == "udp":
+            udp += 1
+        else:
+            other += 1
+        if view.is_dns:
+            dns += 1
+        if view.is_http:
+            http += 1
 
     return {
         "total_packets": total,
         "tcp": tcp,
         "udp": udp,
         "other": other,
+        "dns": dns,
+        "http": http,
         "total_bytes": bytes_total,
         "unique_hosts": len(hosts),
         "unique_ports": len(ports),

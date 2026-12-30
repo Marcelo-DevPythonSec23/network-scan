@@ -1,0 +1,179 @@
+import struct
+import socket
+import tempfile
+import os
+import unittest
+from argparse import Namespace
+from io import StringIO
+from contextlib import redirect_stdout
+
+from CLI.commands.traffic import run_traffic
+from traffic.analysis import analyze_packets
+from traffic.filters import filter_by_protocol
+from traffic.flows import build_flows
+from traffic.pcap import PcapPacket, parse_pcapng_bytes
+
+
+def _eth_ipv4_tcp(src, dst, sport, dport, seq, ack, flags, payload=b""):
+    eth = b"\xaa\xbb\xcc\xdd\xee\xff" + b"\x11\x22\x33\x44\x55\x66" + struct.pack(">H", 0x0800)
+    tcp_hdr = struct.pack("!HHIIBBHHH", sport, dport, seq, ack, (5 << 4), flags, 1024, 0, 0)
+    ip_total = 20 + len(tcp_hdr) + len(payload)
+    ip = struct.pack(
+        "!BBHHHBBH4s4s",
+        0x45, 0, ip_total, 1, 0, 64, 6, 0,
+        socket.inet_aton(src), socket.inet_aton(dst),
+    )
+    return eth + ip + tcp_hdr + payload
+
+
+def _eth_ipv4_udp(src, dst, sport, dport, payload=b""):
+    eth = b"\xaa\xbb\xcc\xdd\xee\xff" + b"\x11\x22\x33\x44\x55\x66" + struct.pack(">H", 0x0800)
+    udp_hdr = struct.pack("!HHHH", sport, dport, 8 + len(payload), 0)
+    ip_total = 20 + len(udp_hdr) + len(payload)
+    ip = struct.pack(
+        "!BBHHHBBH4s4s",
+        0x45, 0, ip_total, 1, 0, 64, 17, 0,
+        socket.inet_aton(src), socket.inet_aton(dst),
+    )
+    return eth + ip + udp_hdr + payload
+
+
+def _pkt(index, ts, data):
+    return PcapPacket(index=index, timestamp_sec=ts, timestamp_usec=0, captured_len=len(data), original_len=len(data), data=data)
+
+
+class TrafficFlowTests(unittest.TestCase):
+    def test_build_flows_detects_incomplete_handshake_and_rst(self):
+        packets = [
+            _pkt(0, 100, _eth_ipv4_tcp("10.0.0.1", "10.0.0.2", 12345, 80, 100, 0, 0x02)),  # SYN
+            _pkt(1, 101, _eth_ipv4_tcp("10.0.0.2", "10.0.0.1", 80, 12345, 200, 101, 0x14)),  # RST,ACK
+        ]
+        flows = build_flows(packets, linktype=1)
+        self.assertEqual(len(flows), 1)
+        flow = flows[0]
+        self.assertEqual(flow.tcp_syn, 1)
+        self.assertEqual(flow.tcp_rst, 1)
+        self.assertTrue(flow.incomplete_handshake)
+
+    def test_build_flows_detects_retransmission(self):
+        payload = b"GET / HTTP/1.0\r\n\r\n"
+        packets = [
+            _pkt(0, 100, _eth_ipv4_tcp("10.0.0.1", "10.0.0.2", 12345, 80, 1, 0, 0x18, payload)),
+            _pkt(1, 101, _eth_ipv4_tcp("10.0.0.1", "10.0.0.2", 12345, 80, 1, 0, 0x18, payload)),
+        ]
+        flows = build_flows(packets, linktype=1)
+        self.assertEqual(flows[0].retransmissions, 1)
+
+
+class TrafficAnalysisTests(unittest.TestCase):
+    def test_analyze_packets_reports_dns_without_response(self):
+        dns_query = struct.pack(">HHHHHH", 0x1234, 0x0100, 1, 0, 0, 0)
+        qname = b"\x07example\x03com\x00"
+        dns_query += qname + struct.pack(">HH", 1, 1)
+        packets = [
+            _pkt(0, 100, _eth_ipv4_udp("10.0.0.1", "8.8.8.8", 53000, 53, dns_query)),
+        ]
+        report = analyze_packets(packets, linktype=1)
+        titles = [f["title"] for f in report["findings"]]
+        self.assertIn("Consultas DNS sem respostas observadas", titles)
+        self.assertEqual(report["summary"]["dns_queries"], 1)
+        self.assertEqual(report["summary"]["dns_responses"], 0)
+
+
+class ProtocolFilterTests(unittest.TestCase):
+    def test_filter_by_protocol_dns(self):
+        dns_query = struct.pack(">HHHHHH", 0x1234, 0x0100, 1, 0, 0, 0) + b"\x07example\x03com\x00" + struct.pack(">HH", 1, 1)
+        packets = [
+            _pkt(0, 100, _eth_ipv4_udp("10.0.0.1", "8.8.8.8", 53000, 53, dns_query)),
+            _pkt(1, 101, _eth_ipv4_udp("10.0.0.1", "10.0.0.2", 9999, 9998, b"hello")),
+        ]
+        filtered = filter_by_protocol(packets, "dns", linktype=1)
+        self.assertEqual(len(filtered), 1)
+        self.assertEqual(filtered[0].index, 0)
+
+
+class PcapngTests(unittest.TestCase):
+    def _block(self, block_type, body, endian="<"):
+        total = 12 + len(body)
+        pad = (4 - (len(body) % 4)) % 4
+        total = 12 + len(body) + pad
+        return struct.pack(endian + "II", block_type, total) + body + (b"\x00" * pad) + struct.pack(endian + "I", total)
+
+    def test_parse_minimal_pcapng(self):
+        shb_body = struct.pack("<IHHq", 0x1A2B3C4D, 1, 0, -1)
+        idb_body = struct.pack("<HHI", 1, 0, 65535)
+        frame = b"\x00" * 14  # minimal ethernet (not IPv4)
+        epb_body = struct.pack("<IIIII", 0, 1, 2, len(frame), len(frame)) + frame
+        data = self._block(0x0A0D0D0A, shb_body) + self._block(0x00000001, idb_body) + self._block(0x00000006, epb_body)
+        capture = parse_pcapng_bytes(data)
+        self.assertEqual(capture.format, "pcapng")
+        self.assertEqual(capture.packet_count, 1)
+        self.assertEqual(capture.packets[0].original_len, len(frame))
+
+
+def _make_simple_pcap_packet(ethertype, ip_src, ip_dst, protocol, src_port, dst_port, tcp_flags=0):
+    eth = b"\xaa\xbb\xcc\xdd\xee\xff" + b"\x11\x22\x33\x44\x55\x66" + struct.pack(">H", ethertype)
+    version_ihl = 0x45
+    total_len = 20 + (20 if protocol == 6 else 8)
+    ip_header = struct.pack(
+        "!BBHHHBBH4s4s",
+        version_ihl, 0, total_len, 1, 0, 64, protocol, 0,
+        socket.inet_aton(ip_src), socket.inet_aton(ip_dst),
+    )
+    if protocol == 6:
+        transport = struct.pack("!HHIIBBHHH", src_port, dst_port, 1000, 0, (5 << 4) | 0, tcp_flags, 65535, 0, 0)
+    else:
+        transport = struct.pack("!HHHH", src_port, dst_port, 8, 0)
+    return eth + ip_header + transport
+
+
+def _write_simple_pcap(path, packets_data, linktype=1):
+    header = struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, linktype)
+    records = b""
+    ts_sec = 1700000000
+    for data in packets_data:
+        records += struct.pack("<IIII", ts_sec, 0, len(data), len(data)) + data
+        ts_sec += 1
+    with open(path, "wb") as f:
+        f.write(header + records)
+
+
+class TrafficCliTests(unittest.TestCase):
+    def _make_pcap(self, path):
+        packets_data = [
+            _make_simple_pcap_packet(0x0800, "192.168.1.10", "192.168.1.20", 6, 12345, 80, 0x02),
+            _make_simple_pcap_packet(0x0800, "192.168.1.20", "192.168.1.10", 6, 80, 12345, 0x14),
+        ]
+        _write_simple_pcap(path, packets_data)
+
+    def test_traffic_flows_command_json(self):
+        with tempfile.NamedTemporaryFile(suffix=".pcap", delete=False) as f:
+            path = f.name
+        try:
+            self._make_pcap(path)
+            args = Namespace(command="traffic", traffic_command="flows", file=path, format="json", host=None, port=None, protocol=None, limit=0)
+            output = StringIO()
+            with redirect_stdout(output):
+                status = run_traffic(args)
+            self.assertEqual(status, 0)
+            self.assertIn('"protocol": "tcp"', output.getvalue())
+        finally:
+            os.unlink(path)
+
+    def test_traffic_debug_command_text(self):
+        with tempfile.NamedTemporaryFile(suffix=".pcap", delete=False) as f:
+            path = f.name
+        try:
+            self._make_pcap(path)
+            args = Namespace(command="traffic", traffic_command="debug", file=path, format="text", host=None, port=None, protocol=None, limit=0)
+            output = StringIO()
+            with redirect_stdout(output):
+                status = run_traffic(args)
+            self.assertEqual(status, 0)
+            self.assertIn("Diagnóstico de tráfego", output.getvalue())
+        finally:
+            os.unlink(path)
+
+
+if __name__ == "__main__":
+    unittest.main()

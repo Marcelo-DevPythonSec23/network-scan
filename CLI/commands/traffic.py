@@ -1,90 +1,96 @@
-"""Handler do comando ``traffic`` (EVO-015 Etapa I)."""
+"""Handler do comando ``traffic``."""
 
 from __future__ import annotations
 
-from CLI.engine import FILE_DESCRIPTOR_ERROR
-from traffic.pcap import PcapReadError
-from traffic.capture import PrivilegeError
 import argparse
-from traffic.decoders import decode_packet
 import errno
-from traffic.filters import filter_by_host
-from traffic.filters import filter_by_port
-from traffic.filters import filter_by_protocol
-from traffic.capture import is_capture_available
-from traffic.pcap import read_pcap
-from traffic.capture import start_live_capture
-from traffic.filters import summarize_packets
+import json
 import sys
 
+from CLI.engine import FILE_DESCRIPTOR_ERROR
+from traffic.analysis import analyze_packets
+from traffic.capture import PrivilegeError, is_capture_available, start_live_capture
+from traffic.decoders import decode_packet
+from traffic.filters import apply_filters, summarize_packets
+from traffic.flows import build_flows
+from traffic.pcap import PcapReadError, read_capture
 
+
+def _load_capture(file_path: str):
+    try:
+        return read_capture(file_path)
+    except (OSError, PcapReadError) as exc:
+        print(f"error: could not read capture file: {exc}", file=sys.stderr)
+        return None
+
+
+def _filtered_packets(pcap, args: argparse.Namespace):
+    packets = list(pcap.packets)
+    packets = apply_filters(
+        packets,
+        host=getattr(args, "host", None),
+        port=getattr(args, "port", None),
+        protocol=getattr(args, "protocol", None),
+        linktype=pcap.linktype,
+    )
+    limit = getattr(args, "limit", 0)
+    if limit and limit > 0:
+        packets = packets[:limit]
+    return packets
 
 
 def run_traffic(args: argparse.Namespace) -> int:
-    """Read and analyze PCAP capture files."""
+    """Read and analyze PCAP/PCAPNG capture files."""
     subcommand = getattr(args, "traffic_command", None)
     output_format = getattr(args, "format", "text")
 
     if subcommand == "stats":
-        try:
-            pcap = read_pcap(args.file)
-        except (OSError, PcapReadError) as exc:
-            print(f"error: could not read PCAP file: {exc}", file=sys.stderr)
+        pcap = _load_capture(args.file)
+        if pcap is None:
             return 2
-
-        summary = summarize_packets(pcap.packets)
+        packets = _filtered_packets(pcap, args)
+        summary = summarize_packets(packets, linktype=pcap.linktype)
+        summary["file"] = args.file
+        summary["format"] = pcap.format
+        summary["linktype"] = pcap.linktype
+        summary["warnings"] = list(pcap.warnings)
         if output_format == "json":
-            import json
-
             print(json.dumps(summary, ensure_ascii=False, indent=2))
         elif output_format == "csv":
             print(
-                "total_packets,tcp,udp,other,total_bytes,unique_hosts,unique_ports"
+                "total_packets,tcp,udp,other,dns,http,total_bytes,unique_hosts,unique_ports"
             )
             print(
                 f"{summary['total_packets']},{summary['tcp']},"
-                f"{summary['udp']},{summary['other']},"
+                f"{summary['udp']},{summary['other']},{summary['dns']},{summary['http']},"
                 f"{summary['total_bytes']},{summary['unique_hosts']},"
                 f"{summary['unique_ports']}"
             )
         else:
-            print(f"Arquivo PCAP: {args.file}")
-            print(f"  Pacotes: {summary['total_packets']}")
+            print(f"Arquivo de captura: {args.file}")
+            print(f"  Formato: {pcap.format}")
+            print(f"  Linktype: {pcap.linktype}")
+            print(f"  Pacotes analisados: {summary['total_packets']}")
             print(f"  TCP: {summary['tcp']}")
             print(f"  UDP: {summary['udp']}")
+            print(f"  DNS: {summary['dns']}")
+            print(f"  HTTP: {summary['http']}")
             print(f"  Outros: {summary['other']}")
             print(f"  Bytes totais: {summary['total_bytes']}")
             print(f"  Hosts únicos: {summary['unique_hosts']}")
             print(f"  Portas únicas: {summary['unique_ports']}")
+            for warning in pcap.warnings:
+                print(f"  Aviso: {warning}")
         return 0
 
     if subcommand == "read":
-        try:
-            pcap = read_pcap(args.file)
-        except (OSError, PcapReadError) as exc:
-            print(f"error: could not read PCAP file: {exc}", file=sys.stderr)
+        pcap = _load_capture(args.file)
+        if pcap is None:
             return 2
-
-        packets = list(pcap.packets)
-
-        # Aplica filtros
-        if getattr(args, "host", None):
-            packets = filter_by_host(packets, args.host)
-        if getattr(args, "port", None):
-            packets = filter_by_port(packets, args.port)
-        if getattr(args, "protocol", None):
-            packets = filter_by_protocol(packets, args.protocol)
-
-        # Limite
-        limit = getattr(args, "limit", 0)
-        if limit > 0:
-            packets = packets[:limit]
-
+        packets = _filtered_packets(pcap, args)
         verbose = getattr(args, "verbose", False)
 
         if output_format == "json":
-            import json
-
             data = []
             for pkt in packets:
                 decoded = decode_packet(pkt.data, pcap.linktype)
@@ -99,9 +105,7 @@ def run_traffic(args: argparse.Namespace) -> int:
                 )
             print(json.dumps(data, ensure_ascii=False, indent=2))
         elif output_format == "csv":
-            print(
-                "index,timestamp,src,dst,protocol,src_port,dst_port,length"
-            )
+            print("index,timestamp,src,dst,protocol,src_port,dst_port,length")
             for pkt in packets:
                 decoded = decode_packet(pkt.data, pcap.linktype)
                 src = decoded.get("ipv4", {}).get("src", "")
@@ -120,9 +124,12 @@ def run_traffic(args: argparse.Namespace) -> int:
                     f"{src_port},{dst_port},{pkt.original_len}"
                 )
         else:
-            print(f"Arquivo PCAP: {args.file}")
+            print(f"Arquivo de captura: {args.file}")
+            print(f"  Formato: {pcap.format}")
             print(f"  Linktype: {pcap.linktype}")
             print(f"  Pacotes exibidos: {len(packets)} de {pcap.packet_count}")
+            for warning in pcap.warnings:
+                print(f"  Aviso: {warning}")
             print()
             for pkt in packets:
                 decoded = decode_packet(pkt.data, pcap.linktype)
@@ -134,9 +141,9 @@ def run_traffic(args: argparse.Namespace) -> int:
                     tcp = decoded["tcp"]
                     info = f"TCP {tcp.get('src_port','?')} -> {tcp.get('dst_port','?')}"
                     flags = []
-                    for f in ("syn", "ack", "fin", "rst", "psh", "urg"):
-                        if tcp.get("flags", {}).get(f):
-                            flags.append(f.upper())
+                    for name in ("syn", "ack", "fin", "rst", "psh", "urg"):
+                        if tcp.get("flags", {}).get(name):
+                            flags.append(name.upper())
                     if flags:
                         info += f" [{','.join(flags)}]"
                     info += f" payload={tcp.get('payload_len',0)}B"
@@ -144,21 +151,99 @@ def run_traffic(args: argparse.Namespace) -> int:
                     udp = decoded["udp"]
                     info = f"UDP {udp.get('src_port','?')} -> {udp.get('dst_port','?')}"
                     info += f" payload={udp.get('payload_len',0)}B"
-                elif "dns" in decoded:
+                if "dns" in decoded:
                     dns = decoded["dns"]
-                    info = f"DNS id={dns.get('transaction_id',0)} queries={len(dns.get('queries',[]))}"
+                    info += f" DNS id={dns.get('transaction_id',0)} queries={len(dns.get('queries',[]))}"
                 elif "http" in decoded:
                     http = decoded["http"]
-                    info = f"HTTP {http.get('method','?')} {http.get('path','?')} {http.get('status_code','')}"
+                    info += f" HTTP {http.get('method','') or ''} {http.get('path','') or ''} {http.get('status_code','') or ''}".rstrip()
 
                 print(
                     f"#{pkt.index} t={pkt.timestamp:.6f} "
                     f"{src} -> {dst} proto={proto} len={pkt.original_len} "
-                    f"{info}"
+                    f"{info}".rstrip()
                 )
                 if verbose and "http" in decoded:
                     for name, value in decoded["http"].get("headers", []):
                         print(f"    {name}: {value}")
+        return 0
+
+    if subcommand == "flows":
+        pcap = _load_capture(args.file)
+        if pcap is None:
+            return 2
+        packets = _filtered_packets(pcap, args)
+        flows = build_flows(packets, linktype=pcap.linktype)
+        limit = getattr(args, "limit", 0)
+        if limit and limit > 0:
+            flows = flows[:limit]
+        if output_format == "json":
+            print(json.dumps([flow.to_dict() for flow in flows], ensure_ascii=False, indent=2))
+        elif output_format == "csv":
+            print("protocol,src_ip,src_port,dst_ip,dst_port,packets,bytes,duration_seconds,retransmissions,resets,incomplete_handshake")
+            for flow in flows:
+                print(
+                    f"{flow.protocol},{flow.src_ip},{flow.src_port},{flow.dst_ip},{flow.dst_port},"
+                    f"{flow.packet_count},{flow.bytes_total},{flow.duration_seconds:.6f},"
+                    f"{flow.retransmissions},{flow.tcp_rst},{str(flow.incomplete_handshake).lower()}"
+                )
+        else:
+            print(f"Fluxos reconstruídos: {len(flows)}")
+            for flow in flows:
+                print(
+                    f"- {flow.key} packets={flow.packet_count} bytes={flow.bytes_total} "
+                    f"dur={flow.duration_seconds:.6f}s retrans={flow.retransmissions} "
+                    f"rst={flow.tcp_rst} incomplete={str(flow.incomplete_handshake).lower()}"
+                )
+                print(f"  packets={flow.packet_indexes[:20]}{'...' if len(flow.packet_indexes) > 20 else ''}")
+        return 0
+
+    if subcommand == "debug":
+        pcap = _load_capture(args.file)
+        if pcap is None:
+            return 2
+        packets = _filtered_packets(pcap, args)
+        report = analyze_packets(packets, linktype=pcap.linktype)
+        report["file"] = args.file
+        report["format"] = pcap.format
+        report["warnings"] = list(pcap.warnings)
+        findings = report["findings"]
+        limit = getattr(args, "limit", 0)
+        if limit and limit > 0:
+            findings = findings[:limit]
+            report["findings"] = findings
+        if output_format == "json":
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+        elif output_format == "csv":
+            print("severity,category,title,flow,packet_index")
+            for finding in findings:
+                evidence = finding.get("evidence", {})
+                print(
+                    f"{finding.get('severity','')},{finding.get('category','')},"
+                    f"{str(finding.get('title','')).replace(',', ';')},"
+                    f"{str(evidence.get('flow','')).replace(',', ';')},"
+                    f"{evidence.get('packet_index','')}"
+                )
+        else:
+            print(f"Diagnóstico de tráfego: {args.file}")
+            print(f"  Formato: {pcap.format}")
+            print(f"  Fluxos: {report['flow_count']}")
+            summary = report["summary"]
+            print(f"  Consultas DNS: {summary['dns_queries']} (respostas: {summary['dns_responses']})")
+            print(f"  HTTP erros: {summary['http_error_responses']}")
+            print(f"  Fluxos com retransmissão: {summary['retransmission_flows']}")
+            print(f"  Handshakes TCP incompletos: {summary['incomplete_tcp_handshakes']}")
+            print(f"  Fluxos com RST: {summary['reset_flows']}")
+            for warning in pcap.warnings:
+                print(f"  Aviso: {warning}")
+            print()
+            if not findings:
+                print("Nenhum indicador de debugging/anomalia detectado pelos checks atuais.")
+            for finding in findings:
+                print(f"[{finding['severity'].upper()}] {finding['title']}")
+                print(f"  categoria: {finding['category']}")
+                print(f"  evidencia: {finding['evidence']}")
+                print(f"  detalhe: {finding['description']}")
         return 0
 
     if subcommand == "live":
@@ -192,17 +277,23 @@ def run_traffic(args: argparse.Namespace) -> int:
                     "timestamp": p.timestamp,
                     "original_len": len(p.data),
                     "data": p.data,
+                    "index": i,
+                    "captured_len": len(p.data),
                 })()
-                for p in live_packets
-            ]
+                for i, p in enumerate(live_packets)
+            ],
+            linktype=1,
         )
         print(f"Captura ao vivo: {len(live_packets)} pacotes capturados")
-        print(f"  TCP: {summary['tcp']}, UDP: {summary['udp']}, Outros: {summary['other']}")
+        print(
+            f"  TCP: {summary['tcp']}, UDP: {summary['udp']}, DNS: {summary['dns']}, "
+            f"HTTP: {summary['http']}, Outros: {summary['other']}"
+        )
         print(f"  Bytes: {summary['total_bytes']}")
         return 0
 
-    # No subcommand specified: show help.
     print(
-        "error: traffic subcommand required (read, stats, live)", file=sys.stderr
+        "error: traffic subcommand required (read, stats, flows, debug, live)",
+        file=sys.stderr,
     )
     return 2

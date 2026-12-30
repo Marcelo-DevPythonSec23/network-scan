@@ -385,7 +385,7 @@ implementação atual; comandos fora dela têm apenas saída textual.
 | `report generate` | sim | sim | sim |
 | `report inventory` | sim | sim | sim |
 | `cve list` / `show` / `search` / `stats` | sim | sim | sim |
-| `traffic read` / `stats` | sim | sim | sim |
+| `traffic read` / `stats` / `flows` / `debug` | sim | sim | sim |
 | `plugins list` / `categories` / `run` | sim | sim | não¹ |
 
 ¹ `plugins` aceita `--format csv` no parser, mas o handler hoje implementa
@@ -849,13 +849,17 @@ Exemplo de plugin em `examples/plugins/example_banner_check.py`.
 
 ## Captura e análise de tráfego
 
-O comando `traffic` lê arquivos PCAP/PCAPNG, decodifica protocolos de rede
-(Ethernet, IPv4, TCP, UDP, DNS, HTTP), aplica filtros e produz estatísticas.
-A captura em tempo real requer privilégios de root (raw sockets).
+O comando `traffic` lê arquivos PCAP/PCAPNG (suporte PCAP completo e PCAPNG
+mínimo para blocos SHB/IDB/EPB/SPB), decodifica protocolos de rede (Ethernet,
+IPv4, TCP, UDP, DNS e HTTP básico), aplica filtros, reconstrói fluxos e gera
+indicadores de debugging/anomalias com evidências. A captura em tempo real
+requer privilégios de root (raw sockets).
 
 ```bash
 python3 main.py traffic read capture.pcap --limit 50
 python3 main.py traffic stats capture.pcap --format json
+python3 main.py traffic flows capture.pcap --host 192.168.1.10 --format json
+python3 main.py traffic debug capture.pcap --protocol dns --format text
 python3 main.py traffic read capture.pcap --host 192.168.1.10 --port 80 --protocol tcp -v
 python3 main.py traffic live --timeout 30 --max-packets 5000   # requer root
 ```
@@ -864,9 +868,18 @@ python3 main.py traffic live --timeout 30 --max-packets 5000   # requer root
 
 | Subcomando | Função |
 |---|---|
-| `read FILE` | Lê e exibe pacotes de um arquivo PCAP |
-| `stats FILE` | Estatísticas de tráfego de um arquivo PCAP |
+| `read FILE` | Lê e exibe pacotes de um arquivo PCAP/PCAPNG |
+| `stats FILE` | Estatísticas de tráfego (com filtros opcionais) |
+| `flows FILE` | Reconstrói fluxos TCP/UDP e resume sessões/comunicações |
+| `debug FILE` | Indicadores de debugging/anomalias baseados em evidências |
 | `live` | Captura em tempo real (requer root) |
+
+### Limitações conhecidas (tráfego)
+
+- Não é equivalente ao Wireshark: não há GUI, dissectors profundos completos, reassembly TCP completo de aplicação, follow-stream interativo, decriptação TLS ou filtros BPF.
+- `traffic live` captura pacotes brutos e reporta resumo agregado; não faz inspeção interativa em tempo real.
+- O suporte PCAPNG é mínimo (SHB/IDB/EPB/SPB); blocos/opções avançadas podem ser ignorados com aviso.
+- Diagnósticos de `debug` são heurísticos quando indicado e devem ser interpretados com o contexto da captura.
 
 ### Opções do `read`
 
