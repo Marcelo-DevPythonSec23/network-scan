@@ -92,6 +92,21 @@ class ProtocolFilterTests(unittest.TestCase):
         self.assertEqual(filtered[0].index, 0)
 
 
+class TrafficStatsTests(unittest.TestCase):
+    def test_summarize_packets_includes_top_talkers_and_window(self):
+        from traffic.filters import summarize_packets
+        packets = [
+            _pkt(0, 100, _eth_ipv4_tcp("10.0.0.1", "10.0.0.2", 12345, 80, 1, 0, 0x02)),
+            _pkt(1, 101, _eth_ipv4_tcp("10.0.0.1", "10.0.0.2", 12345, 80, 2, 0, 0x10)),
+            _pkt(2, 102, _eth_ipv4_udp("10.0.0.3", "8.8.8.8", 53000, 53, b"x")),
+        ]
+        summary = summarize_packets(packets, linktype=1)
+        self.assertEqual(summary["total_packets"], 3)
+        self.assertEqual(summary["top_sources"][0]["key"], "10.0.0.1")
+        self.assertEqual(summary["duration_seconds"], 2.0)
+        self.assertTrue(any(item["key"] == 80 for item in summary["top_ports"]))
+
+
 class PcapngTests(unittest.TestCase):
     def _block(self, block_type, body, endian="<"):
         total = 12 + len(body)
