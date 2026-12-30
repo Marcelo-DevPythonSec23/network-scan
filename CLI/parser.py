@@ -637,6 +637,10 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
         help="filter by protocol",
     )
     traffic_read.add_argument(
+        "--contains", metavar="TEXT",
+        help="filter packets whose raw payload/decoded text contains TEXT (case-insensitive)",
+    )
+    traffic_read.add_argument(
         "-v", "--verbose", action="store_true",
         help="show full packet details",
     )
@@ -655,6 +659,7 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
         "--protocol", choices=("tcp", "udp", "dns", "http"),
         help="filter by protocol",
     )
+    traffic_stats.add_argument("--contains", metavar="TEXT", help="filter packets whose payload contains TEXT (case-insensitive)")
     _add_output_format(traffic_stats)
 
     traffic_flows = traffic_cmd.add_parser(
@@ -668,6 +673,7 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
         "--protocol", choices=("tcp", "udp", "dns", "http"),
         help="filter by protocol",
     )
+    traffic_flows.add_argument("--contains", metavar="TEXT", help="filter packets whose payload contains TEXT (case-insensitive)")
     traffic_flows.add_argument(
         "--limit", type=int, default=0, metavar="N",
         help="maximum number of flows to display (0 = all)",
@@ -685,11 +691,25 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
         "--protocol", choices=("tcp", "udp", "dns", "http"),
         help="filter by protocol",
     )
+    traffic_debug.add_argument("--contains", metavar="TEXT", help="filter packets whose payload contains TEXT (case-insensitive)")
     traffic_debug.add_argument(
         "--limit", type=int, default=0, metavar="N",
         help="maximum number of findings to display (0 = all)",
     )
     _add_output_format(traffic_debug)
+
+    traffic_timeline = traffic_cmd.add_parser(
+        "timeline",
+        help="show packet timeline buckets from a capture file",
+    )
+    traffic_timeline.add_argument("file", help="path to capture file (PCAP/PCAPNG)")
+    traffic_timeline.add_argument("--host", help="filter by host IP address")
+    traffic_timeline.add_argument("--port", type=int, help="filter by TCP/UDP port")
+    traffic_timeline.add_argument("--protocol", choices=("tcp", "udp", "dns", "http"), help="filter by protocol")
+    traffic_timeline.add_argument("--contains", metavar="TEXT", help="filter packets whose payload contains TEXT (case-insensitive)")
+    traffic_timeline.add_argument("--bucket-seconds", type=int, default=1, metavar="N", help="timeline bucket size in seconds (default: 1)")
+    traffic_timeline.add_argument("--limit", type=int, default=0, metavar="N", help="maximum number of buckets to display (0 = all)")
+    _add_output_format(traffic_timeline)
 
     traffic_live = traffic_cmd.add_parser(
         "live",

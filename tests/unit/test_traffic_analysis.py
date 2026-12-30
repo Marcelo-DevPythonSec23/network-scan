@@ -107,6 +107,48 @@ class TrafficStatsTests(unittest.TestCase):
         self.assertTrue(any(item["key"] == 80 for item in summary["top_ports"]))
 
 
+class TrafficTimelineTests(unittest.TestCase):
+    def test_build_timeline_buckets_packets(self):
+        from traffic.analysis import build_timeline
+        packets = [
+            _pkt(0, 100.1, _eth_ipv4_tcp("10.0.0.1", "10.0.0.2", 12345, 80, 1, 0, 0x02)),
+            _pkt(1, 100.8, _eth_ipv4_tcp("10.0.0.2", "10.0.0.1", 80, 12345, 1, 1, 0x12)),
+            _pkt(2, 101.2, _eth_ipv4_udp("10.0.0.3", "8.8.8.8", 53000, 53, b"x")),
+        ]
+        timeline = build_timeline(packets, linktype=1, bucket_seconds=1)
+        self.assertEqual(len(timeline), 2)
+        self.assertEqual(timeline[0]["packets"], 2)
+        self.assertEqual(timeline[1]["packets"], 1)
+
+    def test_timeline_cli_json(self):
+        with tempfile.NamedTemporaryFile(suffix=".pcap", delete=False) as f:
+            path = f.name
+        try:
+            packets_data = [
+                _make_simple_pcap_packet(0x0800, "192.168.1.10", "192.168.1.20", 6, 12345, 80, 0x02),
+            ]
+            _write_simple_pcap(path, packets_data)
+            args = Namespace(command="traffic", traffic_command="timeline", file=path, format="json", host=None, port=None, protocol=None, contains=None, limit=0, bucket_seconds=60)
+            output = StringIO()
+            with redirect_stdout(output):
+                status = run_traffic(args)
+            self.assertEqual(status, 0)
+            self.assertIn('"buckets"', output.getvalue())
+        finally:
+            os.unlink(path)
+
+
+class ContainsFilterTests(unittest.TestCase):
+    def test_filter_by_contains_matches_payload(self):
+        from traffic.filters import filter_by_contains
+        packets = [
+            _pkt(0, 100, b"hello world"),
+            _pkt(1, 101, b"nothing here"),
+        ]
+        filtered = filter_by_contains(packets, "WORLD")
+        self.assertEqual([p.index for p in filtered], [0])
+
+
 class PcapngTests(unittest.TestCase):
     def _block(self, block_type, body, endian="<"):
         total = 12 + len(body)

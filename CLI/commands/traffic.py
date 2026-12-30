@@ -8,7 +8,7 @@ import json
 import sys
 
 from CLI.engine import FILE_DESCRIPTOR_ERROR
-from traffic.analysis import analyze_packets
+from traffic.analysis import analyze_packets, build_timeline
 from traffic.capture import PrivilegeError, is_capture_available, start_live_capture
 from traffic.decoders import decode_packet
 from traffic.filters import apply_filters, summarize_packets
@@ -31,6 +31,7 @@ def _filtered_packets(pcap, args: argparse.Namespace):
         host=getattr(args, "host", None),
         port=getattr(args, "port", None),
         protocol=getattr(args, "protocol", None),
+        contains=getattr(args, "contains", None),
         linktype=pcap.linktype,
     )
     limit = getattr(args, "limit", 0)
@@ -208,6 +209,35 @@ def run_traffic(args: argparse.Namespace) -> int:
                 print(f"  packets={flow.packet_indexes[:20]}{'...' if len(flow.packet_indexes) > 20 else ''}")
         return 0
 
+    if subcommand == "timeline":
+        pcap = _load_capture(args.file)
+        if pcap is None:
+            return 2
+        packets = _filtered_packets(pcap, args)
+        timeline = build_timeline(
+            packets,
+            linktype=pcap.linktype,
+            bucket_seconds=getattr(args, "bucket_seconds", 1) or 1,
+        )
+        limit = getattr(args, "limit", 0)
+        if limit and limit > 0:
+            timeline = timeline[:limit]
+        if output_format == "json":
+            print(json.dumps({"file": args.file, "format": pcap.format, "buckets": timeline}, ensure_ascii=False, indent=2))
+        elif output_format == "csv":
+            print("bucket_start,packets,bytes,tcp,udp,dns,http")
+            for row in timeline:
+                print(f"{row['bucket_start']},{row['packets']},{row['bytes']},{row['tcp']},{row['udp']},{row['dns']},{row['http']}")
+        else:
+            print(f"Timeline: {args.file}")
+            print(f"  Buckets: {len(timeline)} (bucket={getattr(args, 'bucket_seconds', 1) or 1}s)")
+            for row in timeline:
+                print(
+                    f"- t={row['bucket_start']} packets={row['packets']} bytes={row['bytes']} "
+                    f"tcp={row['tcp']} udp={row['udp']} dns={row['dns']} http={row['http']}"
+                )
+        return 0
+
     if subcommand == "debug":
         pcap = _load_capture(args.file)
         if pcap is None:
@@ -303,7 +333,7 @@ def run_traffic(args: argparse.Namespace) -> int:
         return 0
 
     print(
-        "error: traffic subcommand required (read, stats, flows, debug, live)",
+        "error: traffic subcommand required (read, stats, flows, debug, timeline, live)",
         file=sys.stderr,
     )
     return 2

@@ -385,7 +385,7 @@ implementação atual; comandos fora dela têm apenas saída textual.
 | `report generate` | sim | sim | sim |
 | `report inventory` | sim | sim | sim |
 | `cve list` / `show` / `search` / `stats` | sim | sim | sim |
-| `traffic read` / `stats` / `flows` / `debug` | sim | sim | sim |
+| `traffic read` / `stats` / `flows` / `debug` / `timeline` | sim | sim | sim |
 | `plugins list` / `categories` / `run` | sim | sim | não¹ |
 
 ¹ `plugins` aceita `--format csv` no parser, mas o handler hoje implementa
@@ -860,7 +860,8 @@ python3 main.py traffic read capture.pcap --limit 50
 python3 main.py traffic stats capture.pcap --format json
 python3 main.py traffic flows capture.pcap --host 192.168.1.10 --format json
 python3 main.py traffic debug capture.pcap --protocol dns --format text
-python3 main.py traffic read capture.pcap --host 192.168.1.10 --port 80 --protocol tcp -v
+python3 main.py traffic timeline capture.pcap --bucket-seconds 60 --format json
+python3 main.py traffic read capture.pcap --host 192.168.1.10 --port 80 --protocol tcp --contains "GET" -v
 python3 main.py traffic live --timeout 30 --max-packets 5000   # requer root
 ```
 
@@ -872,6 +873,7 @@ python3 main.py traffic live --timeout 30 --max-packets 5000   # requer root
 | `stats FILE` | Estatísticas de tráfego (com filtros opcionais) |
 | `flows FILE` | Reconstrói fluxos TCP/UDP e resume sessões/comunicações |
 | `debug FILE` | Indicadores de debugging/anomalias baseados em evidências |
+| `timeline FILE` | Linha do tempo por buckets (picos/volume/protocolos) |
 | `live` | Captura em tempo real (requer root) |
 
 ### Limitações conhecidas (tráfego)

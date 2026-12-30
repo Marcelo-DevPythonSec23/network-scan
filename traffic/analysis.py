@@ -65,6 +65,41 @@ def _decode_packet_layers(packet: PcapPacket, *, linktype: int = 1):
     return ip, tcp, udp, dns, http
 
 
+def build_timeline(packets: list[PcapPacket], *, linktype: int = 1, bucket_seconds: int = 1) -> list[dict]:
+    """Agrupa pacotes por janela temporal para análise de picos/latência."""
+    if bucket_seconds <= 0:
+        bucket_seconds = 1
+    buckets: dict[int, dict] = {}
+    for pkt in packets:
+        ts = int(getattr(pkt, 'timestamp', 0.0))
+        bucket = ts - (ts % bucket_seconds)
+        entry = buckets.setdefault(bucket, {
+            'bucket_start': bucket,
+            'bucket_seconds': bucket_seconds,
+            'packets': 0,
+            'bytes': 0,
+            'tcp': 0,
+            'udp': 0,
+            'dns': 0,
+            'http': 0,
+        })
+        entry['packets'] += 1
+        entry['bytes'] += getattr(pkt, 'original_len', 0)
+        try:
+            _ip, tcp, udp, dns, http = _decode_packet_layers(pkt, linktype=linktype)
+        except Exception:
+            tcp = udp = dns = http = None
+        if tcp is not None:
+            entry['tcp'] += 1
+        if udp is not None:
+            entry['udp'] += 1
+        if dns is not None:
+            entry['dns'] += 1
+        if http is not None:
+            entry['http'] += 1
+    return [buckets[k] for k in sorted(buckets)]
+
+
 def analyze_packets(packets: list[PcapPacket], *, linktype: int = 1) -> dict:
     """Gera diagnóstico de debugging e indicadores de anomalia."""
     findings: list[TrafficFinding] = []
@@ -149,6 +184,8 @@ def analyze_packets(packets: list[PcapPacket], *, linktype: int = 1) -> dict:
     dns_queries = 0
     dns_responses = 0
     http_errors = 0
+    dns_pending: dict[tuple[str, str, int], float] = {}
+    dns_rtts: list[float] = []
     for pkt in packets:
         try:
             ip, _tcp, _udp, dns, http = _decode_packet_layers(pkt, linktype=linktype)
@@ -160,8 +197,24 @@ def analyze_packets(packets: list[PcapPacket], *, linktype: int = 1) -> dict:
             is_response = bool(dns.flags & 0x8000)
             if is_response:
                 dns_responses += 1
+                qkey = (ip.dst_ip, ip.src_ip, dns.transaction_id)
+                sent = dns_pending.pop(qkey, None)
+                if sent is not None:
+                    rtt = max(0.0, pkt.timestamp - sent)
+                    dns_rtts.append(rtt)
+                    if rtt >= 1.0:
+                        findings.append(
+                            TrafficFinding(
+                                severity="low",
+                                category="dns",
+                                title="Latência DNS elevada",
+                                description="Resposta DNS observada com RTT alto (>= 1.0s) entre consulta e resposta correlacionadas por txid/endpoint.",
+                                evidence={"packet_index": pkt.index, "txid": dns.transaction_id, "rtt_seconds": round(rtt, 6)},
+                            )
+                        )
             else:
                 dns_queries += 1
+                dns_pending[(ip.src_ip, ip.dst_ip, dns.transaction_id)] = pkt.timestamp
         if http is not None and http.status_code is not None and http.status_code >= 400:
             http_errors += 1
             findings.append(
@@ -194,6 +247,16 @@ def analyze_packets(packets: list[PcapPacket], *, linktype: int = 1) -> dict:
                 evidence={"dns_queries": dns_queries, "dns_responses": dns_responses},
             )
         )
+    elif dns_pending:
+        findings.append(
+            TrafficFinding(
+                severity="low",
+                category="dns",
+                title="Consultas DNS sem resposta correlacionada",
+                description="Algumas consultas DNS não tiveram resposta correlacionada por txid/endpoints dentro da captura analisada.",
+                evidence={"unanswered_queries": len(dns_pending), "dns_queries": dns_queries, "dns_responses": dns_responses},
+            )
+        )
 
     findings_sorted = sorted(
         findings,
@@ -203,13 +266,19 @@ def analyze_packets(packets: list[PcapPacket], *, linktype: int = 1) -> dict:
             item.title,
         ),
     )
+    avg_dns_rtt = (sum(dns_rtts) / len(dns_rtts)) if dns_rtts else None
+    max_dns_rtt = max(dns_rtts) if dns_rtts else None
     return {
         "flow_count": len(flows),
         "flows": [flow.to_dict() for flow in flows],
         "findings": [finding.to_dict() for finding in findings_sorted],
+        "timeline": build_timeline(packets, linktype=linktype),
         "summary": {
             "dns_queries": dns_queries,
             "dns_responses": dns_responses,
+            "dns_unanswered": len(dns_pending),
+            "dns_avg_rtt_seconds": avg_dns_rtt,
+            "dns_max_rtt_seconds": max_dns_rtt,
             "http_error_responses": http_errors,
             "retransmission_flows": sum(1 for flow in flows if flow.retransmissions > 0),
             "incomplete_tcp_handshakes": sum(1 for flow in flows if flow.incomplete_handshake),

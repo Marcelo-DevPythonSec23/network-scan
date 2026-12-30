@@ -152,12 +152,34 @@ def filter_by_timestamp(packets, since: float | None = None, until: float | None
     return result
 
 
+def filter_by_contains(packets, needle: str):
+    """Filtra pacotes cujo payload bruto contém o texto (case-insensitive)."""
+    if not needle:
+        return list(packets)
+    needle_lower = needle.lower().encode('utf-8', errors='ignore')
+    needle_text = needle.lower()
+    result = []
+    for pkt in packets:
+        data = getattr(pkt, 'data', b'') or b''
+        if needle_lower and needle_lower in data.lower():
+            result.append(pkt)
+            continue
+        try:
+            text = data.decode('latin-1', errors='ignore').lower()
+        except Exception:
+            text = ''
+        if needle_text in text:
+            result.append(pkt)
+    return result
+
+
 def apply_filters(
     packets,
     *,
     host: str | None = None,
     port: int | None = None,
     protocol: str | None = None,
+    contains: str | None = None,
     since: float | None = None,
     until: float | None = None,
     linktype: int = 1,
@@ -170,6 +192,8 @@ def apply_filters(
         filtered = filter_by_port(filtered, port, linktype=linktype)
     if protocol:
         filtered = filter_by_protocol(filtered, protocol, linktype=linktype)
+    if contains:
+        filtered = filter_by_contains(filtered, contains)
     if since is not None or until is not None:
         filtered = filter_by_timestamp(filtered, since=since, until=until)
     return filtered
