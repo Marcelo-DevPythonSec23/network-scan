@@ -150,6 +150,36 @@ class ContainsFilterTests(unittest.TestCase):
         self.assertEqual([p.index for p in filtered], [0])
 
 
+class TrafficStreamTests(unittest.TestCase):
+    def test_reconstruct_tcp_streams_is_traceable(self):
+        from traffic.streams import reconstruct_tcp_streams
+        packets = [
+            _pkt(0, 100.0, _eth_ipv4_tcp("10.0.0.1", "10.0.0.2", 12345, 80, 1, 0, 0x18, b"GET /")),
+            _pkt(1, 100.1, _eth_ipv4_tcp("10.0.0.1", "10.0.0.2", 12345, 80, 6, 0, 0x18, b" HTTP/1.1")),
+        ]
+        streams = reconstruct_tcp_streams(packets, linktype=1)
+        self.assertEqual(len(streams), 1)
+        self.assertIn("GET / HTTP/1.1", streams[0]["directions"]["a_to_b"]["text_preview"])
+        self.assertEqual(streams[0]["directions"]["a_to_b"]["segments"][0]["packet_index"], 0)
+
+    def test_follow_cli_json(self):
+        with tempfile.NamedTemporaryFile(suffix=".pcap", delete=False) as f:
+            path = f.name
+        try:
+            packets_data = [
+                _make_simple_pcap_packet(0x0800, "192.168.1.10", "192.168.1.20", 6, 12345, 80, 0x18),
+            ]
+            _write_simple_pcap(path, packets_data)
+            args = Namespace(command="traffic", traffic_command="follow", file=path, format="json", host=None, port=None, contains=None, limit=0, flow=None)
+            output = StringIO()
+            with redirect_stdout(output):
+                status = run_traffic(args)
+            self.assertEqual(status, 0)
+            self.assertIn('"streams"', output.getvalue())
+        finally:
+            os.unlink(path)
+
+
 class TrafficExportTests(unittest.TestCase):
     def test_export_json_includes_traceable_flows_and_findings(self):
         with tempfile.NamedTemporaryFile(suffix=".pcap", delete=False) as f:

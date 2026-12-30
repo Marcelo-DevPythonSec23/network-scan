@@ -724,6 +724,18 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
     traffic_export.add_argument("--limit", type=int, default=0, metavar="N", help="maximum number of flows/findings to include (0 = all)")
     _add_output_format(traffic_export)
 
+    traffic_follow = traffic_cmd.add_parser(
+        "follow",
+        help="reconstruct a TCP stream heuristically (traceable, best-effort)",
+    )
+    traffic_follow.add_argument("file", help="path to capture file (PCAP/PCAPNG)")
+    traffic_follow.add_argument("--flow", metavar="KEY", help="flow key (e.g. tcp:1.1.1.1:123->2.2.2.2:80)")
+    traffic_follow.add_argument("--host", help="filter by host IP address")
+    traffic_follow.add_argument("--port", type=int, help="filter by TCP/UDP port")
+    traffic_follow.add_argument("--contains", metavar="TEXT", help="filter packets whose payload contains TEXT (case-insensitive)")
+    traffic_follow.add_argument("--limit", type=int, default=0, metavar="N", help="maximum number of streams to show (0 = all)")
+    _add_output_format(traffic_follow)
+
     traffic_live = traffic_cmd.add_parser(
         "live",
         help="capture live traffic (requires root privileges)",

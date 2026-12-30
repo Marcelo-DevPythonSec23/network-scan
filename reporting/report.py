@@ -311,6 +311,15 @@ def generate_traffic_report(
             f"- {flow.get('key')} packets={flow.get('packet_count')} bytes={flow.get('bytes_total')} idx={flow.get('packet_indexes', [])[:10]}"
         )
     lines.append("")
+    streams = report.get("streams", [])
+    if streams:
+        lines.append("Streams TCP (heuristicos, rastreaveis):")
+        for stream in streams[:10]:
+            key = stream.get('key')
+            a = stream.get('directions', {}).get('a_to_b', {})
+            b = stream.get('directions', {}).get('b_to_a', {})
+            lines.append(f"- {key} a_to_b={a.get('payload_len',0)}B b_to_a={b.get('payload_len',0)}B packets={len(stream.get('packet_indexes',[]))}")
+        lines.append("")
     lines.append("Limitacoes:")
     for item in report.get("limitations", []):
         lines.append(f"- {item}")

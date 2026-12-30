@@ -17,6 +17,7 @@ from traffic.decoders import decode_packet
 from traffic.filters import apply_filters, summarize_packets
 from traffic.flows import build_flows
 from traffic.pcap import PcapReadError, read_capture
+from traffic.streams import reconstruct_tcp_streams
 
 
 def _load_capture(file_path: str):
@@ -250,12 +251,14 @@ def run_traffic(args: argparse.Namespace) -> int:
         summary = summarize_packets(packets, linktype=pcap.linktype)
         analysis = analyze_packets(packets, linktype=pcap.linktype)
         timeline = build_timeline(packets, linktype=pcap.linktype, bucket_seconds=getattr(args, "bucket_seconds", 1) or 1)
+        streams = reconstruct_tcp_streams(packets, linktype=pcap.linktype)
         flows = analysis.get("flows", [])
         findings = analysis.get("findings", [])
         limit = getattr(args, "limit", 0)
         if limit and limit > 0:
             flows = flows[:limit]
             findings = findings[:limit]
+            streams = streams[:limit]
         report = build_traffic_report(
             file_path=args.file,
             capture_format=pcap.format,
@@ -265,7 +268,45 @@ def run_traffic(args: argparse.Namespace) -> int:
             timeline=timeline,
             warnings=pcap.warnings,
         )
+        report["streams"] = streams
         print(generate_traffic_report(report, output_format=output_format))
+        return 0
+
+    if subcommand == "follow":
+        pcap = _load_capture(args.file)
+        if pcap is None:
+            return 2
+        packets = _filtered_packets(pcap, args)
+        streams = reconstruct_tcp_streams(packets, linktype=pcap.linktype)
+        flow_key = getattr(args, "flow", None)
+        if flow_key:
+            streams = [s for s in streams if s.get("key") == flow_key]
+        limit = getattr(args, "limit", 0)
+        if limit and limit > 0:
+            streams = streams[:limit]
+        if output_format == "json":
+            print(json.dumps({"file": args.file, "format": pcap.format, "streams": streams}, ensure_ascii=False, indent=2))
+        elif output_format == "csv":
+            print("flow,direction,packet_index,seq,payload_len,src,dst")
+            for stream in streams:
+                for direction_name in ("a_to_b", "b_to_a"):
+                    for seg in stream["directions"][direction_name]["segments"]:
+                        print(
+                            f"{stream['key']},{direction_name},{seg['packet_index']},{seg['seq']},{seg['payload_len']},"
+                            f"{seg['src_ip']}:{seg['src_port']},{seg['dst_ip']}:{seg['dst_port']}"
+                        )
+        else:
+            print(f"TCP streams (heuristic): {args.file}")
+            if not streams:
+                print("  (no TCP stream payloads found for current filters)")
+            for stream in streams:
+                print(f"- {stream['key']} packets={len(stream.get('packet_indexes', []))}")
+                for direction_name in ("a_to_b", "b_to_a"):
+                    direction = stream["directions"][direction_name]
+                    print(f"  {direction_name}: bytes={direction['payload_len']} segments={len(direction['segments'])}")
+                    if direction.get("text_preview"):
+                        preview = direction['text_preview'].replace('\n', '\\n')[:200]
+                        print(f"    preview: {preview}")
         return 0
 
     if subcommand == "debug":
@@ -363,7 +404,7 @@ def run_traffic(args: argparse.Namespace) -> int:
         return 0
 
     print(
-        "error: traffic subcommand required (read, stats, flows, debug, timeline, export, live)",
+        "error: traffic subcommand required (read, stats, flows, debug, timeline, export, follow, live)",
         file=sys.stderr,
     )
     return 2
