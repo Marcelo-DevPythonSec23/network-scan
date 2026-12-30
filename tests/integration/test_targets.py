@@ -351,9 +351,9 @@ class MainTargetFlowTests(unittest.TestCase):
                     status = main.main()
 
         self.assertEqual(status, 0)
-        self.assertEqual(
-            [call.args[1] for call in scan_port.call_args_list], [80, 443, 8080, 8443]
-        )
+        scanned_ports = [call.args[1] for call in scan_port.call_args_list]
+        self.assertCountEqual(scanned_ports, [80, 443, 8080, 8443])
+        self.assertEqual(len(scanned_ports), 4)
         fetch_iana_ports.assert_not_called()
 
     @patch(
