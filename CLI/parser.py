@@ -751,6 +751,15 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
         "--max-packets", type=int, default=1000,
         help="maximum number of packets to capture (default: 1000)",
     )
+    traffic_live.add_argument(
+        "--output", metavar="FILE", help="save captured packets to a PCAP file and write a .manifest.json session file",
+    )
+
+    traffic_interfaces = traffic_cmd.add_parser(
+        "interfaces",
+        help="list local network interfaces available for capture selection",
+    )
+    _add_output_format(traffic_interfaces)
 
     vuln = commands.add_parser(
         "vuln",

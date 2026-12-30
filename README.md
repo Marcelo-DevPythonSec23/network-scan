@@ -864,7 +864,8 @@ python3 main.py traffic timeline capture.pcap --bucket-seconds 60 --format json
 python3 main.py traffic export capture.pcap --format json
 python3 main.py traffic follow capture.pcap --flow "tcp:10.0.0.1:12345->10.0.0.2:80" --format json
 python3 main.py traffic read capture.pcap --host 192.168.1.10 --port 80 --protocol tcp --contains "GET" -v
-python3 main.py traffic live --timeout 30 --max-packets 5000   # requer root
+python3 main.py traffic interfaces --format json
+python3 main.py traffic live --timeout 30 --max-packets 5000 --output capture.pcap   # requer root
 ```
 
 ### Subcomandos
@@ -878,7 +879,8 @@ python3 main.py traffic live --timeout 30 --max-packets 5000   # requer root
 | `timeline FILE` | Linha do tempo por buckets (picos/volume/protocolos) |
 | `export FILE` | Relatório rastreável (fluxos/achados/timeline/streams) integrado ao reporting |
 | `follow FILE` | Reconstrução heurística de stream TCP (rastreável) |
-| `live` | Captura em tempo real (requer root) |
+| `interfaces` | Lista interfaces locais para seleção de captura |
+| `live` | Captura em tempo real (requer root; pode salvar PCAP + manifesto) |
 
 ### Limitações conhecidas (tráfego)
 

@@ -106,3 +106,54 @@ def start_live_capture(
 def is_capture_available() -> bool:
     """Retorna True se a captura em tempo real está disponível (root + raw sockets)."""
     return _has_raw_socket_privilege()
+
+
+def list_interfaces() -> list[dict]:
+    """Lista interfaces de rede locais (best effort, sem root)."""
+    import os
+
+    base = "/sys/class/net"
+    results: list[dict] = []
+    if not os.path.isdir(base):
+        return results
+    for name in sorted(os.listdir(base)):
+        iface = {"name": name, "available": False, "is_up": False, "mac": None, "mtu": None}
+        iface_path = os.path.join(base, name)
+        operstate = os.path.join(iface_path, "operstate")
+        address = os.path.join(iface_path, "address")
+        mtu_path = os.path.join(iface_path, "mtu")
+        try:
+            with open(operstate, "r", encoding="utf-8") as fh:
+                state = fh.read().strip()
+            iface["is_up"] = state == "up"
+            iface["state"] = state
+        except OSError:
+            iface["state"] = "unknown"
+        try:
+            with open(address, "r", encoding="utf-8") as fh:
+                iface["mac"] = fh.read().strip() or None
+        except OSError:
+            pass
+        try:
+            with open(mtu_path, "r", encoding="utf-8") as fh:
+                iface["mtu"] = int(fh.read().strip())
+        except (OSError, ValueError):
+            pass
+        iface["available"] = True
+        results.append(iface)
+    return results
+
+
+def write_pcap(path: str, packets: list[LivePacket], *, linktype: int = 1) -> None:
+    """Escreve pacotes capturados em arquivo PCAP (little-endian)."""
+    import struct
+
+    with open(path, "wb") as fh:
+        fh.write(struct.pack("<IHHIIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, linktype))
+        for pkt in packets:
+            ts = float(getattr(pkt, "timestamp", 0.0))
+            sec = int(ts)
+            usec = int((ts - sec) * 1_000_000)
+            data = bytes(getattr(pkt, "data", b""))
+            fh.write(struct.pack("<IIII", sec, usec, len(data), len(data)))
+            fh.write(data)

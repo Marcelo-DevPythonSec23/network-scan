@@ -180,6 +180,30 @@ class TrafficStreamTests(unittest.TestCase):
             os.unlink(path)
 
 
+class TrafficCaptureSessionTests(unittest.TestCase):
+    def test_list_interfaces_returns_dicts(self):
+        from traffic.capture import list_interfaces
+        interfaces = list_interfaces()
+        self.assertIsInstance(interfaces, list)
+        if interfaces:
+            self.assertIn("name", interfaces[0])
+            self.assertIn("state", interfaces[0])
+
+    def test_write_pcap_creates_readable_capture(self):
+        from traffic.capture import LivePacket, write_pcap
+        from traffic.pcap import read_capture
+        with tempfile.NamedTemporaryFile(suffix=".pcap", delete=False) as f:
+            path = f.name
+        try:
+            pkt = LivePacket(timestamp=100.0, data=b"\x00" * 60, linktype=1)
+            write_pcap(path, [pkt], linktype=1)
+            capture = read_capture(path)
+            self.assertEqual(capture.packet_count, 1)
+            self.assertEqual(capture.packets[0].captured_len, 60)
+        finally:
+            os.unlink(path)
+
+
 class TrafficExportTests(unittest.TestCase):
     def test_export_json_includes_traceable_flows_and_findings(self):
         with tempfile.NamedTemporaryFile(suffix=".pcap", delete=False) as f:

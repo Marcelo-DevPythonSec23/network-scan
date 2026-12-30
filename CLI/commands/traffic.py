@@ -12,7 +12,7 @@ from typing import Literal, cast
 
 from reporting.report import build_traffic_report, generate_traffic_report
 from traffic.analysis import analyze_packets, build_timeline
-from traffic.capture import PrivilegeError, is_capture_available, start_live_capture
+from traffic.capture import PrivilegeError, is_capture_available, list_interfaces, start_live_capture, write_pcap
 from traffic.decoders import decode_packet
 from traffic.filters import apply_filters, summarize_packets
 from traffic.flows import build_flows
@@ -357,6 +357,23 @@ def run_traffic(args: argparse.Namespace) -> int:
                 print(f"  detalhe: {finding['description']}")
         return 0
 
+    if subcommand == "interfaces":
+        interfaces = list_interfaces()
+        if output_format == "json":
+            print(json.dumps({"interfaces": interfaces, "capture_available": is_capture_available()}, ensure_ascii=False, indent=2))
+        elif output_format == "csv":
+            print("name,state,is_up,mac,mtu")
+            for iface in interfaces:
+                print(f"{iface.get('name','')},{iface.get('state','')},{str(iface.get('is_up',False)).lower()},{iface.get('mac','') or ''},{iface.get('mtu','') or ''}")
+        else:
+            print("Interfaces de rede (seleção de captura):")
+            if not interfaces:
+                print("  (nenhuma interface encontrada em /sys/class/net)")
+            for iface in interfaces:
+                print(f"- {iface.get('name')} state={iface.get('state')} up={str(iface.get('is_up',False)).lower()} mac={iface.get('mac') or '-'} mtu={iface.get('mtu') or '-'}")
+            print(f"  Captura live disponível (raw socket): {str(is_capture_available()).lower()}")
+        return 0
+
     if subcommand == "live":
         if not is_capture_available():
             print(
@@ -395,16 +412,39 @@ def run_traffic(args: argparse.Namespace) -> int:
             ],
             linktype=1,
         )
+        output_file = getattr(args, "output", None)
+        manifest_file = None
+        if output_file:
+            write_pcap(output_file, live_packets, linktype=1)
+            manifest_file = output_file + ".manifest.json"
+            manifest = {
+                "session_type": "live_capture",
+                "output_pcap": output_file,
+                "interface": getattr(args, "interface", None),
+                "timeout_seconds": getattr(args, "timeout", 10.0),
+                "max_packets": getattr(args, "max_packets", 1000),
+                "captured_packets": len(live_packets),
+                "summary": summary,
+                "limitations": [
+                    "Pause/resume interactive session is not implemented; use repeated captures with separate output files and analyze/export individually.",
+                    "Capture requires raw socket privileges/root on Linux.",
+                ],
+            }
+            with open(manifest_file, "w", encoding="utf-8") as fh:
+                json.dump(manifest, fh, ensure_ascii=False, indent=2)
         print(f"Captura ao vivo: {len(live_packets)} pacotes capturados")
         print(
             f"  TCP: {summary['tcp']}, UDP: {summary['udp']}, DNS: {summary['dns']}, "
             f"HTTP: {summary['http']}, Outros: {summary['other']}"
         )
         print(f"  Bytes: {summary['total_bytes']}")
+        if output_file:
+            print(f"  PCAP salvo: {output_file}")
+            print(f"  Manifesto: {manifest_file}")
         return 0
 
     print(
-        "error: traffic subcommand required (read, stats, flows, debug, timeline, export, follow, live)",
+        "error: traffic subcommand required (read, stats, flows, debug, timeline, export, follow, live, interfaces)",
         file=sys.stderr,
     )
     return 2
