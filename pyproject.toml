@@ -1,0 +1,62 @@
+# Development tooling configuration for the Network Scanner.
+#
+# This file intentionally declares no runtime or build dependencies: the scanner
+# itself must keep running on the Python standard library alone. The sections
+# below only configure development tools that CI installs in an isolated
+# environment (Ruff, mypy, coverage.py).
+
+# --- Ruff: conservative correctness rules -----------------------------------
+[tool.ruff]
+target-version = "py310"
+line-length = 88
+exclude = [
+    ".git",
+    "__pycache__",
+    "docs",
+]
+
+[tool.ruff.lint]
+# Only correctness-focused rules: unused code, undefined names, syntax errors.
+# Style and formatting rules are deliberately out of scope (EVO-015 Etapa IV).
+select = ["E4", "E7", "E9", "F"]
+
+# --- mypy: static type checking ---------------------------------------------
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+check_untyped_defs = true
+files = [
+    "main.py",
+    "CLI",
+    "discovery",
+    "fingerprint",
+    "knowledge",
+    "network",
+    "assessment",
+    "topology",
+    "vuln",
+    "reporting",
+    "traffic",
+    "plugins",
+    "models",
+]
+
+# --- coverage.py: branch coverage of runtime packages -----------------------
+[tool.coverage.run]
+branch = true
+source = ["."]
+omit = [
+    "tests/*",
+    "examples/*",
+    "docs/*",
+    "*/__pycache__/*",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+]

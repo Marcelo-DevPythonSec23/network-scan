@@ -1,12 +1,18 @@
 """Behavior tests for CLI validation and TCP/UDP probe outcomes."""
 
+import errno
+import os
+from pathlib import Path
 import socket
 import sys
 import unittest
+from argparse import Namespace
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from unittest.mock import MagicMock, patch
 
+import main
+from CLI.commands import scan as scan_cmd
 from CLI.parser import parse_args
 from CLI.banner import BLUE, RESET, show_banner
 from discovery.result import ScanResult
@@ -93,6 +99,18 @@ class ParserTests(unittest.TestCase):
             with self.subTest(command=command), self.assertRaises(SystemExit):
                 self.parse(*command)
 
+    def test_source_port_help_mentions_privileged_port_requirement(self):
+        for command in ("connect", "udp-connect"):
+            with self.subTest(command=command):
+                output = StringIO()
+                with patch.object(sys, "argv", ["main.py", command, "--help"]):
+                    with redirect_stdout(output), self.assertRaises(SystemExit) as raised:
+                        parse_args()
+                self.assertEqual(raised.exception.code, 0)
+                self.assertIn("1-1023", output.getvalue())
+                self.assertIn("root", output.getvalue())
+                self.assertIn("CAP_NET_BIND_SERVICE", output.getvalue())
+
     def test_default_help_option_works(self):
         output = StringIO()
         with patch.object(sys, "argv", ["main.py", "--help"]):
@@ -109,6 +127,20 @@ class ParserTests(unittest.TestCase):
     def test_os_fingerprint_option_is_opt_in(self):
         self.assertFalse(self.parse("192.168.1.1").os_fingerprint)
         self.assertTrue(self.parse("192.168.1.1", "--os-fingerprint").os_fingerprint)
+
+
+class DocumentationTests(unittest.TestCase):
+    def test_readme_warns_about_udp_amplification_and_authorized_scope(self):
+        readme = (Path(__file__).resolve().parents[2] / "README.md").read_text(
+            encoding="utf-8"
+        )
+        limitations = readme.split("## Interpretação e limitações", 1)[1].split(
+            "## Testes", 1
+        )[0]
+        self.assertIn("amplif", limitations.lower())
+        for service in ("DNS", "NTP", "memcached"):
+            self.assertIn(service, limitations)
+        self.assertIn("autorizad", limitations.lower())
 
 
 class TcpProbeTests(unittest.TestCase):
@@ -143,6 +175,68 @@ class TcpProbeTests(unittest.TestCase):
         self.assertEqual(result.state, "unknown")
         self.assertEqual(result.reason, "socket_error")
         self.assertIn("network unreachable", result.detail)
+
+
+class DescriptorExhaustionProbeTests(unittest.TestCase):
+    """EMFILE/ENFILE describes the scanner, not the port state.
+
+    The probes convert ordinary socket errors into ``unknown``/``socket_error``
+    results, but file-descriptor exhaustion must be re-raised so the
+    orchestrator can report it with actionable guidance (AGENTS.md §4.2).
+    """
+
+    @patch("discovery.tcp.socket.create_connection")
+    def test_tcp_probe_reraises_descriptor_exhaustion(self, create_connection):
+        for error_number in (errno.EMFILE, errno.ENFILE):
+            with self.subTest(errno=error_number):
+                create_connection.side_effect = OSError(
+                    error_number, os.strerror(error_number)
+                )
+                with self.assertRaises(OSError) as raised:
+                    scan_port("192.168.1.1", 443)
+                self.assertEqual(raised.exception.errno, error_number)
+
+    @patch("discovery.tcp.socket.create_connection")
+    def test_tcp_probe_keeps_reporting_other_socket_errors_as_port_state(
+        self, create_connection
+    ):
+        create_connection.side_effect = OSError(
+            errno.ENETUNREACH, os.strerror(errno.ENETUNREACH)
+        )
+        result = scan_port("192.168.1.1", 443)
+        self.assertEqual(result.state, "unknown")
+        self.assertEqual(result.reason, "socket_error")
+
+    @patch("discovery.udp.socket.socket")
+    def test_udp_probe_reraises_descriptor_exhaustion_on_socket_creation(
+        self, socket_factory
+    ):
+        socket_factory.side_effect = OSError(errno.EMFILE, os.strerror(errno.EMFILE))
+        with self.assertRaises(OSError) as raised:
+            scan_udp_port("192.168.1.1", 53)
+        self.assertEqual(raised.exception.errno, errno.EMFILE)
+
+    @patch("discovery.udp.socket.socket")
+    def test_udp_probe_reraises_descriptor_exhaustion_during_send(
+        self, socket_factory
+    ):
+        sock = MagicMock()
+        socket_factory.return_value.__enter__.return_value = sock
+        sock.send.side_effect = OSError(errno.ENFILE, os.strerror(errno.ENFILE))
+        with self.assertRaises(OSError) as raised:
+            scan_udp_port("192.168.1.1", 53)
+        self.assertEqual(raised.exception.errno, errno.ENFILE)
+
+    @patch("discovery.udp.socket.socket")
+    def test_udp_probe_keeps_reporting_other_socket_errors_as_port_state(
+        self, socket_factory
+    ):
+        sock = MagicMock()
+        socket_factory.return_value.__enter__.return_value = sock
+        sock.send.side_effect = OSError(errno.EHOSTUNREACH, os.strerror(errno.EHOSTUNREACH))
+        result = scan_udp_port("192.168.1.1", 53)
+        self.assertEqual(result.state, "unknown")
+        self.assertEqual(result.reason, "socket_error")
 
 
 class UdpProbeTests(unittest.TestCase):
@@ -216,6 +310,53 @@ class UdpProbeTests(unittest.TestCase):
         for invalid in ("filtered", "up", "down", ""):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 ScanResult("192.0.2.1", 80, "tcp", invalid)  # type: ignore[arg-type]
+
+
+class ScanFlowTests(unittest.TestCase):
+    """Scan text output, including escaping of probe detail in verbose mode."""
+
+    def _run(self, args, outcomes=None):
+        stdout, stderr = StringIO(), StringIO()
+        with (
+            patch.object(main, "parse_args", return_value=args),
+            patch.object(scan_cmd, "resolve_ipv4", return_value=("127.0.0.1",)),
+            patch.object(scan_cmd, "run_probe_jobs"),
+            patch.object(main, "show_banner"),
+            redirect_stdout(stdout),
+            redirect_stderr(stderr),
+        ):
+            scan_cmd.run_probe_jobs.return_value = iter(outcomes or ())
+            status = main.main()
+        return status, stdout.getvalue(), stderr.getvalue()
+
+    def _args(self, verbose=False):
+        return Namespace(
+            command=None,
+            target="127.0.0.1",
+            port=9,
+            timeout=1.0,
+            concurrency=10,
+            mode="tcp",
+            profile="default",
+            update_knowledge=False,
+            os_fingerprint=False,
+            verbose=verbose,
+            format="text",
+        )
+
+    def test_verbose_detail_is_escaped_in_scan_text_output(self):
+        # SEC6-002: control characters in detail must not reach the terminal.
+        outcomes = (
+            (
+                "127.0.0.1",
+                9,
+                ScanResult("127.0.0.1", 9, "tcp", "closed", detail="reset\x1b[31m"),
+            ),
+        )
+        status, stdout, _stderr = self._run(self._args(verbose=True), outcomes)
+        self.assertEqual(status, 0)
+        self.assertIn("detail: reset\\x1b[31m", stdout)
+        self.assertNotIn("\x1b", stdout)
 
 
 if __name__ == "__main__":

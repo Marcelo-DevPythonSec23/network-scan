@@ -59,11 +59,11 @@ def connect_tcp(
     if last_error is None:
         raise NetworkSocketError(f"no IPv4 address found for {host}")
     if last_timeout is not None and (len(addresses) == 1 or isinstance(last_error, socket.timeout)):
-        timed_address, exc = last_timeout
+        timed_address, timed_exc = last_timeout
         target_display = timed_address if len(addresses) == 1 else host
         raise ConnectionTimeout(
             f"TCP connection to {target_display}:{port} timed out"
-        ) from exc
+        ) from timed_exc
     raise NetworkSocketError(
         f"could not connect to {host}:{port}: {last_error}"
     ) from last_error
@@ -108,11 +108,11 @@ def connect_udp(
     if last_error is None:
         raise NetworkSocketError(f"no IPv4 address found for {host}")
     if last_timeout is not None and (len(addresses) == 1 or isinstance(last_error, socket.timeout)):
-        timed_address, exc = last_timeout
+        timed_address, timed_exc = last_timeout
         target_display = timed_address if len(addresses) == 1 else host
         raise ConnectionTimeout(
             f"UDP peer selection for {target_display}:{port} timed out"
-        ) from exc
+        ) from timed_exc
     raise NetworkSocketError(
         f"could not select UDP peer {host}:{port}: {last_error}"
     ) from last_error
