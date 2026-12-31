@@ -12,7 +12,10 @@ permissions:
 jobs:
   quality:
     name: Python ${{ matrix.python-version }}
-    runs-on: ubuntu-latest
+    # Pinned: from Ubuntu 26.04 on, the AppArmor profile of tshark only lets it
+    # read files under /tmp, so the differential tests cannot open the fixtures.
+    # This release also fixes the reference version (tshark 4.2).
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -34,13 +37,20 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install "ruff==0.17.6" "mypy==2.4.1" "coverage[toml]==7.6.12"
 
+      # Optional at runtime: reference tools for the differential tests and the
+      # native helper, so that neither path is silently skipped in CI.
+      - name: Install reference tools
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y tshark tcpdump libpcap0.8 valgrind
+
       # Every step below is mandatory: a non-zero exit fails the job. Nothing
       # masks failures with `|| true` or always-zero wrappers.
       - name: Validate syntax (compileall)
         run: >-
           python -m compileall -q
           main.py CLI discovery fingerprint knowledge network assessment
-          topology vuln reporting traffic plugins models
+          topology vuln reporting traffic plugins models benchmarks examples
 
       - name: Lint (Ruff)
         run: ruff check .
@@ -48,11 +58,26 @@ jobs:
       - name: Type check (mypy)
         run: mypy
 
+      - name: Build native helper and fuzz it under ASan/UBSan and Valgrind
+        run: |
+          make -C native
+          make -C native sanitize
+          make -C native valgrind
+
+      - name: Fuzz the Python dissectors
+        env:
+          TRAFFIC_FUZZ_ROUNDS: "50000"
+        run: python -m unittest tests.unit.test_traffic_dissect.FuzzTests
+
       - name: Unit tests
         run: python -m unittest discover -s tests/unit -t tests/unit -v
 
       - name: Integration tests
         run: python -m unittest discover -s tests/integration -t tests/integration -v
+
+      # Checks that every variant agrees; shared runners are too noisy for timing.
+      - name: Benchmark smoke run
+        run: python benchmarks/traffic_benchmark.py --repeats 1 --scenario small --scenario mixed
 
       - name: Coverage (branch)
         run: |

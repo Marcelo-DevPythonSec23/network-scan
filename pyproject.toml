@@ -39,6 +39,7 @@ files = [
     "traffic",
     "plugins",
     "models",
+    "preprocessing",
 ]
 
 # --- coverage.py: branch coverage of runtime packages -----------------------

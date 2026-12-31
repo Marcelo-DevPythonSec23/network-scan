@@ -1,7 +1,7 @@
 """Módulo de captura e análise de tráfego de rede.
 
-Fornece leitura de arquivos PCAP/PCAPNG, decodificação de protocolos
-(Ethernet, IPv4, TCP, UDP, DNS, HTTP), filtros e estatísticas de tráfego.
+Fornece leitura e escrita de PCAP/PCAPNG, dissectors extensíveis (enlace a
+DNS, HTTP e TLS), remontagem TCP, diagnósticos e captura contínua.
 
 Não requer privilégios de root para leitura de arquivos PCAP existentes.
 Captura em tempo real depende de privilégios para raw sockets.
