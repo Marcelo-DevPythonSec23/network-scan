@@ -93,6 +93,19 @@ class ProtocolFilterTests(unittest.TestCase):
         self.assertEqual(filtered[0].index, 0)
 
 
+class NativeFastTests(unittest.TestCase):
+    def test_native_fast_parses_ipv4_tcp(self):
+        from traffic.native_fast import is_available, parse_ipv4_tcp
+        if not is_available():
+            self.skipTest("native C helper not built")
+        pkt = _eth_ipv4_tcp("10.0.0.1", "10.0.0.2", 12345, 80, 1, 0, 0x02, b"")
+        parsed = parse_ipv4_tcp(pkt)
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed["src_ip"], "10.0.0.1")
+        self.assertEqual(parsed["dst_port"], 80)
+        self.assertEqual(parsed["tcp_flags"], 0x02)
+
+
 class LibpcapBackendTests(unittest.TestCase):
     def test_libpcap_backend_reads_offline_pcap_when_available(self):
         from traffic.libpcap_backend import is_available, read_offline_packets

@@ -390,9 +390,11 @@ def run_traffic(args: argparse.Namespace) -> int:
 
     if subcommand == "backends":
         from traffic.libpcap_backend import is_available as libpcap_available
+        from traffic.native_fast import is_available as native_fast_available
         backend_info: dict[str, dict[str, object]] = {
             "python_parser": {"available": True, "description": "Pure-Python PCAP/PCAPNG minimal parser (stdlib)"},
             "libpcap_ctypes": {"available": libpcap_available(), "description": "Optional libpcap backend via ctypes for offline PCAP reading (hybrid Python+C integration)"},
+            "native_c_fast": {"available": native_fast_available(), "description": "Optional native C helper (ctypes) for fast IPv4/TCP header parsing"},
         }
         if output_format == "json":
             print(json.dumps({"backends": backend_info}, ensure_ascii=False, indent=2))
