@@ -10,6 +10,8 @@ from __future__ import annotations
 import json
 from typing import Literal
 
+from reporting.csv_safe import csv_text
+
 from reporting.inventory import AssetInventory
 
 
@@ -228,13 +230,13 @@ def build_traffic_report(
         "warnings": list(warnings),
         "evidence_model": {
             "flow_traceability": "each flow includes packet_indexes referencing source capture packets",
-            "finding_traceability": "each finding includes evidence fields such as flow/packet_index/txid when available",
+            "finding_traceability": "each finding names its rule, epistemic status, confidence, packets, timestamps, limitations and alternatives",
             "timeline_traceability": "timeline buckets are derived from packet timestamps and protocol decoding",
         },
         "limitations": [
-            "Passive/offline analysis only; no payload decryption or TLS key material handling.",
-            "PCAPNG support is minimal (SHB/IDB/EPB/SPB).",
-            "TCP reconstruction is flow-level and heuristic, not full stream reassembly.",
+            "Passive analysis only; encrypted payloads are not decrypted, and TLS findings rely on visible handshake data.",
+            "HTTP/2, QUIC and protocols without a dissector are at most identified, not decoded.",
+            "TCP streams are reassembled from observed bytes only; gaps and conflicting overlaps are reported, never filled.",
             "Anomaly findings are evidence-based indicators, not proof of malicious intent.",
         ],
     }
@@ -248,40 +250,24 @@ def generate_traffic_report(
     if output_format == "json":
         return json.dumps(report, ensure_ascii=False, indent=2)
     if output_format == "csv":
-        lines = [
-            "record_type,file,format,severity,category,title,flow,packet_index,detail"
-        ]
+        rows: list[list[object]] = []
         for finding in report.get("findings", []):
             evidence = finding.get("evidence", {}) or {}
-            detail = str(finding.get("description", "")).replace(",", ";").replace("\n", " ")
-            lines.append(
-                ",".join([
-                    "record:finding",
-                    str(report.get("file", "")).replace(",", ";"),
-                    str(report.get("format", "")),
-                    str(finding.get("severity", "")),
-                    str(finding.get("category", "")),
-                    str(finding.get("title", "")).replace(",", ";"),
-                    str(evidence.get("flow", "")).replace(",", ";"),
-                    str(evidence.get("packet_index", "")),
-                    detail,
-                ])
-            )
+            rows.append([
+                "record:finding", report.get("file", ""), report.get("format", ""),
+                finding.get("severity", ""), finding.get("category", ""),
+                finding.get("title", ""), finding.get("flow") or evidence.get("flow", ""),
+                evidence.get("packet_index", ""), finding.get("description", ""),
+            ])
         for flow in report.get("flows", []):
-            lines.append(
-                ",".join([
-                    "record:flow",
-                    str(report.get("file", "")).replace(",", ";"),
-                    str(report.get("format", "")),
-                    "",
-                    "flow",
-                    str(flow.get("key", "")).replace(",", ";"),
-                    str(flow.get("key", "")).replace(",", ";"),
-                    "",
-                    f"packets={flow.get('packet_count',0)} bytes={flow.get('bytes_total',0)} retrans={flow.get('retransmissions',0)} rst={flow.get('tcp_rst',0)}",
-                ])
-            )
-        return "\n".join(lines)
+            rows.append([
+                "record:flow", report.get("file", ""), report.get("format", ""), "", "flow",
+                flow.get("key", ""), flow.get("key", ""), "",
+                f"packets={flow.get('packet_count', 0)} bytes={flow.get('bytes_total', 0)} "
+                f"retrans={flow.get('retransmissions', 0)} rst={flow.get('tcp_rst', 0)}",
+            ])
+        return csv_text(("record_type", "file", "format", "severity", "category", "title",
+                         "flow", "packet_index", "detail"), rows)
 
     summary = report.get("summary", {})
     lines = [
@@ -315,7 +301,7 @@ def generate_traffic_report(
     lines.append("")
     streams = report.get("streams", [])
     if streams:
-        lines.append("Streams TCP (heuristicos, rastreaveis):")
+        lines.append("Streams TCP (remontados, rastreaveis):")
         for stream in streams[:10]:
             key = stream.get('key')
             a = stream.get('directions', {}).get('a_to_b', {})

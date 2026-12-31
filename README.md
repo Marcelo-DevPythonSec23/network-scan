@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Marcelo-DevPythonSec23/network-scan/actions/workflows/ci.yml/badge.svg)](https://github.com/Marcelo-DevPythonSec23/network-scan/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
-[![Tests](https://img.shields.io/badge/tests-498%20passing-brightgreen.svg)](#testes)
+[![Tests](https://img.shields.io/badge/tests-684%20passing-brightgreen.svg)](#testes)
 
 Ferramenta experimental em Python para reconhecimento, análise e avaliação de
 segurança de redes. Desenvolvida inteiramente com a biblioteca padrão (stdlib),
@@ -86,8 +86,9 @@ Use somente em hosts e redes para os quais você tenha autorização explícita.
   certificado, divulgação de versão de serviço.
 - Sistema de scripts/plugins no comando `plugins`: categorias, manifestos,
   controle de permissões, timeouts e isolamento de falhas.
-- Captura e análise de tráfego no comando `traffic`: leitura de PCAP, decodificação
-  de Ethernet/IPv4/TCP/UDP/DNS/HTTP, filtros e estatísticas.
+- Captura e análise de tráfego no comando `traffic`: leitura de PCAP/PCAPNG,
+  decodificação de IPv4/IPv6 a DNS/HTTP/TLS, diagnósticos, remontagem de streams TCP com
+  proveniência por byte, filtros BPF e captura contínua.
 - Relatório técnico e inventário de ativos no comando `report`: consolida
   resultados de múltiplas execuções em relatórios JSON/CSV/texto.
 - Fingerprint de SO passivo na opção `--os-fingerprint`: estados `unknown`,
@@ -104,7 +105,9 @@ tráfego em tempo real sem privilégios de root.
 ## Requisitos e instalação
 
 Requer Python 3.10 ou mais recente. O projeto usa apenas a biblioteca padrão;
-não há dependências externas para instalar.
+não há dependências externas para instalar. Dois recursos do comando `traffic`
+usam componentes do sistema quando presentes: a libpcap (BPF e captura contínua) e um
+auxiliar em C (`make -C native`), que apenas acelera a leitura de cabeçalhos.
 
 Clone ou baixe o projeto e execute os comandos a partir da pasta que contém
 `main.py`.
@@ -385,7 +388,7 @@ implementação atual; comandos fora dela têm apenas saída textual.
 | `report generate` | sim | sim | sim |
 | `report inventory` | sim | sim | sim |
 | `cve list` / `show` / `search` / `stats` | sim | sim | sim |
-| `traffic read` / `stats` / `flows` / `debug` / `timeline` / `export` | sim | sim | sim |
+| `traffic read` / `stats` / `flows` / `app` / `debug` / `timing` / `timeline` / `export` / `follow` | sim | sim | sim |
 | `plugins list` / `categories` / `run` | sim | sim | não¹ |
 
 ¹ `plugins` aceita `--format csv` no parser, mas o handler hoje implementa
@@ -393,7 +396,8 @@ apenas `json`; com `csv` a saída permanece textual. Isso é uma inconsistência
 conhecida, documentada em vez de mascarada.
 
 Apenas texto: `profiles`, `knowledge`, `connect`, `listen`, `udp-connect`,
-`udp-listen`, `traffic live` e `--update-knowledge`.
+`udp-listen`, `traffic live` e `--update-knowledge`. `traffic monitor` e
+`traffic config` imprimem sempre JSON.
 
 ```bash
 python3 main.py 192.168.1.10 -p 443 --format json
@@ -849,11 +853,13 @@ Exemplo de plugin em `examples/plugins/example_banner_check.py`.
 
 ## Captura e análise de tráfego
 
-O comando `traffic` lê arquivos PCAP/PCAPNG (suporte PCAP completo e PCAPNG
-mínimo para blocos SHB/IDB/EPB/SPB), decodifica protocolos de rede (Ethernet,
-IPv4, TCP, UDP, DNS e HTTP básico), aplica filtros, reconstrói fluxos e gera
-indicadores de debugging/anomalias com evidências. A captura em tempo real
-requer privilégios de root (raw sockets).
+O comando `traffic` lê e grava PCAP/PCAPNG, decodifica do enlace à aplicação
+(Ethernet, VLAN, ARP, IPv4, IPv6, ICMP, NDP, TCP, UDP, SCTP, DNS, HTTP/1.x e a parte
+visível do TLS), remonta conexões e gera diagnósticos com evidência, confiança e
+explicações alternativas. A captura exige root ou `CAP_NET_RAW`; a contínua também
+exige a libpcap. Dissectors, limiares e regras são configuráveis.
+
+Referência completa: [docs/TRAFFIC_ANALYSIS.md](docs/TRAFFIC_ANALYSIS.md).
 
 ```bash
 python3 main.py traffic read capture.pcap --limit 50
@@ -865,7 +871,15 @@ python3 main.py traffic export capture.pcap --format json --output report.json
 python3 main.py traffic follow capture.pcap --flow "tcp:10.0.0.1:12345->10.0.0.2:80" --format json
 python3 main.py traffic read capture.pcap --host 192.168.1.10 --port 80 --protocol tcp --contains "GET" -v
 python3 main.py traffic stats capture.pcap --filter "tcp host=192.168.1.10 port=80 contains=GET" --format json
+python3 main.py traffic follow capture.pcap --stream 0 --view hex
+python3 main.py traffic read capture.pcap --bpf 'tcp[tcpflags] & tcp-rst != 0'
+python3 main.py traffic bpf 'tcp port 443' --file capture.pcap
+python3 main.py traffic app capture.pcap --kind http
+python3 main.py traffic flows capture.pcap --group-by service
+python3 main.py traffic save capture.pcap --protocol dns --output dns.pcapng
+python3 main.py traffic debug capture.pcap --config analise.json
 python3 main.py traffic interfaces --format json
+sudo python3 main.py traffic monitor --interface eth0 --rotate-bytes 100000000 --output rede.pcapng
 python3 main.py traffic live --timeout 30 --max-packets 5000 --output capture.pcap   # requer root
 ```
 
@@ -873,22 +887,28 @@ python3 main.py traffic live --timeout 30 --max-packets 5000 --output capture.pc
 
 | Subcomando | Função |
 |---|---|
-| `read FILE` | Lê e exibe pacotes de um arquivo PCAP/PCAPNG |
-| `stats FILE` | Estatísticas de tráfego (com filtros opcionais) |
-| `flows FILE` | Reconstrói fluxos TCP/UDP e resume sessões/comunicações |
-| `debug FILE` | Indicadores de debugging/anomalias baseados em evidências |
-| `timeline FILE` | Linha do tempo por buckets (picos/volume/protocolos) |
-| `export FILE` | Relatório rastreável (fluxos/achados/timeline/streams) integrado ao reporting |
-| `follow FILE` | Reconstrução heurística de stream TCP (rastreável) |
-| `interfaces` | Lista interfaces locais para seleção de captura |
-| `backends` | Mostra backends disponíveis (Python/libpcap ctypes/native C helper) |
-| `live` | Captura em tempo real (requer root; pode salvar PCAP + manifesto) |
+| `read FILE` | Exibe pacotes camada por camada; `-v` mostra todos os campos |
+| `stats FILE` | Estatísticas de tráfego e metadados do arquivo |
+| `flows FILE` | Fluxos bidirecionais; `--group-by` agrega por host, serviço, aplicação etc. |
+| `app FILE` | Transações DNS e HTTP e sessões TLS |
+| `debug FILE` | Diagnósticos de TCP, DNS, HTTP, TLS, ICMP e ARP/NDP com evidência |
+| `timing FILE` | Latências, percentis, períodos ociosos e rajadas |
+| `timeline FILE` | Tráfego por janela; `--events` mostra os eventos das sessões |
+| `export FILE` | Relatório rastreável em JSON, CSV ou texto |
+| `save FILE --output X` | Grava os pacotes selecionados em novo PCAP/PCAPNG |
+| `follow FILE` | Remonta e exibe streams TCP, com lacunas, conflitos e proveniência |
+| `monitor` | Captura e análise contínuas, um evento JSON por linha |
+| `live` | Captura única e limitada (pode salvar PCAP + manifesto) |
+| `rules` / `dissectors` / `config` | Regras, protocolos e configuração efetiva |
+| `bpf EXPR` | Valida e desmonta um filtro BPF; com `--file`, conta os pacotes |
+| `interfaces` / `backends` | Interfaces locais e backends disponíveis |
 
 ### Limitações conhecidas (tráfego)
 
-- Não é equivalente ao Wireshark: não há GUI, dissectors profundos completos, reassembly TCP completo de aplicação, follow-stream interativo, decriptação TLS ou filtros BPF.
-- `traffic live` captura pacotes brutos e reporta resumo agregado; não faz inspeção interativa em tempo real.
-- O suporte PCAPNG é mínimo (SHB/IDB/EPB/SPB); blocos/opções avançadas podem ser ignorados com aviso.
+- Não é equivalente ao Wireshark: não há interface gráfica, descriptografia TLS, HTTP/2, QUIC nem linguagem de display filters.
+- Não há correlação entre eventos em tempo real: `monitor` agrega achados iguais.
+- A captura foi validada somente em Linux.
+- Plugins de dissector executam código Python com os privilégios do processo.
 - Diagnósticos de `debug` são heurísticos quando indicado e devem ser interpretados com o contexto da captura.
 
 ### Opções do `read`
@@ -1262,20 +1282,25 @@ tests/
   integration/   sockets, SQLite, arquivos e servidores reais em loopback
 ```
 
-`tests/unit` não faz I/O real de rede, arquivo ou banco. `tests/integration`
+`tests/unit` não faz I/O real de rede ou banco; de arquivo, só lê fixtures e carrega
+plugins de exemplo. `tests/integration`
 exercita os componentes de verdade, mas apenas contra `127.0.0.1`/`::1`,
 `TEST-NET` e bancos temporários — nunca hosts externos.
 
 ```bash
-# suíte completa (498 testes)
+# suíte completa (684 testes)
 python3 -m unittest discover -s tests -t .
 
-# apenas unitários (171 testes, ~0,2 s)
+# apenas unitários (311 testes, ~3 s)
 python3 -m unittest discover -s tests/unit -t tests/unit
 
-# apenas integração (327 testes)
+# apenas integração (373 testes)
 python3 -m unittest discover -s tests/integration -t tests/integration
 ```
+
+Os testes de `test_traffic_reference.py` e `test_traffic_app_reference.py` comparam o módulo `traffic` com tshark,
+tcpdump e captura real em namespace isolado; são ignorados onde a ferramenta não
+existe.
 
 ### Cobertura e qualidade
 

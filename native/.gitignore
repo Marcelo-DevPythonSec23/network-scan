@@ -1,2 +1,4 @@
 *.so
 *.o
+fuzz_traffic_fast
+fuzz_valgrind

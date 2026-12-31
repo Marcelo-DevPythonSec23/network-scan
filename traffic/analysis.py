@@ -1,72 +1,31 @@
-"""Análises de debugging e anomalias para tráfego capturado.
+"""Análise de tráfego: um único motor incremental para arquivo e captura contínua.
 
-As conclusões são baseadas em evidências observáveis nos pacotes/fluxos.
-Quando algo é heurístico, o resultado deve ser tratado como indicador, não
-como prova de incidente.
+``TrafficAnalyzer`` recebe pacotes um a um, remonta conexões, extrai mensagens de
+aplicação, correlaciona transações e aplica as regras de diagnóstico. As
+conclusões são indicadores com evidência, não prova de incidente.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Callable, Iterable
 
-from traffic.decoders import decode_dns, decode_ethernet, decode_http, decode_ipv4, decode_tcp, decode_udp
-from traffic.flows import build_flows
+from traffic.config import TrafficConfig
+from traffic.diagnostics import Diagnostics, Finding
+from traffic.dissect import ApplicationData, DissectionEngine
+from traffic.filters import PROTOCOLS, _decode_view, _has_protocol
+from traffic.flows import FlowStats, FlowTable
 from traffic.pcap import PcapPacket
+from traffic.reassembly import TcpReassembler, TcpStream
+from traffic.segments import ExtractionStats, IpDefragmenter, extract_segment
+from traffic.timing import timing_report
+from traffic.transactions import (
+    DnsTracker, DnsTransaction, HttpTransaction, TlsSession, build_tls_session, pair_http,
+)
 
 
-@dataclass(frozen=True)
-class TrafficFinding:
-    """Achado de debugging/anomalia com evidência rastreável."""
-
-    severity: str  # info|low|medium|high
-    category: str
-    title: str
-    description: str
-    evidence: dict
-
-    def to_dict(self) -> dict:
-        return {
-            "severity": self.severity,
-            "category": self.category,
-            "title": self.title,
-            "description": self.description,
-            "evidence": self.evidence,
-        }
-
-
-def _decode_packet_layers(packet: PcapPacket, *, linktype: int = 1):
-    if linktype == 1:
-        eth = decode_ethernet(packet.data)
-        if not eth.is_ipv4:
-            return None, None, None, None, None
-        ip = decode_ipv4(eth.payload)
-    elif linktype == 101:
-        ip = decode_ipv4(packet.data)
-    else:
-        return None, None, None, None, None
-
-    tcp = udp = dns = http = None
-    if ip.is_tcp:
-        tcp = decode_tcp(ip.payload)
-        if tcp.payload:
-            try:
-                parsed_http = decode_http(tcp.payload)
-                if parsed_http.method or parsed_http.status_code:
-                    http = parsed_http
-            except Exception:
-                http = None
-    elif ip.is_udp:
-        udp = decode_udp(ip.payload)
-        if udp.payload and (udp.src_port == 53 or udp.dst_port == 53):
-            try:
-                dns = decode_dns(udp.payload)
-            except Exception:
-                dns = None
-    return ip, tcp, udp, dns, http
-
-
-def build_timeline(packets: list[PcapPacket], *, linktype: int = 1, bucket_seconds: int = 1) -> list[dict]:
-    """Agrupa pacotes por janela temporal para análise de picos/latência."""
+def build_timeline(packets: Iterable[PcapPacket], *, linktype: int = 1, bucket_seconds: int = 1) -> list[dict]:
+    """Agrupa pacotes por janela temporal; aceita leitura sob demanda."""
     if bucket_seconds <= 0:
         bucket_seconds = 1
     buckets: dict[int, dict] = {}
@@ -85,203 +44,280 @@ def build_timeline(packets: list[PcapPacket], *, linktype: int = 1, bucket_secon
         })
         entry['packets'] += 1
         entry['bytes'] += getattr(pkt, 'original_len', 0)
-        try:
-            _ip, tcp, udp, dns, http = _decode_packet_layers(pkt, linktype=linktype)
-        except Exception:
-            tcp = udp = dns = http = None
-        if tcp is not None:
-            entry['tcp'] += 1
-        if udp is not None:
-            entry['udp'] += 1
-        if dns is not None:
-            entry['dns'] += 1
-        if http is not None:
-            entry['http'] += 1
+        view = _decode_view(pkt, linktype=linktype)
+        for name in PROTOCOLS:
+            if _has_protocol(view, name):
+                entry[name] = entry.get(name, 0) + 1
     return [buckets[k] for k in sorted(buckets)]
 
 
-def analyze_packets(packets: list[PcapPacket], *, linktype: int = 1) -> dict:
-    """Gera diagnóstico de debugging e indicadores de anomalia."""
-    findings: list[TrafficFinding] = []
-    flows = build_flows(packets, linktype=linktype)
+@dataclass
+class AnalysisResult:
+    """Tudo o que foi concluído até o momento da coleta."""
 
-    for flow in flows:
-        if flow.protocol == "tcp" and flow.incomplete_handshake:
-            findings.append(
-                TrafficFinding(
-                    severity="medium",
-                    category="tcp",
-                    title="Handshake TCP incompleto",
-                    description=(
-                        "Foi observado SYN sem confirmação completa (SYN-ACK/ACK). "
-                        "Pode indicar porta filtrada, serviço indisponível, perda de pacotes "
-                        "ou captura parcial."
-                    ),
-                    evidence={
-                        "flow": flow.key,
-                        "syn": flow.tcp_syn,
-                        "synack": flow.tcp_synack,
-                        "ack": flow.tcp_ack,
-                        "packet_indexes": flow.packet_indexes[:20],
-                    },
-                )
-            )
-        if flow.tcp_rst > 0:
-            findings.append(
-                TrafficFinding(
-                    severity="low",
-                    category="tcp",
-                    title="Conexão TCP com RST",
-                    description=(
-                        "Foram observados pacotes RST no fluxo. Isso pode ser normal em alguns "
-                        "serviços, mas também pode indicar recusa/encerramento abrupto."
-                    ),
-                    evidence={
-                        "flow": flow.key,
-                        "rst_count": flow.tcp_rst,
-                        "packet_indexes": flow.packet_indexes[:20],
-                    },
-                )
-            )
-        if flow.retransmissions > 0:
-            severity = "medium" if flow.retransmissions >= 3 else "low"
-            findings.append(
-                TrafficFinding(
-                    severity=severity,
-                    category="performance",
-                    title="Retransmissões TCP observadas",
-                    description=(
-                        "Pacotes TCP repetidos foram detectados por heurística simples "
-                        "(seq/payload/flags). Pode indicar perda, congestionamento ou captura duplicada."
-                    ),
-                    evidence={
-                        "flow": flow.key,
-                        "retransmissions": flow.retransmissions,
-                        "packet_count": flow.packet_count,
-                        "packet_indexes": flow.packet_indexes[:20],
-                    },
-                )
-            )
-        if flow.out_of_order > 0:
-            findings.append(
-                TrafficFinding(
-                    severity="info",
-                    category="performance",
-                    title="Possível fora de ordem TCP",
-                    description=(
-                        "Sequências TCP menores que o máximo observado foram detectadas. "
-                        "Heurística sensível a wraparound/captura parcial; usar como indicador."
-                    ),
-                    evidence={
-                        "flow": flow.key,
-                        "out_of_order": flow.out_of_order,
-                        "packet_indexes": flow.packet_indexes[:20],
-                    },
-                )
-            )
+    flows: list[FlowStats] = field(default_factory=list)
+    streams: list[TcpStream] = field(default_factory=list)
+    applications: dict[int, ApplicationData] = field(default_factory=dict)
+    dns: list[DnsTransaction] = field(default_factory=list)
+    http: list[HttpTransaction] = field(default_factory=list)
+    tls: list[TlsSession] = field(default_factory=list)
+    findings: list[Finding] = field(default_factory=list)
+    counters: dict[str, int] = field(default_factory=dict)
+    extraction: ExtractionStats = field(default_factory=ExtractionStats)
 
-    # DNS/HTTP evidências por pacote.
-    dns_queries = 0
-    dns_responses = 0
-    http_errors = 0
-    dns_pending: dict[tuple[str, str, int], float] = {}
-    dns_rtts: list[float] = []
-    for pkt in packets:
-        try:
-            ip, _tcp, _udp, dns, http = _decode_packet_layers(pkt, linktype=linktype)
-        except Exception:
-            continue
-        if ip is None:
-            continue
-        if dns is not None:
-            is_response = bool(dns.flags & 0x8000)
-            if is_response:
-                dns_responses += 1
-                qkey = (ip.dst_ip, ip.src_ip, dns.transaction_id)
-                sent = dns_pending.pop(qkey, None)
-                if sent is not None:
-                    rtt = max(0.0, pkt.timestamp - sent)
-                    dns_rtts.append(rtt)
-                    if rtt >= 1.0:
-                        findings.append(
-                            TrafficFinding(
-                                severity="low",
-                                category="dns",
-                                title="Latência DNS elevada",
-                                description="Resposta DNS observada com RTT alto (>= 1.0s) entre consulta e resposta correlacionadas por txid/endpoint.",
-                                evidence={"packet_index": pkt.index, "txid": dns.transaction_id, "rtt_seconds": round(rtt, 6)},
-                            )
-                        )
-            else:
-                dns_queries += 1
-                dns_pending[(ip.src_ip, ip.dst_ip, dns.transaction_id)] = pkt.timestamp
-        if http is not None and http.status_code is not None and http.status_code >= 400:
-            http_errors += 1
-            findings.append(
-                TrafficFinding(
-                    severity="low" if http.status_code < 500 else "medium",
-                    category="http",
-                    title=f"Resposta HTTP {http.status_code}",
-                    description="Foi observada resposta HTTP com código de erro.",
-                    evidence={
-                        "packet_index": pkt.index,
-                        "src": ip.src_ip,
-                        "dst": ip.dst_ip,
-                        "status_code": http.status_code,
-                        "reason": http.reason,
-                        "path": http.path,
-                    },
-                )
-            )
+    def restrict(self, indexes: set[int]) -> "AnalysisResult":
+        """Mantém conexões, transações e achados que tocam os pacotes dados.
 
-    if dns_queries > 0 and dns_responses == 0:
-        findings.append(
-            TrafficFinding(
-                severity="medium",
-                category="dns",
-                title="Consultas DNS sem respostas observadas",
-                description=(
-                    "Há consultas DNS na captura, mas nenhuma resposta DNS foi observada. "
-                    "Pode indicar bloqueio, perda, captura incompleta ou filtro aplicado."
-                ),
-                evidence={"dns_queries": dns_queries, "dns_responses": dns_responses},
-            )
-        )
-    elif dns_pending:
-        findings.append(
-            TrafficFinding(
-                severity="low",
-                category="dns",
-                title="Consultas DNS sem resposta correlacionada",
-                description="Algumas consultas DNS não tiveram resposta correlacionada por txid/endpoints dentro da captura analisada.",
-                evidence={"unanswered_queries": len(dns_pending), "dns_queries": dns_queries, "dns_responses": dns_responses},
-            )
-        )
+        A seleção vem depois da análise: descartar pacotes antes criaria lacunas
+        e consultas sem resposta que não existem na captura.
+        """
+        def keep(packets: Iterable[int]) -> bool:
+            return not indexes.isdisjoint(packets)
 
-    findings_sorted = sorted(
-        findings,
-        key=lambda item: (
-            {"high": 0, "medium": 1, "low": 2, "info": 3}.get(item.severity, 9),
-            item.category,
-            item.title,
-        ),
-    )
-    avg_dns_rtt = (sum(dns_rtts) / len(dns_rtts)) if dns_rtts else None
-    max_dns_rtt = max(dns_rtts) if dns_rtts else None
+        streams = [item for item in self.streams if keep(item.packet_indexes)]
+        numbers = {item.stream_id for item in streams}
+        return AnalysisResult(
+            [item for item in self.flows if keep(item.packet_indexes)], streams,
+            {key: value for key, value in self.applications.items() if key in numbers},
+            [item for item in self.dns if keep(item.packets)],
+            [item for item in self.http if item.stream_id in numbers],
+            [item for item in self.tls if item.stream_id in numbers],
+            [item for item in self.findings if keep(item.packets)],
+            self.counters, self.extraction)
+
+    def summary(self) -> dict:
+        latencies = [item.latency for item in self.dns if item.latency is not None]
+        tcp = [flow for flow in self.flows if flow.protocol == "tcp"]
+        return {
+            "dns_queries": sum(len(item.query_packets) for item in self.dns),
+            "dns_responses": sum(item.response_time is not None for item in self.dns),
+            "dns_unanswered": sum(item.response_time is None for item in self.dns),
+            "dns_avg_rtt_seconds": sum(latencies) / len(latencies) if latencies else None,
+            "dns_max_rtt_seconds": max(latencies) if latencies else None,
+            "http_transactions": len(self.http),
+            "http_error_responses": sum(
+                item.response is not None and item.response.fields["status"] >= 400
+                for item in self.http),
+            "tls_sessions": len(self.tls),
+            "retransmission_flows": sum(flow.retransmissions > 0 for flow in tcp),
+            "incomplete_tcp_handshakes": sum(flow.incomplete_handshake for flow in tcp),
+            "reset_flows": sum(flow.tcp_rst > 0 for flow in tcp),
+            "malformed_packets": self.counters.get("malformed", 0),
+        }
+
+
+class TrafficAnalyzer:
+    """Motor incremental.
+
+    Com ``retain=False`` streams e transações concluídos são entregues a
+    ``on_stream`` e descartados, o que mantém a memória limitada.
+    """
+
+    def __init__(self, config: TrafficConfig | None = None, *, linktype: int = 1,
+                 retain: bool = True, max_flows: int | None = None,
+                 on_stream: Callable[[TcpStream, ApplicationData], None] | None = None) -> None:
+        self.config = config or TrafficConfig()
+        self.linktype = linktype
+        self.engine = DissectionEngine(self.config.registry())
+        self.diagnostics = Diagnostics(self.config.diagnostics)
+        self.result = AnalysisResult()
+        self._retain = retain
+        self._on_stream = on_stream
+        self._reassembler = TcpReassembler(
+            overlap_policy="last" if self.config.reassembly.overlap_policy == "last" else "first")
+        self._stats = self.result.extraction
+        self._defragmenter = IpDefragmenter(self._stats)
+        self._dns = DnsTracker(timeout=self.config.diagnostics.thresholds.dns_timeout)
+        self._flows = FlowTable(
+            timing=self.config.timing, services=self.config.services.names, max_flows=max_flows,
+            max_indexes=None if retain else 20)
+        self.now = 0.0
+
+    # -- entrada ---------------------------------------------------------------
+
+    def feed(self, packet: PcapPacket) -> None:
+        self.now = max(self.now, packet.timestamp)
+        self._stats.packets += 1
+        self._count("packets")
+        self._count("bytes", packet.original_len)
+        fragments, rejected = self._stats.fragments, len(self._stats.checksum_failures)
+        segment = extract_segment(packet, self.linktype, self._defragmenter, self._stats,
+                                  self.config.reassembly.verify_checksums)
+        if segment is not None:
+            self._count("tcp")
+            self._flows.add("tcp", (segment.src_ip, segment.src_port),
+                            (segment.dst_ip, segment.dst_port), packet.index, packet.timestamp,
+                            packet.original_len, segment.flags)
+            self._reassembler.feed(segment)
+        elif self._stats.fragments == fragments \
+                and len(self._stats.checksum_failures) == rejected:
+            # Fragmentos de TCP e segmentos rejeitados já foram contabilizados.
+            self._other(packet)
+
+    def _count(self, name: str, amount: int = 1) -> None:
+        self.result.counters[name] = self.result.counters.get(name, 0) + amount
+
+    def _other(self, packet: PcapPacket) -> None:
+        dissected = self.engine.dissect(packet, self.linktype)
+        if dissected.errors:
+            self._count("malformed")
+        ip = dissected.ip
+        for layer in dissected.layers:
+            if layer.protocol in ("udp", "sctp", "icmp", "icmpv6", "arp"):
+                self._count(layer.protocol)
+            if layer.protocol in ("udp", "sctp") and layer.fields and ip is not None:
+                source = (ip.fields["src"], layer.fields["src_port"])
+                target = (ip.fields["dst"], layer.fields["dst_port"])
+                flow = self._flows.add(layer.protocol, source, target, packet.index,
+                                       packet.timestamp, packet.original_len)
+                last = dissected.layers[-1]
+                if last is not layer and last.protocol != "data" and last.fields:
+                    flow.application = last.protocol
+                    if last.protocol == "dns" and layer.protocol == "udp":
+                        for item in self._dns.feed(last.fields, source, target, "udp",
+                                                   packet.index, packet.timestamp):
+                            self._finish_dns(item)
+        self.diagnostics.packet(dissected)
+
+    # -- conclusão ---------------------------------------------------------------
+
+    def _finish_dns(self, item: DnsTransaction) -> None:
+        self._count("dns_transactions")
+        self.diagnostics.dns(item, now=self.now)
+        if self._retain:
+            self.result.dns.append(item)
+
+    def _finish_stream(self, stream: TcpStream) -> None:
+        application = self.engine.dissect_stream(stream)
+        self._count("streams")
+        if application.error:
+            self._count("dissector_failures")
+        self._flows.attach(stream, application.protocol)
+        self.diagnostics.stream(stream, application)
+        if application.protocol == "http":
+            for item in pair_http(stream, application.messages):
+                self._count("http_transactions")
+                self.diagnostics.http(item)
+                if self._retain:
+                    self.result.http.append(item)
+        elif application.protocol == "tls":
+            session = build_tls_session(stream, application.messages)
+            self._count("tls_sessions")
+            self.diagnostics.tls(session, stream)
+            if self._retain:
+                self.result.tls.append(session)
+        elif application.protocol == "dns":
+            for message in application.messages:
+                client = message.direction == "client_to_server"
+                source, target = ((stream.client, stream.server) if client
+                                  else (stream.server, stream.client))
+                for done in self._dns.feed(message.fields, source, target, "tcp",
+                                           message.packets[-1], message.end_time):
+                    self._finish_dns(done)
+        if self._retain:
+            self.result.streams.append(stream)
+            self.result.applications[stream.stream_id] = application
+        if self._on_stream is not None:
+            self._on_stream(stream, application)
+
+    def expire(self, *, max_bytes: int | None = None) -> None:
+        """Conclui o que já terminou; chamado periodicamente na captura contínua."""
+        pipeline = self.config.pipeline
+        for stream in self._reassembler.expire(
+                self.now, idle=pipeline.stream_idle_seconds,
+                linger=pipeline.stream_linger_seconds, max_bytes=max_bytes):
+            self._finish_stream(stream)
+        for item in self._dns.expire(self.now):
+            self._finish_dns(item)
+        self.diagnostics.arp_pending(self.now)
+        if not self._retain:
+            failures = self._stats.checksum_failures
+            self._count("checksum_failures", len(failures))
+            failures.clear()
+
+    @property
+    def buffered_bytes(self) -> int:
+        return self._reassembler.buffered
+
+    @property
+    def evicted_flows(self) -> int:
+        return self._flows.evicted
+
+    def finish(self) -> AnalysisResult:
+        for stream in self._reassembler.finish():
+            self._finish_stream(stream)
+        for item in self._dns.finish():
+            self._finish_dns(item)
+        self.diagnostics.arp_pending(self.now, final=True)
+        self._defragmenter.finish()
+        self.engine.finish()
+        result = self.result
+        result.dns.sort(key=lambda item: item.query_time or item.response_time or 0.0)
+        result.flows = self._flows.finish()
+        result.findings = self.diagnostics.findings()
+        return result
+
+
+def analyze_capture(packets: Iterable[PcapPacket], *, linktype: int = 1,
+                    config: TrafficConfig | None = None) -> AnalysisResult:
+    analyzer = TrafficAnalyzer(config, linktype=linktype)
+    for packet in packets:
+        analyzer.feed(packet)
+    return analyzer.finish()
+
+
+def analysis_report(result: AnalysisResult, timeline: list[dict]) -> dict:
+    """Relatório serializável usado por ``debug`` e ``export``."""
     return {
-        "flow_count": len(flows),
-        "flows": [flow.to_dict() for flow in flows],
-        "findings": [finding.to_dict() for finding in findings_sorted],
-        "timeline": build_timeline(packets, linktype=linktype),
-        "summary": {
-            "dns_queries": dns_queries,
-            "dns_responses": dns_responses,
-            "dns_unanswered": len(dns_pending),
-            "dns_avg_rtt_seconds": avg_dns_rtt,
-            "dns_max_rtt_seconds": max_dns_rtt,
-            "http_error_responses": http_errors,
-            "retransmission_flows": sum(1 for flow in flows if flow.retransmissions > 0),
-            "incomplete_tcp_handshakes": sum(1 for flow in flows if flow.incomplete_handshake),
-            "reset_flows": sum(1 for flow in flows if flow.tcp_rst > 0),
-        },
+        "flow_count": len(result.flows),
+        "flows": [flow.to_dict() for flow in result.flows],
+        "findings": [finding.to_dict() for finding in result.findings],
+        "timeline": timeline,
+        "timing": timing_report(result),
+        "extraction": result.extraction.to_dict(),
+        "summary": result.summary(),
     }
+
+
+def analyze_packets(packets: list[PcapPacket], *, linktype: int = 1,
+                    config: TrafficConfig | None = None) -> dict:
+    """Gera diagnóstico de debugging e indicadores de anomalia."""
+    return analysis_report(analyze_capture(packets, linktype=linktype, config=config),
+                           build_timeline(packets, linktype=linktype))
+
+
+def event_timeline(result: AnalysisResult) -> list[dict]:
+    """Linha do tempo dos eventos de cada sessão, em ordem de captura."""
+    rows: list[dict] = []
+
+    def add(time: float, kind: str, summary: str, flow: str | None, packets: list[int]) -> None:
+        rows.append({"timestamp": time, "kind": kind, "summary": summary, "flow": flow,
+                     "packets": packets})
+
+    for stream in result.streams:
+        add(stream.first_seen, "tcp.open", f"conexão {stream.state}", stream.key,
+            stream.packet_indexes[:1])
+        for event in stream.events:
+            add(event["timestamp"], f"tcp.{event['kind']}", event["src"], stream.key,
+                [event["packet_index"]])
+        application = result.applications.get(stream.stream_id)
+        for message in application.messages if application else ():
+            add(message.start_time, f"{message.protocol}.{message.kind}", message.summary,
+                stream.key, list(message.packets))
+        add(stream.last_seen, "tcp.last", f"último pacote ({stream.state})", stream.key,
+            stream.packet_indexes[-1:])
+    for item in result.dns:
+        label = f"{item.type} {item.name}"
+        if item.transport == "udp":
+            flow = f"udp:{item.client[0]}:{item.client[1]}->{item.server[0]}:{item.server[1]}"
+            if item.query_time is not None:
+                add(item.query_time, "dns.query", label, flow, item.query_packets)
+            if item.response_time is not None:
+                add(item.response_time, "dns.response", f"{label} {item.rcode}", flow,
+                    [item.response_packet] if item.response_packet is not None else [])
+    for finding in result.findings:
+        add(finding.first_seen, "finding", f"{finding.rule.id}: {finding.rule.title}",
+            finding.flow, finding.packets[:5])
+    rows.sort(key=lambda row: (row["timestamp"], row["packets"][:1]))
+    return rows
+

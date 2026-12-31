@@ -7,7 +7,13 @@ replace the full Python parser; it provides an optional validated fast path.
 from __future__ import annotations
 
 import ctypes
+import struct
+from array import array
 from pathlib import Path
+
+ABI_VERSION = 2
+STATUS_FALLBACK, STATUS_TCP, STATUS_NOT_TCP = 0, 1, 2
+_ROW = struct.Struct("=12I")
 
 
 _LIB = None
@@ -75,3 +81,56 @@ def parse_ipv4_tcp(data: bytes) -> dict | None:
         "tcp_flags": int(tcp_flags.value),
         "payload_len": int(payload_len.value),
     }
+
+
+_BATCH = None
+
+
+def _load_batch():
+    """Função de lote, somente se a biblioteca tiver a ABI esperada."""
+    global _BATCH
+    if _BATCH is not None:
+        return _BATCH
+    lib = _load()
+    # Uma .so antiga não exporta a versão: nesse caso usa-se o caminho Python.
+    if lib is None or not hasattr(lib, "ns_abi_version"):
+        return None
+    lib.ns_abi_version.argtypes = []
+    lib.ns_abi_version.restype = ctypes.c_uint32
+    if lib.ns_abi_version() != ABI_VERSION:
+        return None
+    function = lib.ns_parse_tcp_batch
+    function.argtypes = [
+        ctypes.c_char_p, ctypes.c_uint64, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p,
+    ]
+    function.restype = ctypes.c_uint32
+    _BATCH = function
+    return _BATCH
+
+
+def batch_available() -> bool:
+    try:
+        return array("I").itemsize == 4 and _load_batch() is not None
+    except OSError:
+        return False
+
+
+def parse_tcp_batch(frames: list[bytes]) -> list[tuple[int, ...]]:
+    """Extrai metadados TCP de quadros Ethernet em uma única chamada nativa.
+
+    Os buffers pertencem ao Python e vivem durante toda a chamada; o C não
+    retém ponteiros. Cada linha segue a ordem de campos de ``parse_tcp`` em
+    ``native/traffic_fast.c``.
+    """
+    function = _load_batch()
+    if function is None:
+        raise RuntimeError("biblioteca nativa indisponível ou com ABI incompatível")
+    if not frames:
+        return []
+    buffer = b"".join(frames)
+    lengths = array("I", map(len, frames))
+    output = ctypes.create_string_buffer(_ROW.size * len(frames))
+    done = function(buffer, len(buffer), lengths.buffer_info()[0], len(frames), output)
+    if done != len(frames):
+        raise RuntimeError(f"lote nativo interrompido no quadro {done} de {len(frames)}")
+    return list(_ROW.iter_unpack(output.raw))

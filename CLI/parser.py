@@ -12,6 +12,8 @@ from fingerprint.http import DEFAULT_HTTP_PORTS, MAX_HTTP_PATH, MAX_HTTP_TIMEOUT
 from fingerprint.service import DEFAULT_SERVICE_PORTS, MAX_SERVICE_TIMEOUT
 from knowledge.models import MAX_PROFILE_NAME_LENGTH, PROFILE_NAME_PATTERN
 from knowledge.vuln_models import EXPLOITATION_STATUSES, SEVERITIES, VERIFICATION_STATUSES
+from traffic.filters import PROTOCOLS as TRAFFIC_PROTOCOLS
+from traffic.flows import GROUPINGS as TRAFFIC_GROUPINGS
 
 
 DEFAULT_CONCURRENCY = 10
@@ -127,6 +129,23 @@ def _add_output_format(parser: argparse.ArgumentParser) -> None:
             "results to stdout and keep diagnostics on stderr"
         ),
     )
+
+
+def _add_traffic_config(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--config", metavar="FILE",
+        help="JSON analysis configuration (see 'traffic config'); plugins it lists run as code",
+    )
+
+
+def _positive_int(value: str) -> int:
+    try:
+        number = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("must be an integer") from exc
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be positive")
+    return number
 
 
 def _concurrency(value: str) -> int:
@@ -608,144 +627,112 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
         help="read and analyze PCAP/PCAPNG capture files",
         description=(
             "Read PCAP/PCAPNG capture files, decode network protocols "
-            "(Ethernet, IPv4, TCP, UDP, DNS, HTTP), reconstruct flows, "
+            "(Ethernet to DNS, HTTP and TLS, over IPv4 and IPv6), reconstruct flows, "
             "generate debugging indicators and produce traffic statistics. "
             "Live capture requires root privileges for raw sockets."
         ),
     )
     traffic_cmd = traffic.add_subparsers(dest="traffic_command")
 
-    traffic_read = traffic_cmd.add_parser(
-        "read",
-        help="read and display packets from a PCAP/PCAPNG file",
-    )
-    traffic_read.add_argument(
-        "file", help="path to capture file (PCAP/PCAPNG)",
-    )
-    traffic_read.add_argument(
-        "--limit", type=int, default=0, metavar="N",
-        help="maximum number of packets to display (0 = all)",
-    )
-    traffic_read.add_argument(
-        "--host", help="filter by host IP address",
-    )
-    traffic_read.add_argument(
-        "--port", type=int, help="filter by TCP/UDP port",
-    )
-    traffic_read.add_argument(
-        "--protocol", choices=("tcp", "udp", "dns", "http"),
-        help="filter by protocol",
-    )
-    traffic_read.add_argument(
-        "--contains", metavar="TEXT",
-        help="filter packets whose raw payload/decoded text contains TEXT (case-insensitive)",
-    )
-    traffic_read.add_argument(
-        "--filter", metavar="EXPR",
-        help="simple reusable filter expression (e.g. 'tcp host=10.0.0.1 port=80 contains=GET')",
-    )
-    traffic_read.add_argument(
-        "-v", "--verbose", action="store_true",
-        help="show full packet details",
-    )
-    _add_output_format(traffic_read)
+    def capture_command(name: str, summary: str, *, limit: str | None = None,
+                        protocol: bool = True, config: bool = True) -> argparse.ArgumentParser:
+        """Subcomando que lê um arquivo, com as opções de seleção comuns."""
+        sub = traffic_cmd.add_parser(name, help=summary, description=summary)
+        sub.add_argument("file", help="path to capture file (PCAP/PCAPNG)")
+        sub.add_argument("--host", help="filter by host IP address (IPv4 or IPv6)")
+        sub.add_argument("--port", type=int, help="filter by TCP/UDP/SCTP port")
+        if protocol:
+            sub.add_argument("--protocol", choices=TRAFFIC_PROTOCOLS, help="filter by protocol")
+        sub.add_argument("--contains", metavar="TEXT", help="filter packets whose payload contains TEXT (case-insensitive)")
+        sub.add_argument("--filter", metavar="EXPR", help="simple reusable filter expression (e.g. 'tcp host=10.0.0.1 port=80 contains=GET')")
+        sub.add_argument("--bpf", metavar="BPF", help="real BPF filter, pcap-filter(7) syntax, requires libpcap (e.g. 'tcp port 80')")
+        if limit:
+            sub.add_argument("--limit", type=int, default=0, metavar="N", help=f"maximum number of {limit} (0 = all)")
+        if config:
+            _add_traffic_config(sub)
+        _add_output_format(sub)
+        return sub
 
-    traffic_stats = traffic_cmd.add_parser(
-        "stats",
-        help="show traffic statistics from a capture file",
-    )
-    traffic_stats.add_argument(
-        "file", help="path to capture file (PCAP/PCAPNG)",
-    )
-    traffic_stats.add_argument("--host", help="filter by host IP address")
-    traffic_stats.add_argument("--port", type=int, help="filter by TCP/UDP port")
-    traffic_stats.add_argument(
-        "--protocol", choices=("tcp", "udp", "dns", "http"),
-        help="filter by protocol",
-    )
-    traffic_stats.add_argument("--contains", metavar="TEXT", help="filter packets whose payload contains TEXT (case-insensitive)")
-    traffic_stats.add_argument("--filter", metavar="EXPR", help="simple reusable filter expression (e.g. 'tcp host=10.0.0.1 port=80 contains=GET')")
-    _add_output_format(traffic_stats)
+    traffic_read = capture_command("read", "read and display packets, layer by layer", limit="packets to display")
+    traffic_read.add_argument("-v", "--verbose", action="store_true", help="show every decoded field")
 
-    traffic_flows = traffic_cmd.add_parser(
-        "flows",
-        help="reconstruct network flows from a capture file",
-    )
-    traffic_flows.add_argument("file", help="path to capture file (PCAP/PCAPNG)")
-    traffic_flows.add_argument("--host", help="filter by host IP address")
-    traffic_flows.add_argument("--port", type=int, help="filter by TCP/UDP port")
-    traffic_flows.add_argument(
-        "--protocol", choices=("tcp", "udp", "dns", "http"),
-        help="filter by protocol",
-    )
-    traffic_flows.add_argument("--contains", metavar="TEXT", help="filter packets whose payload contains TEXT (case-insensitive)")
-    traffic_flows.add_argument("--filter", metavar="EXPR", help="simple reusable filter expression (e.g. 'tcp host=10.0.0.1 port=80 contains=GET')")
-    traffic_flows.add_argument(
-        "--limit", type=int, default=0, metavar="N",
-        help="maximum number of flows to display (0 = all)",
-    )
-    _add_output_format(traffic_flows)
+    capture_command("stats", "show traffic statistics from a capture file", config=False)
 
-    traffic_debug = traffic_cmd.add_parser(
-        "debug",
-        help="analyze a capture for debugging indicators and anomalies",
-    )
-    traffic_debug.add_argument("file", help="path to capture file (PCAP/PCAPNG)")
-    traffic_debug.add_argument("--host", help="filter by host IP address")
-    traffic_debug.add_argument("--port", type=int, help="filter by TCP/UDP port")
-    traffic_debug.add_argument(
-        "--protocol", choices=("tcp", "udp", "dns", "http"),
-        help="filter by protocol",
-    )
-    traffic_debug.add_argument("--contains", metavar="TEXT", help="filter packets whose payload contains TEXT (case-insensitive)")
-    traffic_debug.add_argument("--filter", metavar="EXPR", help="simple reusable filter expression (e.g. 'tcp host=10.0.0.1 port=80 contains=GET')")
-    traffic_debug.add_argument(
-        "--limit", type=int, default=0, metavar="N",
-        help="maximum number of findings to display (0 = all)",
-    )
-    _add_output_format(traffic_debug)
+    traffic_flows = capture_command("flows", "reconstruct bidirectional flows", limit="flows to display")
+    traffic_flows.add_argument("--group-by", choices=TRAFFIC_GROUPINGS, help="aggregate flows instead of listing them")
+    traffic_flows.add_argument("--interval", type=_positive_int, default=60, metavar="SECONDS", help="window for --group-by interval (default: 60)")
 
-    traffic_timeline = traffic_cmd.add_parser(
-        "timeline",
-        help="show packet timeline buckets from a capture file",
-    )
-    traffic_timeline.add_argument("file", help="path to capture file (PCAP/PCAPNG)")
-    traffic_timeline.add_argument("--host", help="filter by host IP address")
-    traffic_timeline.add_argument("--port", type=int, help="filter by TCP/UDP port")
-    traffic_timeline.add_argument("--protocol", choices=("tcp", "udp", "dns", "http", "tls"), help="filter by protocol")
-    traffic_timeline.add_argument("--contains", metavar="TEXT", help="filter packets whose payload contains TEXT (case-insensitive)")
-    traffic_timeline.add_argument("--filter", metavar="EXPR", help="simple reusable filter expression (e.g. 'tcp host=10.0.0.1 port=80 contains=GET')")
+    traffic_debug = capture_command("debug", "diagnose TCP, DNS, HTTP, TLS, ICMP and ARP behavior with evidence", limit="findings to display")
+    traffic_debug.add_argument("--rule", action="append", metavar="ID", help="show only this rule (repeatable; see 'traffic rules')")
+
+    traffic_app = capture_command("app", "list DNS and HTTP transactions and TLS sessions", limit="items per protocol")
+    traffic_app.add_argument("--kind", choices=("all", "dns", "http", "tls"), default="all", help="protocol to list (default: all)")
+    traffic_app.add_argument("--messages", action="store_true", help="in JSON, include every message with all fields")
+
+    capture_command("timing", "measure handshake, DNS, HTTP and TLS latency, idle periods and bursts", limit="idle periods/bursts to display")
+
+    traffic_timeline = capture_command("timeline", "show traffic per time bucket, or the events of each session", limit="rows to display")
     traffic_timeline.add_argument("--bucket-seconds", type=int, default=1, metavar="N", help="timeline bucket size in seconds (default: 1)")
-    traffic_timeline.add_argument("--limit", type=int, default=0, metavar="N", help="maximum number of buckets to display (0 = all)")
-    _add_output_format(traffic_timeline)
+    traffic_timeline.add_argument("--events", action="store_true", help="show session events in order instead of buckets")
 
-    traffic_export = traffic_cmd.add_parser(
-        "export",
-        help="export a traceable traffic analysis report (flows/findings/timeline)",
-    )
-    traffic_export.add_argument("file", help="path to capture file (PCAP/PCAPNG)")
-    traffic_export.add_argument("--host", help="filter by host IP address")
-    traffic_export.add_argument("--port", type=int, help="filter by TCP/UDP port")
-    traffic_export.add_argument("--protocol", choices=("tcp", "udp", "dns", "http", "tls"), help="filter by protocol")
-    traffic_export.add_argument("--contains", metavar="TEXT", help="filter packets whose payload contains TEXT (case-insensitive)")
-    traffic_export.add_argument("--filter", metavar="EXPR", help="simple reusable filter expression (e.g. 'tcp host=10.0.0.1 port=80 contains=GET')")
+    traffic_export = capture_command("export", "export a traceable traffic analysis report", limit="flows/findings to include")
     traffic_export.add_argument("--bucket-seconds", type=int, default=1, metavar="N", help="timeline bucket size in seconds (default: 1)")
-    traffic_export.add_argument("--limit", type=int, default=0, metavar="N", help="maximum number of flows/findings to include (0 = all)")
-    traffic_export.add_argument("--output", metavar="FILE", help="write report to file (also prints to stdout)")
-    _add_output_format(traffic_export)
+    traffic_export.add_argument("--output", metavar="FILE", help="write the report to FILE instead of stdout")
 
-    traffic_follow = traffic_cmd.add_parser(
-        "follow",
-        help="reconstruct a TCP stream heuristically (traceable, best-effort)",
-    )
-    traffic_follow.add_argument("file", help="path to capture file (PCAP/PCAPNG)")
+    traffic_save = capture_command("save", "save the selected packets to a new PCAP/PCAPNG file", config=False)
+    traffic_save.add_argument("--output", metavar="FILE", required=True, help="destination; .pcap/.cap selects PCAP, anything else PCAPNG")
+    traffic_save.add_argument("--file-format", choices=("pcap", "pcapng"), help="override the format chosen by extension")
+    traffic_save.add_argument("--comment", metavar="TEXT", help="section comment (PCAPNG only)")
+    traffic_save.add_argument("--include-secrets", action="store_true", help="also copy embedded decryption keys (PCAPNG only)")
+    traffic_save.add_argument("--overwrite", action="store_true", help="replace an existing destination")
+
+    traffic_follow = capture_command("follow", "reassemble and follow TCP streams with per-byte provenance", limit="streams to show", protocol=False)
     traffic_follow.add_argument("--flow", metavar="KEY", help="flow key (e.g. tcp:1.1.1.1:123->2.2.2.2:80)")
-    traffic_follow.add_argument("--host", help="filter by host IP address")
-    traffic_follow.add_argument("--port", type=int, help="filter by TCP/UDP port")
-    traffic_follow.add_argument("--contains", metavar="TEXT", help="filter packets whose payload contains TEXT (case-insensitive)")
-    traffic_follow.add_argument("--filter", metavar="EXPR", help="simple reusable filter expression (e.g. 'tcp host=10.0.0.1 port=80 contains=GET')")
-    traffic_follow.add_argument("--limit", type=int, default=0, metavar="N", help="maximum number of streams to show (0 = all)")
-    _add_output_format(traffic_follow)
+    traffic_follow.add_argument("--stream", type=int, metavar="ID", help="show only the stream with this id")
+    traffic_follow.add_argument("--view", choices=("summary", "ascii", "hex"), default="summary", help="stream content view; in JSON, ascii/hex include the full data (default: summary)")
+    traffic_follow.add_argument("--direction", choices=("both", "client", "server"), default="both", help="side of the conversation to display in text output (default: both)")
+    traffic_follow.add_argument("--overlap-policy", choices=("first", "last"), default=None, help="bytes kept when overlapping segments disagree (default: first, or the configured policy)")
+    traffic_follow.add_argument("--verify-checksums", action="store_true", help="exclude segments with an invalid TCP checksum (offload may cause false failures)")
+    traffic_follow.add_argument("--save-raw", metavar="PREFIX", help="write each side to PREFIX.<id>.<side>.bin (never overwrites)")
+
+    traffic_monitor = traffic_cmd.add_parser(
+        "monitor",
+        help="capture and analyze continuously, one JSON event per line",
+        description=(
+            "Continuous capture with bounded queues and memory. Events (findings, "
+            "streams, statistics) are printed to stdout as JSON Lines. Stop with "
+            "Ctrl+C: packets already captured are still analyzed."
+        ),
+    )
+    traffic_monitor.add_argument("--interface", help="network interface (default: any)")
+    traffic_monitor.add_argument("--read", metavar="FILE", help="replay a capture file through the same pipeline")
+    traffic_monitor.add_argument("--duration", type=float, default=0, metavar="SECONDS", help="stop after this time (0 = until interrupted)")
+    traffic_monitor.add_argument("--max-packets", type=int, default=0, metavar="N", help="stop after N packets (0 = unlimited)")
+    traffic_monitor.add_argument("--max-bytes", type=int, default=0, metavar="BYTES", help="stop after capturing this much data (0 = unlimited)")
+    traffic_monitor.add_argument("--bpf", metavar="BPF", help="kernel BPF filter, pcap-filter(7) syntax")
+    traffic_monitor.add_argument("--snaplen", type=int, metavar="BYTES", help="bytes captured per packet")
+    traffic_monitor.add_argument("--buffer-size", type=int, metavar="BYTES", help="kernel capture buffer size")
+    traffic_monitor.add_argument("--queue-size", type=int, metavar="N", help="packets held between capture and analysis")
+    traffic_monitor.add_argument("--backpressure", choices=("auto", "block", "drop"), help="when the queue is full: block the source or drop and count (auto: drop live, block files)")
+    traffic_monitor.add_argument("--output", metavar="FILE", help="also save the packets to a PCAP/PCAPNG file")
+    traffic_monitor.add_argument("--overwrite", action="store_true", help="replace existing output files")
+    traffic_monitor.add_argument("--rotate-bytes", type=int, metavar="BYTES", help="start a new numbered output file after this size")
+    traffic_monitor.add_argument("--rotate-files", type=int, metavar="N", help="keep only the newest N files created by this run")
+    traffic_monitor.add_argument("--statistics-interval", type=float, metavar="SECONDS", help="time between statistics events (0 = only at the end)")
+    traffic_monitor.add_argument("--streams", action="store_true", help="also emit one event per finished TCP connection")
+    _add_traffic_config(traffic_monitor)
+
+    traffic_rules = traffic_cmd.add_parser("rules", help="list diagnostic rules, their severity and limitations")
+    _add_traffic_config(traffic_rules)
+    _add_output_format(traffic_rules)
+
+    traffic_dissectors = traffic_cmd.add_parser("dissectors", help="list protocol dissectors, including plugins")
+    traffic_dissectors.add_argument("protocol", nargs="?", help="show fields, validations and limitations of one dissector")
+    _add_traffic_config(traffic_dissectors)
+    _add_output_format(traffic_dissectors)
+
+    traffic_config = traffic_cmd.add_parser("config", help="validate and print the effective analysis configuration as JSON")
+    _add_traffic_config(traffic_config)
 
     traffic_live = traffic_cmd.add_parser(
         "live",
@@ -765,6 +752,22 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
     traffic_live.add_argument(
         "--output", metavar="FILE", help="save captured packets to a PCAP file and write a .manifest.json session file",
     )
+    traffic_live.add_argument(
+        "--bpf", metavar="BPF", help="real BPF filter, pcap-filter(7) syntax, requires libpcap (e.g. 'tcp port 80')",
+    )
+
+    traffic_live.add_argument("--snaplen", type=int, metavar="BYTES", help="bytes captured per packet (requires libpcap)")
+    traffic_live.add_argument("--buffer-size", type=int, metavar="BYTES", help="kernel capture buffer size (requires libpcap)")
+
+    traffic_bpf = traffic_cmd.add_parser(
+        "bpf",
+        help="validate and disassemble a BPF filter expression",
+    )
+    traffic_bpf.add_argument("expression", help="filter in pcap-filter(7) syntax")
+    traffic_bpf.add_argument("--linktype", default="EN10MB", help="link type name or number (default: EN10MB)")
+    traffic_bpf.add_argument("--no-optimize", action="store_true", help="show the program before libpcap optimization")
+    traffic_bpf.add_argument("--file", metavar="FILE", help="also count matching packets in a capture file")
+    _add_output_format(traffic_bpf)
 
     traffic_interfaces = traffic_cmd.add_parser(
         "interfaces",

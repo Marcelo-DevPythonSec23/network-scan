@@ -186,6 +186,117 @@ def decode_ethernet(data: bytes) -> EthernetFrame:
     )
 
 
+_VLAN_ETHERTYPES = frozenset({0x8100, 0x88A8, 0x9100})
+_NULL_IPV6_FAMILIES = frozenset({10, 24, 28, 30})
+
+
+def locate_network_layer(data: bytes, linktype: int = 1) -> tuple[int, int] | None:
+    """Localiza a camada de rede: ``(ethertype, offset)`` ou ``None``.
+
+    Linktypes: Ethernet (com VLAN/QinQ), raw IP, BSD null/loop e Linux cooked
+    v1/v2. Os demais retornam ``None`` em vez de uma interpretação errada.
+    """
+    size = len(data)
+    if linktype == 1:
+        if size < 14:
+            return None
+        ethertype, offset = (data[12] << 8) | data[13], 14
+    elif linktype in (12, 14, 101, 228, 229):
+        if not size:
+            return None
+        version = data[0] >> 4
+        return (0x0800, 0) if version == 4 else (0x86DD, 0) if version == 6 else None
+    elif linktype == 113:
+        if size < 16:
+            return None
+        ethertype, offset = (data[14] << 8) | data[15], 16
+    elif linktype == 276:
+        if size < 20:
+            return None
+        ethertype, offset = (data[0] << 8) | data[1], 20
+    elif linktype in (0, 108):
+        if size < 4:
+            return None
+        # NULL usa a ordem de bytes da máquina que capturou; aceita ambas.
+        families = {int.from_bytes(data[:4], "big"), int.from_bytes(data[:4], "little")}
+        if 2 in families:
+            return 0x0800, 4
+        return (0x86DD, 4) if families & _NULL_IPV6_FAMILIES else None
+    else:
+        return None
+    while ethertype in _VLAN_ETHERTYPES:
+        if size < offset + 4:
+            return None
+        ethertype = (data[offset + 2] << 8) | data[offset + 3]
+        offset += 4
+    return ethertype, offset
+
+
+def decode_link_ipv4(data: bytes, linktype: int = 1) -> IPv4Packet | None:
+    """Decodifica o IPv4 de um quadro; ``None`` quando não há IPv4."""
+    located = locate_network_layer(data, linktype)
+    if located is None or located[0] != 0x0800:
+        return None
+    return decode_ipv4(data[located[1]:])
+
+
+@dataclass(frozen=True)
+class IPPacket:
+    """Visão comum de IPv4 e IPv6, depois dos cabeçalhos de extensão."""
+
+    version: int
+    src_ip: str
+    dst_ip: str
+    protocol: int
+    payload: bytes
+    fragment_offset: int = 0
+    more_fragments: bool = False
+
+    @property
+    def has_transport_header(self) -> bool:
+        """Só o primeiro fragmento carrega as portas."""
+        return self.fragment_offset == 0
+
+
+_IPV6_EXTENSIONS = frozenset({0, 43, 44, 51, 60, 135})
+
+
+def decode_link_ip(data: bytes, linktype: int = 1) -> IPPacket | None:
+    """Decodifica IPv4 ou IPv6 de um quadro; ``None`` quando não há IP."""
+    located = locate_network_layer(data, linktype)
+    if located is None:
+        return None
+    ethertype, offset = located
+    if ethertype == 0x0800:
+        ip = decode_ipv4(data[offset:])
+        return IPPacket(4, ip.src_ip, ip.dst_ip, ip.protocol, ip.payload,
+                        ip.fragment_offset * 8, bool(ip.flags & 1))
+    if ethertype != 0x86DD:
+        return None
+    data = data[offset:]
+    if len(data) < 40 or data[0] >> 4 != 6:
+        raise ValueError("cabeçalho IPv6 inválido")
+    length = struct.unpack_from(">H", data, 4)[0]
+    protocol, position = data[6], 40
+    end = 40 + length if length else len(data)
+    fragment_offset, more = 0, False
+    while protocol in _IPV6_EXTENSIONS:
+        if len(data) < position + 8:
+            raise ValueError("extensão IPv6 incompleta")
+        kind, protocol = protocol, data[position]
+        if kind == 44:
+            field = struct.unpack_from(">H", data, position + 2)[0]
+            fragment_offset, more = field & 0xFFF8, bool(field & 1)
+            position += 8
+            if fragment_offset:
+                break
+        else:
+            position += (data[position + 1] + 2) * 4 if kind == 51 else (data[position + 1] + 1) * 8
+    return IPPacket(6, socket.inet_ntop(socket.AF_INET6, data[8:24]),
+                    socket.inet_ntop(socket.AF_INET6, data[24:40]), protocol,
+                    data[position:end], fragment_offset, more)
+
+
 def decode_ipv4(data: bytes) -> IPv4Packet:
     """Decodifica um pacote IPv4 (cabeçalho de 20 a 60 bytes)."""
     if len(data) < 20:
@@ -211,7 +322,11 @@ def decode_ipv4(data: bytes) -> IPv4Packet:
     checksum = struct.unpack_from(">H", data, 10)[0]
     src_ip = socket.inet_ntoa(data[12:16])
     dst_ip = socket.inet_ntoa(data[16:20])
-    payload = data[ihl:]
+    if ihl < 20:
+        raise ValueError("IHL IPv4 inválido")
+    # O total_length delimita o datagrama: bytes além dele são padding do enlace.
+    # Valor menor que o cabeçalho (ex.: 0 em capturas com TSO) não delimita nada.
+    payload = data[ihl:total_length] if total_length >= ihl else data[ihl:]
 
     return IPv4Packet(
         version=version,
@@ -241,6 +356,8 @@ def decode_tcp(data: bytes) -> TCPSegment:
     data_offset = (data_offset_reserved >> 4) * 4
     flags = data[13]
     window, checksum, urgent_ptr = struct.unpack_from(">HHH", data, 14)
+    if data_offset < 20:
+        raise ValueError("data offset TCP inválido")
     if len(data) < data_offset:
         raise ValueError("cabeçalho TCP incompleto")
     payload = data[data_offset:]

@@ -18,6 +18,7 @@ class LivePacket:
     timestamp: float
     data: bytes
     linktype: int
+    original_len: int | None = None  # tamanho no fio, quando difere do capturado
 
 
 class CaptureError(Exception):
@@ -149,11 +150,12 @@ def write_pcap(path: str, packets: list[LivePacket], *, linktype: int = 1) -> No
     import struct
 
     with open(path, "wb") as fh:
-        fh.write(struct.pack("<IHHIIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, linktype))
+        fh.write(struct.pack("<IHHIIII", 0xA1B2C3D4, 2, 4, 0, 0, 262144, linktype))
         for pkt in packets:
             ts = float(getattr(pkt, "timestamp", 0.0))
             sec = int(ts)
-            usec = int((ts - sec) * 1_000_000)
+            usec = min(round((ts - sec) * 1_000_000), 999_999)
             data = bytes(getattr(pkt, "data", b""))
-            fh.write(struct.pack("<IIII", sec, usec, len(data), len(data)))
+            original_len = max(getattr(pkt, "original_len", None) or 0, len(data))
+            fh.write(struct.pack("<IIII", sec, usec, len(data), original_len))
             fh.write(data)
