@@ -123,7 +123,7 @@ def filter_by_port(packets, port: int, *, linktype: int = 1):
 
 
 def filter_by_protocol(packets, protocol: str, *, linktype: int = 1):
-    """Retorna pacotes pelo protocolo (tcp, udp, dns, http)."""
+    """Retorna pacotes pelo protocolo (tcp, udp, dns, http, tls)."""
     wanted = protocol.lower()
     result = []
     for pkt in packets:
@@ -136,6 +136,19 @@ def filter_by_protocol(packets, protocol: str, *, linktype: int = 1):
             result.append(pkt)
         elif wanted == "http" and view.is_http:
             result.append(pkt)
+        elif wanted == "tls":
+            if view.transport == "tcp" and (view.src_port == 443 or view.dst_port == 443):
+                result.append(pkt)
+            elif view.transport == "tcp":
+                try:
+                    data = pkt.data
+                    payload = data[-0:]  # keep type
+                    # try to detect tls record by scanning packet bytes
+                    payload = data
+                    if len(payload) >= 3 and payload[0] in {20,21,22,23} and payload[1] == 0x03:
+                        result.append(pkt)
+                except Exception:
+                    pass
     return result
 
 
@@ -177,7 +190,7 @@ def parse_filter_expression(expression: str | None) -> dict[str, str | int | Non
     """Parseia expressao simples de filtro (sem eval).
 
     Sintaxe suportada (tokens separados por espaco): 
-    host=IP port=80 proto=tcp|udp|dns|http contains=texto tcp udp dns http
+    host=IP port=80 proto=tcp|udp|dns|http|tls contains=texto tcp udp dns http tls
     """
     result: dict[str, str | int | None] = {"host": None, "port": None, "protocol": None, "contains": None}
     if not expression:
@@ -187,7 +200,7 @@ def parse_filter_expression(expression: str | None) -> dict[str, str | int | Non
         if not token:
             continue
         lower = token.lower()
-        if lower in {"tcp", "udp", "dns", "http"}:
+        if lower in {"tcp", "udp", "dns", "http", "tls"}:
             result["protocol"] = lower
             continue
         if "=" not in token:
@@ -199,7 +212,7 @@ def parse_filter_expression(expression: str | None) -> dict[str, str | int | Non
             result["host"] = value
         elif key in {"port"} and value:
             result["port"] = int(value)
-        elif key in {"proto", "protocol"} and value.lower() in {"tcp", "udp", "dns", "http"}:
+        elif key in {"proto", "protocol"} and value.lower() in {"tcp", "udp", "dns", "http", "tls"}:
             result["protocol"] = value.lower()
         elif key in {"contains", "text"} and value:
             result["contains"] = value

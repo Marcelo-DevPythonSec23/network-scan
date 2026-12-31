@@ -300,6 +300,103 @@ def decode_dns(data: bytes) -> DNSQuery:
     )
 
 
+@dataclass(frozen=True)
+class TLSMetadata:
+    record_type: int
+    version: str | None
+    handshake_type: int | None
+    sni: str | None
+    alpn: tuple[str, ...]
+    cipher_suites_count: int | None
+
+
+def _tls_version_name(value: int) -> str | None:
+    names = {0x0301: "TLS 1.0", 0x0302: "TLS 1.1", 0x0303: "TLS 1.2", 0x0304: "TLS 1.3"}
+    return names.get(value)
+
+
+def decode_tls(data: bytes) -> TLSMetadata | None:
+    """Decodifica metadados TLS (sem decriptacao).
+
+    Suporta identificacao de record/handshake e extrai SNI/ALPN do ClientHello
+    quando presente. Retorna None se nao parecer TLS.
+    """
+    if len(data) < 5:
+        return None
+    content_type = data[0]
+    rec_version = struct.unpack_from(">H", data, 1)[0]
+    rec_len = struct.unpack_from(">H", data, 3)[0]
+    if content_type not in {20, 21, 22, 23} or rec_len <= 0:
+        return None
+    # Handshake
+    if content_type != 22 or len(data) < 9:
+        return TLSMetadata(content_type, _tls_version_name(rec_version), None, None, (), None)
+    hs_type = data[5]
+    hs_len = int.from_bytes(data[6:9], "big")
+    if hs_type not in {1, 2}:
+        return TLSMetadata(content_type, _tls_version_name(rec_version), hs_type, None, (), None)
+    body = data[9:9 + hs_len]
+    if hs_type == 2:  # ServerHello
+        return TLSMetadata(content_type, _tls_version_name(rec_version), hs_type, None, (), None)
+    # ClientHello
+    if len(body) < 34:
+        return TLSMetadata(content_type, _tls_version_name(rec_version), hs_type, None, (), None)
+    off = 2 + 32  # legacy_version + random
+    if off >= len(body):
+        return TLSMetadata(content_type, _tls_version_name(rec_version), hs_type, None, (), None)
+    sid_len = body[off]
+    off += 1 + sid_len
+    if off + 2 > len(body):
+        return TLSMetadata(content_type, _tls_version_name(rec_version), hs_type, None, (), None)
+    cs_len = struct.unpack_from(">H", body, off)[0]
+    off += 2
+    cipher_count = cs_len // 2 if cs_len % 2 == 0 else None
+    off += cs_len
+    if off + 1 > len(body):
+        return TLSMetadata(content_type, _tls_version_name(rec_version), hs_type, None, (), cipher_count)
+    comp_len = body[off]
+    off += 1 + comp_len
+    if off + 2 > len(body):
+        return TLSMetadata(content_type, _tls_version_name(rec_version), hs_type, None, (), cipher_count)
+    ext_total = struct.unpack_from(">H", body, off)[0]
+    off += 2
+    end = min(len(body), off + ext_total)
+    sni = None
+    alpn: list[str] = []
+    while off + 4 <= end:
+        etype, elen = struct.unpack_from(">HH", body, off)
+        off += 4
+        edata = body[off:off + elen]
+        off += elen
+        if etype == 0x0000 and len(edata) >= 5:  # server_name
+            try:
+                list_len = struct.unpack_from(">H", edata, 0)[0]
+                p = 2
+                list_end = min(len(edata), 2 + list_len)
+                while p + 3 <= list_end:
+                    ntype = edata[p]
+                    nlen = struct.unpack_from(">H", edata, p + 1)[0]
+                    p += 3
+                    name = edata[p:p+nlen]
+                    p += nlen
+                    if ntype == 0 and sni is None:
+                        sni = name.decode("utf-8", errors="replace")
+                        break
+            except Exception:
+                pass
+        elif etype == 0x0010 and len(edata) >= 2:  # ALPN
+            try:
+                p = 2
+                while p < len(edata):
+                    ln = edata[p]
+                    p += 1
+                    alpn.append(edata[p:p+ln].decode("utf-8", errors="replace"))
+                    p += ln
+            except Exception:
+                pass
+    return TLSMetadata(content_type, _tls_version_name(rec_version), hs_type, sni, tuple(alpn), cipher_count)
+
+
 def decode_http(data: bytes) -> HTTPMessage:
     """Decodifica uma mensagem HTTP (request ou response)."""
     try:
@@ -414,18 +511,32 @@ def decode_packet(data: bytes, linktype: int = 1) -> dict:
                             },
                             "payload_len": len(tcp.payload),
                         }
-                        # Tenta decodificar HTTP na carga TCP
+                        # Tenta decodificar HTTP/TLS na carga TCP
                         if tcp.payload:
                             try:
                                 http = decode_http(tcp.payload)
-                                result["http"] = {
-                                    "method": http.method,
-                                    "path": http.path,
-                                    "version": http.version,
-                                    "status_code": http.status_code,
-                                    "reason": http.reason,
-                                    "headers": list(http.headers),
-                                }
+                                if http.method or http.status_code or http.version:
+                                    result["http"] = {
+                                        "method": http.method,
+                                        "path": http.path,
+                                        "version": http.version,
+                                        "status_code": http.status_code,
+                                        "reason": http.reason,
+                                        "headers": list(http.headers),
+                                    }
+                            except Exception:
+                                pass
+                            try:
+                                tls = decode_tls(tcp.payload)
+                                if tls is not None:
+                                    result["tls"] = {
+                                        "record_type": tls.record_type,
+                                        "version": tls.version,
+                                        "handshake_type": tls.handshake_type,
+                                        "sni": tls.sni,
+                                        "alpn": list(tls.alpn),
+                                        "cipher_suites_count": tls.cipher_suites_count,
+                                    }
                             except Exception:
                                 pass
                     except Exception:

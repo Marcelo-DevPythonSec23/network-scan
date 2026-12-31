@@ -93,6 +93,28 @@ class ProtocolFilterTests(unittest.TestCase):
         self.assertEqual(filtered[0].index, 0)
 
 
+class TLSDecodeTests(unittest.TestCase):
+    def test_decode_tls_clienthello_sni(self):
+        from traffic.decoders import decode_tls
+        # minimal-ish TLS record: type=22, ver=0301, len=...
+        # Handshake: ClientHello (1) with SNI example.com
+        sni = b"example.com"
+        # server_name ext: list_len + type(0)+name_len+name
+        name = b"\x00" + struct.pack(">H", len(sni)) + sni
+        sni_list = struct.pack(">H", len(name)) + name
+        ext = struct.pack(">HH", 0x0000, len(sni_list)) + sni_list
+        ch = struct.pack(">H", 0x0303) + (b"\x00" * 32) + b"\x00"  # legacy_version+random+sid_len
+        ch += struct.pack(">H", 2) + b"\x00\x2f"  # cipher suites len + TLS_RSA_WITH_AES_128_CBC_SHA
+        ch += b"\x01\x00"  # comp methods
+        ch += struct.pack(">H", len(ext)) + ext
+        hs = b"\x01" + struct.pack(">I", len(ch))[1:] + ch
+        rec = b"\x16" + b"\x03\x01" + struct.pack(">H", len(hs)) + hs
+        meta = decode_tls(rec)
+        self.assertIsNotNone(meta)
+        self.assertEqual(meta.handshake_type, 1)
+        self.assertEqual(meta.sni, "example.com")
+
+
 class TrafficStatsTests(unittest.TestCase):
     def test_summarize_packets_includes_top_talkers_and_window(self):
         from traffic.filters import summarize_packets
@@ -147,6 +169,12 @@ class FilterExpressionTests(unittest.TestCase):
         self.assertEqual(parsed["host"], "10.0.0.1")
         self.assertEqual(parsed["port"], 80)
         self.assertEqual(parsed["contains"], "GET")
+
+    def test_parse_filter_expression_tls(self):
+        from traffic.filters import parse_filter_expression
+        parsed = parse_filter_expression("tls host=1.2.3.4")
+        self.assertEqual(parsed["protocol"], "tls")
+        self.assertEqual(parsed["host"], "1.2.3.4")
 
 
 class ContainsFilterTests(unittest.TestCase):
