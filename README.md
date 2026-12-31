@@ -911,6 +911,19 @@ python3 main.py traffic live --timeout 30 --max-packets 5000 --output capture.pc
 - Plugins de dissector executam código Python com os privilégios do processo.
 - Diagnósticos de `debug` são heurísticos quando indicado e devem ser interpretados com o contexto da captura.
 
+### Pré-processamento de métricas
+
+`traffic preprocess` aplica `log1p`, StandardScaler, RobustScaler e MinMaxScaler
+a métricas de fluxos, pacotes, hosts, janelas de tempo ou JSON Lines, sem alterar
+os valores originais. Não há aprendizado de máquina nem detecção de anomalias.
+
+```bash
+python3 main.py traffic preprocess fit captura.pcap --output params.json
+python3 main.py traffic preprocess transform captura.pcap --pipeline params.json
+```
+
+Detalhes e limitações: [`docs/PREPROCESSING.md`](docs/PREPROCESSING.md).
+
 ### Opções do `read`
 
 | Opção | Função |

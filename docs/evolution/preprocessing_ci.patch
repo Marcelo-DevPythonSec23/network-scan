@@ -1,0 +1,23 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 911a001..20c0f7e 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -47,7 +47,7 @@ jobs:
+         run: >-
+           python -m compileall -q
+           main.py CLI discovery fingerprint knowledge network assessment
+-          topology vuln reporting traffic plugins models benchmarks examples
++          topology vuln reporting traffic plugins models preprocessing benchmarks examples
+ 
+       - name: Lint (Ruff)
+         run: ruff check .
+@@ -76,6 +76,9 @@ jobs:
+       - name: Benchmark smoke run
+         run: python benchmarks/traffic_benchmark.py --repeats 1 --scenario small --scenario mixed
+ 
++      - name: Preprocessing benchmark smoke run
++        run: python benchmarks/preprocessing_benchmark.py --repeats 2 --size 1000
++
+       - name: Coverage (branch)
+         run: |
+           coverage run -m unittest discover -s tests -t .
