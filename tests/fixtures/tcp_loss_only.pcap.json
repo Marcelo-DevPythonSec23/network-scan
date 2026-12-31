@@ -1,0 +1,31 @@
+{
+  "connections": {
+    "37896": {
+      "bytes": 40247,
+      "client_to_server_sha256": "131b6d6e491096bda39b81ccb94177ccb3bf6cbc305960023b97345581a90986",
+      "server_to_client_sha256": "b6bb69322950cad26bde72a92f617a2bf57dee2dce0e55c89a91cef9d876b422"
+    },
+    "37898": {
+      "bytes": 23805,
+      "client_to_server_sha256": "33caf05b2b1cd5299e71d7e5c0c4cdfc5773a50301ba02232fbc14630f460b3d",
+      "server_to_client_sha256": "dacabdd4ad1cd1d59666b13a992e1b6ebce43b0716cfb7a9923fe8d9ff5c9539"
+    },
+    "37918": {
+      "bytes": 18706,
+      "client_to_server_sha256": "df133082076fccb855801f44a1ee2915e62f996158ce813f604305d4f252c9ca",
+      "server_to_client_sha256": "c723e0659085d7fb9dc27dc1d87f83be72b26cf1cabb72c69435370dd707a1e5"
+    },
+    "37934": {
+      "bytes": 30595,
+      "client_to_server_sha256": "886c9e27b885ed3531daa9749d19e49fb924f45649d1817dbb74c89a98460577",
+      "server_to_client_sha256": "e861a7701da76ed7696fc837742488cf972bcd4bf20730c1bc02c5ab35b85971"
+    },
+    "37938": {
+      "bytes": 30469,
+      "client_to_server_sha256": "427dbe9c7ec39bd790e563b4eeddbb503ef3bf2b304da23df7f15e4e90cad6c6",
+      "server_to_client_sha256": "6f31e4640e030cc1d55a4822b8485cb58af7e7e0508ed4d9eb6bb6ffcc9bf7b0"
+    }
+  },
+  "netem": "delay 3ms loss 8%",
+  "server_port": 8080
+}

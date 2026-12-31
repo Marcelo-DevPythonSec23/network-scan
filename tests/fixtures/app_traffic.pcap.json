@@ -1,0 +1,220 @@
+{
+ "dns": [
+  {
+   "id": 4096,
+   "name": "www.exemplo.test",
+   "type": 1,
+   "transport": "udp"
+  },
+  {
+   "id": 4097,
+   "name": "www.exemplo.test",
+   "type": 28,
+   "transport": "udp"
+  },
+  {
+   "id": 4098,
+   "name": "exemplo.test",
+   "type": 15,
+   "transport": "udp"
+  },
+  {
+   "id": 4099,
+   "name": "exemplo.test",
+   "type": 16,
+   "transport": "udp"
+  },
+  {
+   "id": 4100,
+   "name": "nada.exemplo.test",
+   "type": 1,
+   "transport": "udp"
+  },
+  {
+   "id": 4101,
+   "name": "quebrado.exemplo.test",
+   "type": 1,
+   "transport": "udp"
+  },
+  {
+   "id": 4102,
+   "name": "recusado.exemplo.test",
+   "type": 1,
+   "transport": "udp"
+  },
+  {
+   "id": 4103,
+   "name": "lento.exemplo.test",
+   "type": 1,
+   "transport": "udp"
+  },
+  {
+   "id": 4104,
+   "name": "mudo.exemplo.test",
+   "type": 1,
+   "transport": "udp"
+  },
+  {
+   "id": 4105,
+   "name": "grande.exemplo.test",
+   "type": 16,
+   "transport": "udp"
+  },
+  {
+   "id": 8192,
+   "name": "grande.exemplo.test",
+   "type": 16,
+   "transport": "tcp"
+  }
+ ],
+ "http": [
+  {
+   "method": "GET",
+   "path": "/",
+   "status": 200,
+   "body_bytes": 3,
+   "sha256": "55a9f4f8994b1bbf2058ea38c8efb6c459000814d5f39c087002571639e6230e"
+  },
+  {
+   "method": "GET",
+   "path": "/chunked",
+   "status": 200,
+   "body_bytes": 3500,
+   "sha256": "fb57a3ce86ac5fffe33fa0383f96ad25000082b9748ba3d7d53f62e69ba5cfc9"
+  },
+  {
+   "method": "HEAD",
+   "path": "/grande",
+   "status": 200,
+   "body_bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "method": "GET",
+   "path": "/grande",
+   "status": 200,
+   "body_bytes": 102400,
+   "sha256": "27783e87963a4efb6829b531c9ba57b44f45797f6770bd637fbf0d807cbdbae0"
+  },
+  {
+   "method": "POST",
+   "path": "/envio",
+   "status": 201,
+   "body_bytes": 64,
+   "sha256": "4348231da0ada1a6fcf78ac69218526a0728353672a1e1f08edefbef6f8013ae"
+  },
+  {
+   "method": "GET",
+   "path": "/ausente",
+   "status": 404,
+   "body_bytes": 10,
+   "sha256": "8d68be3849c104763c774ae1e1d87e08999c5f993968e6b2602a860def73e6fe"
+  },
+  {
+   "method": "GET",
+   "path": "/erro",
+   "status": 503,
+   "body_bytes": 12,
+   "sha256": "ce25cd60d017867bb3daeb4dc694ac94308710cb17ce7564ee9607900286ca4f"
+  },
+  {
+   "method": "GET",
+   "path": "/cortado",
+   "status": 200,
+   "body_bytes": 100,
+   "sha256": null
+  }
+ ],
+ "tls": [
+  {
+   "case": "tls12",
+   "host": "seguro.test",
+   "port": 443,
+   "version": "TLSv1.2",
+   "cipher": "ECDHE-RSA-AES256-GCM-SHA384",
+   "alpn": "http/1.1",
+   "resumed": false,
+   "error": null
+  },
+  {
+   "case": "tls12",
+   "host": "seguro.test",
+   "port": 443,
+   "version": "TLSv1.2",
+   "cipher": "ECDHE-RSA-AES256-GCM-SHA384",
+   "alpn": "http/1.1",
+   "resumed": true,
+   "error": null
+  },
+  {
+   "case": "tls13",
+   "host": "seguro.test",
+   "port": 8443,
+   "version": "TLSv1.3",
+   "cipher": "TLS_AES_256_GCM_SHA384",
+   "alpn": "http/1.1",
+   "resumed": false,
+   "error": null
+  },
+  {
+   "case": "tls13",
+   "host": "seguro.test",
+   "port": 8443,
+   "version": "TLSv1.3",
+   "cipher": "TLS_AES_256_GCM_SHA384",
+   "alpn": "http/1.1",
+   "resumed": true,
+   "error": null
+  },
+  {
+   "case": "expired",
+   "host": "vencido.test",
+   "port": 9443,
+   "version": "TLSv1.2",
+   "cipher": "ECDHE-RSA-AES256-GCM-SHA384",
+   "alpn": "http/1.1",
+   "resumed": false,
+   "error": null
+  },
+  {
+   "case": "name",
+   "host": "outro.test",
+   "port": 9444,
+   "version": "TLSv1.2",
+   "cipher": "ECDHE-RSA-AES256-GCM-SHA384",
+   "alpn": "http/1.1",
+   "resumed": false,
+   "error": null
+  },
+  {
+   "case": "untrusted12",
+   "host": "seguro.test",
+   "port": 9445,
+   "version": null,
+   "cipher": null,
+   "alpn": null,
+   "resumed": false,
+   "error": "SSLCertVerificationError"
+  },
+  {
+   "case": "untrusted13",
+   "host": "seguro.test",
+   "port": 9446,
+   "version": null,
+   "cipher": null,
+   "alpn": null,
+   "resumed": false,
+   "error": "SSLCertVerificationError"
+  },
+  {
+   "case": "no_version",
+   "host": "seguro.test",
+   "port": 9447,
+   "version": null,
+   "cipher": null,
+   "alpn": null,
+   "resumed": false,
+   "error": "SSLError"
+  }
+ ]
+}
