@@ -388,6 +388,24 @@ def run_traffic(args: argparse.Namespace) -> int:
             print(f"  Captura live disponível (raw socket): {str(is_capture_available()).lower()}")
         return 0
 
+    if subcommand == "backends":
+        from traffic.libpcap_backend import is_available as libpcap_available
+        backend_info: dict[str, dict[str, object]] = {
+            "python_parser": {"available": True, "description": "Pure-Python PCAP/PCAPNG minimal parser (stdlib)"},
+            "libpcap_ctypes": {"available": libpcap_available(), "description": "Optional libpcap backend via ctypes for offline PCAP reading (hybrid Python+C integration)"},
+        }
+        if output_format == "json":
+            print(json.dumps({"backends": backend_info}, ensure_ascii=False, indent=2))
+        elif output_format == "csv":
+            print("name,available,description")
+            for bname, binfo in backend_info.items():
+                print(f"{bname},{str(binfo['available']).lower()},{binfo['description']}")
+        else:
+            print("Traffic backends:")
+            for bname, binfo in backend_info.items():
+                print(f"- {bname}: available={str(binfo['available']).lower()} ({binfo['description']})")
+        return 0
+
     if subcommand == "live":
         if not is_capture_available():
             print(
@@ -458,7 +476,7 @@ def run_traffic(args: argparse.Namespace) -> int:
         return 0
 
     print(
-        "error: traffic subcommand required (read, stats, flows, debug, timeline, export, follow, live, interfaces)",
+        "error: traffic subcommand required (read, stats, flows, debug, timeline, export, follow, live, interfaces, backends)",
         file=sys.stderr,
     )
     return 2

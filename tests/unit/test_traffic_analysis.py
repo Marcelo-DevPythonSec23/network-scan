@@ -93,6 +93,23 @@ class ProtocolFilterTests(unittest.TestCase):
         self.assertEqual(filtered[0].index, 0)
 
 
+class LibpcapBackendTests(unittest.TestCase):
+    def test_libpcap_backend_reads_offline_pcap_when_available(self):
+        from traffic.libpcap_backend import is_available, read_offline_packets
+        if not is_available():
+            self.skipTest("libpcap not available")
+        with tempfile.NamedTemporaryFile(suffix=".pcap", delete=False) as f:
+            path = f.name
+        try:
+            packets_data = [_make_simple_pcap_packet(0x0800, "192.168.1.10", "192.168.1.20", 6, 12345, 80, 0x02)]
+            _write_simple_pcap(path, packets_data)
+            packets = read_offline_packets(path)
+            self.assertEqual(len(packets), 1)
+            self.assertEqual(packets[0]["original_len"], len(packets[0]["data"]))
+        finally:
+            os.unlink(path)
+
+
 class TLSDecodeTests(unittest.TestCase):
     def test_decode_tls_clienthello_sni(self):
         from traffic.decoders import decode_tls

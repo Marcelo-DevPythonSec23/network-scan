@@ -772,6 +772,12 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
     )
     _add_output_format(traffic_interfaces)
 
+    traffic_backends = traffic_cmd.add_parser(
+        "backends",
+        help="show available traffic parsing/capture backends (python/libpcap)",
+    )
+    _add_output_format(traffic_backends)
+
     vuln = commands.add_parser(
         "vuln",
         help="run passive vulnerability assessment checks",

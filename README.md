@@ -881,6 +881,7 @@ python3 main.py traffic live --timeout 30 --max-packets 5000 --output capture.pc
 | `export FILE` | Relatório rastreável (fluxos/achados/timeline/streams) integrado ao reporting |
 | `follow FILE` | Reconstrução heurística de stream TCP (rastreável) |
 | `interfaces` | Lista interfaces locais para seleção de captura |
+| `backends` | Mostra backends disponíveis (Python/libpcap ctypes) |
 | `live` | Captura em tempo real (requer root; pode salvar PCAP + manifesto) |
 
 ### Limitações conhecidas (tráfego)
