@@ -16,6 +16,7 @@ import threading
 from dataclasses import replace
 from typing import Callable, Iterable, Literal, cast
 
+from CLI.commands.preprocess import run_preprocess
 from CLI.engine import FILE_DESCRIPTOR_ERROR
 from reporting.csv_safe import csv_text
 from reporting.report import build_traffic_report, generate_traffic_report
@@ -989,6 +990,7 @@ def _run_live(args: argparse.Namespace, _output_format: str) -> int:
 
 
 _COMMANDS: dict[str, Callable[[argparse.Namespace, str], int]] = {
+    "preprocess": run_preprocess,
     "read": _run_read, "stats": _run_stats, "flows": _run_flows, "debug": _run_debug,
     "app": _run_app, "timing": _run_timing, "timeline": _run_timeline, "export": _run_export,
     "save": _run_save, "follow": _run_follow, "bpf": _run_bpf, "live": _run_live,

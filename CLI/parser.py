@@ -138,6 +138,35 @@ def _add_traffic_config(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def _add_preprocess(traffic_cmd) -> None:
+    preprocess = traffic_cmd.add_parser(
+        "preprocess",
+        help="transform and scale traffic metrics without altering the originals",
+        description="Deterministic preprocessing of traffic metrics (log1p and scalers). No machine learning.",
+    )
+    actions = preprocess.add_subparsers(dest="preprocess_command")
+    for name, summary in (("algorithms", "list available algorithms"),
+                          ("schemas", "list record schemas and the kind of each field")):
+        _add_output_format(actions.add_parser(name, help=summary, description=summary))
+    spec = actions.add_parser("spec", help="print the default pipeline specification, to be edited")
+    spec.add_argument("--records", choices=("flows", "packets", "hosts", "intervals"), default="flows")
+    fit = actions.add_parser("fit", help="fit a pipeline on a reference set and export its parameters")
+    transform = actions.add_parser("transform", help="apply an exported pipeline (JSON Lines or CSV)")
+    for sub in (fit, transform):
+        sub.add_argument("file", help="capture file (PCAP/PCAPNG), or JSON Lines with --records jsonl")
+        sub.add_argument("--records", choices=("flows", "packets", "hosts", "intervals", "jsonl"), default="flows", help="what each record is (default: flows)")
+        sub.add_argument("--bucket-seconds", type=_positive_int, default=1, metavar="N", help="window for --records intervals (default: 1)")
+        sub.add_argument("--output", metavar="FILE", help="write to FILE instead of stdout")
+        sub.add_argument("--overwrite", action="store_true", help="replace an existing destination")
+    fit.add_argument("--spec", metavar="FILE", help="pipeline specification (default: see 'preprocess spec')")
+    fit.add_argument("--reference", metavar="NAME", help="name of the reference set (default: file name and SHA-256)")
+    transform.add_argument("--pipeline", metavar="FILE", required=True, help="parameters written by 'preprocess fit'")
+    transform.add_argument("--format", choices=("jsonl", "csv"), default="jsonl", help="output format (default: jsonl)")
+    show = actions.add_parser("show", help="show the parameters of an exported pipeline")
+    show.add_argument("pipeline", help="parameters written by 'preprocess fit'")
+    _add_output_format(show)
+
+
 def _positive_int(value: str) -> int:
     try:
         number = int(value)
@@ -733,6 +762,8 @@ def _parse_communication_args(arguments: list[str]) -> argparse.Namespace:
 
     traffic_config = traffic_cmd.add_parser("config", help="validate and print the effective analysis configuration as JSON")
     _add_traffic_config(traffic_config)
+
+    _add_preprocess(traffic_cmd)
 
     traffic_live = traffic_cmd.add_parser(
         "live",
