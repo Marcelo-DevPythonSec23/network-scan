@@ -14,6 +14,57 @@ decisão, exatamente para reduzir os cinco riscos que o autor pediu para
 mitigar. Cada seção 6.x abaixo ataca um risco específico da tabela que ele
 deu.
 
+## 0. Atualização mais recente (ler isto primeiro, depois ir às seções abaixo)
+
+Desde a última versão deste resumo: **C está completo e oficial**
+(`comparador_c.py` + `executor_c.py`, 400/400 linhas, todas `status=ok`).
+Dois bugs do comparador (não do NEXUS) foram achados e corrigidos em C06
+— um crash (`.get()` com valor `None`) e um escopo errado do campo ALPN
+em TLS 1.3 (que revelou LIM-002, uma limitação real do protocolo, não um
+bug). As 40 linhas antigas de C06 foram movidas, com autorização
+explícita do autor, para `01_dados_brutos/C_confiabilidade/invalidados/`
+(nada apagado) e C06 foi re-rodada: 40/40 ok, 100% de concordância.
+**H1 está sustentada** com os dados atuais (pior limite inferior do IC95%
+por bootstrap agrupado por captura = 100%, acima do `X_CONCORDANCIA` de
+99%).
+
+O módulo de análise estatística (`ferramentas/estatistica.py` +
+`analisar_d1.py`/`analisar_d2.py`/`analisar_c.py`/`analisar_c_campo.py`)
+está escrito, testado com injeção de erro deliberada, e rodado para D1,
+D2 e C — `02_dados_analisados/` tem as tabelas e `.contexto.md`
+correspondentes.
+
+Construí também, a pedido do autor, uma **plataforma de análise
+interativa em localhost** (`experimentos/campanha-400/plataforma/`),
+separada do `index.html` estático offline da seção 7.2 do CLAUDE.md
+(que continua existindo como entrega própria). Backend em
+`http.server` (biblioteca padrão — não havia `pip`/`venv` disponíveis
+no ambiente para instalar FastAPI, e instalar exigiria `sudo`, que não
+pedi só para isso) + frontend em HTML/CSS/JS puro com gráficos SVG
+nativos (uma tentativa de baixar Chart.js de CDN foi bloqueada pelo
+classificador de permissões). Cobre D1 (matriz de confusão, inclusive
+heatmap regra×perda), D2, C (concordância por família e por
+protocolo×campo) e o explorador de dados com rastreabilidade completa
+até o registro original. M e V mostram aviso explícito de "sem dados
+oficiais ainda" em vez de gráfico vazio ou inventado — o código já está
+pronto para ativar sozinho assim que essas campanhas tiverem coleta.
+Roda com `python3 experimentos/campanha-400/plataforma/backend/servidor.py`,
+abre em `http://127.0.0.1:8420`.
+
+Ver `ESTADO.md` para o detalhamento campanha a campanha mais atual — a
+seção 4 abaixo (tabela "estado campanha por campanha") ficou
+desatualizada depois dessas mudanças; confie em `ESTADO.md` quando
+houver conflito.
+
+**Próximos passos reais, em ordem** (ver ESTADO.md seção "Próximo
+passo" para o detalhe): (1) `analisar_m.py`/`analisar_v.py` — esqueleto
+pronto mesmo sem dado; (2) piloto formal de 5% em M e V; (3) testar os
+scripts `analisar_*.py` contra um erro injetado de propósito (diferente
+de já ter testado `estatistica.py` isoladamente, que está feito); (4)
+congelar o protocolo (tag `protocolo-congelado`); (5) checkpoint
+obrigatório com o autor antes de começar a Fase 3 (coleta oficial dos
+1.600 testes).
+
 ---
 
 ## 1. Onde as coisas estão agora

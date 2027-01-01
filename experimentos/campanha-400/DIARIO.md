@@ -546,13 +546,22 @@ NEXUS:
   (`comparador_c.py`), não do NEXUS. A causa raiz do sintoma 2
   (inacessibilidade do ALPN negociado em TLS 1.3) é uma limitação real e
   documentada (LIM-002), não um bug de ninguém.
-- **Pendente, aguardando autorização do autor:** os 400 testes de C já
-  foram rodados oficialmente com o comparador ANTES dessas duas
-  correções. Isso deixa 40 linhas de C06 com números que não refletem
-  mais a lógica correta (5 marcadas `falha_nexus` por crash; as outras
-  35 com `campos_concordantes` subcontado por causa do ALPN). Pedi ao
-  autor autorização para mover essas 40 linhas (e as saídas
-  correspondentes) para `01_dados_brutos/C_confiabilidade/invalidados/`
-  e rodar de novo só a família C06 com o comparador corrigido — as
-  outras 360 linhas (C01-C05, C07-C10) não são afetadas por este desvio
-  e continuam válidas como estão.
+- **Resolvido, com autorização explícita do autor:** as 40 linhas
+  antigas de C06 (5 `falha_nexus` + 35 com `campos_concordantes`
+  subcontado) foram movidas para
+  `01_dados_brutos/C_confiabilidade/invalidados/C06_pre_DESVIO-009.csv`
+  (e os `.json.gz` correspondentes para
+  `invalidados/saidas_c_C06_pre_DESVIO-009/`) — nada foi apagado, só
+  separado do conjunto ativo. `C06` foi rodada de novo
+  (`executor_c.py --continuar --familia C06`) com o comparador já
+  corrigido: **40/40 `status=ok`, 100% de concordância em todas**
+  (146 campos comparados no total: 63 de versão, 55 de retomada de
+  sessão, 28 de ALPN em sessões não-TLS1.3). `C.csv`/`C_campos.csv`
+  voltaram a ter as 400 linhas oficiais completas, todas refletindo a
+  mesma versão do comparador.
+- Re-rodei `analisar_c.py` depois da correção:
+  **H1 passa a ficar sustentada** — o pior limite inferior do IC95%
+  por bootstrap agrupado por captura, entre as 9 famílias dentro de H1
+  (excluindo C10), é 1.0 (100%), acima do `X_CONCORDANCIA` de 99%.
+  Antes da correção, C06 puxava isso para baixo artificialmente (por um
+  bug do meu script, não por um problema real de concordância).

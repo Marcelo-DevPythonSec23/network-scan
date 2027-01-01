@@ -106,6 +106,7 @@ def comparar_c01_c03(pcap: Path, verdade: dict) -> tuple[dict, list[dict]]:
 
     itens: list[dict] = []
     concorda, total = 0, 0
+    campos_agregados: dict[str, dict[str, int]] = {}
     for indice, pacote_nexus in enumerate(pacotes_nexus):
         if indice >= len(pacotes_tshark):
             break
@@ -121,8 +122,11 @@ def comparar_c01_c03(pcap: Path, verdade: dict) -> tuple[dict, list[dict]]:
             else:
                 valor_tshark_cmp, valor_nexus_cmp = valor_tshark, valor_nexus
             total += 1
+            agregado = campos_agregados.setdefault(campo, {"comparados": 0, "concordantes": 0})
+            agregado["comparados"] += 1
             if valor_tshark_cmp == valor_nexus_cmp:
                 concorda += 1
+                agregado["concordantes"] += 1
             else:
                 itens.append({
                     "pacote": indice, "campo": campo, "valor_tshark": valor_tshark,
@@ -167,6 +171,7 @@ def comparar_c01_c03(pcap: Path, verdade: dict) -> tuple[dict, list[dict]]:
         "pacotes_nexus": len(pacotes_nexus), "pacotes_tshark": len(pacotes_tshark),
         "campos_comparados": total, "campos_concordantes": concorda,
         "integridade_sha256_ok": sha_ok, "integridade_sha256_total": sha_total,
+        "campos_agregados": campos_agregados,
     }
     return resumo, itens
 
@@ -181,6 +186,8 @@ def comparar_c04(pcap: Path, verdade: list[dict]) -> tuple[dict, list[dict]]:
     por_id = {item["id"]: item for item in app.get("dns", [])}
     itens = []
     concorda = 0
+    campos_agregados: dict[str, dict[str, int]] = {campo: {"comparados": 0, "concordantes": 0}
+                                                    for campo in ("dns.qry.name", "dns.qry.type", "dns.transport")}
     for consulta in verdade:
         achado = por_id.get(consulta["id"])
         if achado is None:
@@ -193,6 +200,9 @@ def comparar_c04(pcap: Path, verdade: list[dict]) -> tuple[dict, list[dict]]:
         ok_nome = achado.get("name") == consulta["name"]
         ok_tipo = achado.get("type") == tipo_esperado
         ok_transporte = achado.get("transport") == consulta["transport"]
+        for campo, ok in (("dns.qry.name", ok_nome), ("dns.qry.type", ok_tipo), ("dns.transport", ok_transporte)):
+            campos_agregados[campo]["comparados"] += 1
+            campos_agregados[campo]["concordantes"] += int(ok)
         if ok_nome and ok_tipo and ok_transporte:
             concorda += 1
         else:
@@ -205,7 +215,8 @@ def comparar_c04(pcap: Path, verdade: list[dict]) -> tuple[dict, list[dict]]:
                          "causa": "inconclusivo", "detalhe": "nome/tipo/transporte divergem da consulta enviada"})
     resumo = {"pacotes_nexus": None, "pacotes_tshark": None,
              "campos_comparados": len(verdade), "campos_concordantes": concorda,
-             "integridade_sha256_ok": None, "integridade_sha256_total": None}
+             "integridade_sha256_ok": None, "integridade_sha256_total": None,
+             "campos_agregados": campos_agregados}
     return resumo, itens
 
 
@@ -216,6 +227,11 @@ def comparar_c05(pcap: Path, verdade: list[dict]) -> tuple[dict, list[dict]]:
     transacoes = app.get("http", [])
     itens = []
     concorda = 0
+    campos_agregados: dict[str, dict[str, int]] = {
+        campo: {"comparados": 0, "concordantes": 0}
+        for campo in ("http.request.method", "http.request.path", "http.response.code",
+                     "http.content_length", "http.body_sha256")
+    }
     for indice, esperado in enumerate(verdade):
         if indice >= len(transacoes):
             itens.append({"pacote": None, "campo": f"http.transacao[{indice}]", "valor_tshark": None,
@@ -237,9 +253,16 @@ def comparar_c05(pcap: Path, verdade: list[dict]) -> tuple[dict, list[dict]]:
         bytes_observados = corpo.get("length", 0) - corpo.get("missing_bytes", 0)
         sha_ok = (corpo.get("sha256") == esperado["sha256"]
                  or (esperado["body_bytes"] == 0 and "sha256" not in corpo))
-        ok = (pedido.get("method") == esperado["method"] and pedido.get("target") == esperado["path"]
-             and resposta.get("status") == esperado["status"]
-             and bytes_observados == esperado["body_bytes"] and sha_ok)
+        ok_metodo = pedido.get("method") == esperado["method"]
+        ok_rota = pedido.get("target") == esperado["path"]
+        ok_status = resposta.get("status") == esperado["status"]
+        ok_bytes = bytes_observados == esperado["body_bytes"]
+        for campo, ok_campo in (("http.request.method", ok_metodo), ("http.request.path", ok_rota),
+                                ("http.response.code", ok_status), ("http.content_length", ok_bytes),
+                                ("http.body_sha256", sha_ok)):
+            campos_agregados[campo]["comparados"] += 1
+            campos_agregados[campo]["concordantes"] += int(ok_campo)
+        ok = ok_metodo and ok_rota and ok_status and ok_bytes and sha_ok
         if ok:
             concorda += 1
         else:
@@ -252,7 +275,8 @@ def comparar_c05(pcap: Path, verdade: list[dict]) -> tuple[dict, list[dict]]:
                          "detalhe": "método/rota/status/corpo divergem do que o gerador enviou"})
     resumo = {"pacotes_nexus": None, "pacotes_tshark": None,
              "campos_comparados": len(verdade), "campos_concordantes": concorda,
-             "integridade_sha256_ok": None, "integridade_sha256_total": None}
+             "integridade_sha256_ok": None, "integridade_sha256_total": None,
+             "campos_agregados": campos_agregados}
     return resumo, itens
 
 
@@ -279,6 +303,15 @@ def comparar_c06(pcap: Path, verdade: list[dict]) -> tuple[dict, list[dict]]:
     itens = []
     concorda = 0
     comparados = 0
+    campos_agregados: dict[str, dict[str, int]] = {
+        campo: {"comparados": 0, "concordantes": 0}
+        for campo in ("tls.handshake.version", "tls.session.resumed", "tls.handshake.extensions_alpn_str")
+    }
+
+    def _marcar(campo: str, ok: bool) -> None:
+        campos_agregados[campo]["comparados"] += 1
+        campos_agregados[campo]["concordantes"] += int(ok)
+
     for indice, esperado in enumerate(verdade):
         if indice >= len(sessoes):
             comparados += 1
@@ -299,6 +332,7 @@ def comparar_c06(pcap: Path, verdade: list[dict]) -> tuple[dict, list[dict]]:
             # negociada nenhuma.
             comparados += 1
             ok = negociado.get("version") is None
+            _marcar("tls.handshake.version", ok)
             if ok:
                 concorda += 1
             else:
@@ -312,6 +346,8 @@ def comparar_c06(pcap: Path, verdade: list[dict]) -> tuple[dict, list[dict]]:
         ok_resumo = bool(sessao.get("resumed")) == bool(esperado["resumed"])
         comparados += 2
         concorda += int(ok_versao) + int(ok_resumo)
+        _marcar("tls.handshake.version", ok_versao)
+        _marcar("tls.session.resumed", ok_resumo)
         if not ok_versao:
             itens.append({"pacote": None, "campo": f"tls.sessao[{indice}].version", "valor_tshark": None,
                          "valor_nexus": negociado.get("version"), "valor_verdade": versao_esperada,
@@ -324,6 +360,7 @@ def comparar_c06(pcap: Path, verdade: list[dict]) -> tuple[dict, list[dict]]:
             comparados += 1
             ok_alpn = negociado.get("alpn") == esperado["alpn"]
             concorda += int(ok_alpn)
+            _marcar("tls.handshake.extensions_alpn_str", ok_alpn)
             if not ok_alpn:
                 itens.append({"pacote": None, "campo": f"tls.sessao[{indice}].alpn", "valor_tshark": None,
                              "valor_nexus": negociado.get("alpn"), "valor_verdade": esperado["alpn"],
@@ -332,7 +369,8 @@ def comparar_c06(pcap: Path, verdade: list[dict]) -> tuple[dict, list[dict]]:
         # LIM-002 (inobservável por captura passiva, não é divergência).
     resumo = {"pacotes_nexus": None, "pacotes_tshark": None,
              "campos_comparados": comparados, "campos_concordantes": concorda,
-             "integridade_sha256_ok": None, "integridade_sha256_total": None}
+             "integridade_sha256_ok": None, "integridade_sha256_total": None,
+             "campos_agregados": campos_agregados}
     return resumo, itens
 
 
