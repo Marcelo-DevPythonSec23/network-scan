@@ -23,6 +23,7 @@ RAIZ_REPO = RAIZ_CAMPANHA.parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from amostrador_rss import AmostradorRSS, inclinacao_terco_final  # noqa: E402
+from comum import COLUNAS_M, COLUNAS_RSS  # noqa: E402
 from comum import agora_utc_iso, carga_maquina, commit_nexus, sha256_arquivo  # noqa: E402
 from comum import temperatura_cpu  # noqa: E402
 from gerador_m1 import gerar  # noqa: E402
@@ -32,15 +33,7 @@ ENTRADAS = DADOS / "entradas"
 SAIDAS = DADOS / "saidas"
 TABELA = DADOS / "M.csv"
 TABELA_RSS = DADOS / "M_serie_rss.csv"
-
-COLUNAS = ["id_teste", "campanha", "condicao", "repeticao", "tentativa", "semente",
-          "ordem_execucao", "inicio_utc", "fim_utc", "commit_nexus", "sha256_entrada",
-          "comando", "codigo_retorno", "status", "carga_maquina_antes", "temperatura_cpu",
-          "arquivo_saida_bruta", "sha256_saida_bruta", "rss_inicial_bytes", "rss_pico_bytes",
-          "rss_final_bytes", "mib_por_mil_pacotes", "mib_por_mil_fluxos",
-          "inclinacao_terco_final_bytes_s", "buffered_stream_bytes", "evicted_flows",
-          "observacao"]
-COLUNAS_RSS = ["id_teste", "t_s", "rss_bytes"]
+COLUNAS = COLUNAS_M
 
 
 def ja_feitos() -> set[str]:
@@ -84,7 +77,7 @@ def extrair_metricas(modo: str, saida_stdout: bytes, pacotes: int) -> dict:
 
 
 def executar_um(linha_plano: dict, tentativa: int, escritor_m, escritor_rss,
-                arquivo_rss_aberto) -> None:
+                arquivo_m_aberto, arquivo_rss_aberto) -> None:
     id_teste = linha_plano["id_teste"]
     condicao = json.loads(linha_plano["condicao"])
     cenario, tamanho, modo = condicao["cenario"], condicao["tamanho"], condicao["modo"]
@@ -144,7 +137,7 @@ def executar_um(linha_plano: dict, tentativa: int, escritor_m, escritor_rss,
         "inclinacao_terco_final_bytes_s": inclinacao if inclinacao is not None else "",
         **extras, "observacao": observacao,
     })
-    arquivo_rss_aberto.flush()
+    arquivo_m_aberto.flush()
     for t_s, rss in resumo_rss["serie_s_bytes"]:
         escritor_rss.writerow({"id_teste": id_teste, "t_s": f"{t_s:.3f}", "rss_bytes": rss})
     arquivo_rss_aberto.flush()
@@ -177,7 +170,8 @@ def main() -> None:
         for indice, linha_plano in enumerate(pendentes, start=1):
             inicio = time.monotonic()
             executar_um(linha_plano, tentativa=1, escritor_m=escritor_m,
-                       escritor_rss=escritor_rss, arquivo_rss_aberto=arquivo_rss)
+                       escritor_rss=escritor_rss, arquivo_m_aberto=arquivo_m,
+                       arquivo_rss_aberto=arquivo_rss)
             print(f"[{indice}/{len(pendentes)}] {linha_plano['id_teste']} "
                  f"({time.monotonic() - inicio:.1f}s)", flush=True)
 

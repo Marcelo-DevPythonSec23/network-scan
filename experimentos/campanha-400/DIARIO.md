@@ -72,3 +72,46 @@ Registro cronológico: decisões, problemas, desvios. Mais recente por último.
   (até 40.000 pps), desde que o executor real também drene continuamente
   — o que o próprio NEXUS já faz.
 
+### DESVIO-001: instantâneo de estatísticas tirado cedo demais (script de teste, não NEXUS)
+
+- **Sintoma observado:** a 10.000 pps/10s, `received_by_filter` (contador do
+  próprio libpcap) ficava ~4,5% abaixo de `enviados` (confirmado pelo
+  emissor), com `dropped_by_kernel` e `dropped_by_interface` em **zero** —
+  ou seja, uma perda sem explicação nos contadores do NEXUS.
+- **Reprodução:** 3/3 execuções com a mesma condição reproduziram a lacuna
+  de forma consistente (4332, 4462 e 4378 pacotes não contabilizados).
+  `ip -s link show veth1` confirmou que a interface recebeu ~100.000
+  quadros com **zero** descarte a esse nível — a lacuna não é perda física.
+- **Hipóteses testadas e descartadas:**
+  - Buffer do libpcap pequeno demais: testado `--buffer-size 33554432`
+    (32 MiB); a lacuna não mudou (4394 pacotes, dentro do mesmo intervalo
+    das rodadas sem o parâmetro). Descartada.
+- **Causa real (confirmada):** o script de teste lia o ÚLTIMO evento
+  `statistics` do monitor usando `--statistics-interval` igual à duração
+  nominal do tráfego (`duracao`), mas o relógio desse intervalo começa a
+  contar a partir do início da CAPTURA, não do início do envio — e há um
+  atraso real (medido em ~0,33 s) entre o monitor emitir o evento `start` e
+  o emissor (processo novo) de fato começar a mandar quadros. Ou seja, o
+  instantâneo de estatísticas era tirado antes de o emissor terminar de
+  enviar os últimos pacotes, subcontando o que ainda estava a caminho.
+  Repetindo a mesma condição com `--statistics-interval` e `--duration`
+  com folga suficiente (margem > atraso medido), a lacuna **desaparece por
+  completo** (`perda_não_contabilizada` caiu para -12/-13, ruído
+  desprezível, em duas rodadas).
+- **Classificação:** origem = script de teste (meu), não NEXUS. Corrigido
+  em `ferramentas/executor_m2.py` (folga de +5 s no `--statistics-interval`
+  e +8 s no `--duration` em relação à duração nominal do tráfego).
+- **Efeito colateral positivo:** com o timing corrigido, reconferi 20.000
+  pps/30s e obtive um resultado limpo e totalmente contabilizado:
+  600.000 enviados, 600.015 recebidos pelo filtro (libpcap),
+  captured_packets=429.643, **dropped_by_kernel=170.372** — agora esse
+  contador bate quase exatamente com a lacuna real
+  (600.015 − 429.643 = 170.372). Ou seja: a 20.000 pps há perda real e
+  substancial (~28%), e o NEXUS a contabiliza corretamente quando a
+  medição em si está correta. Isso é evidência a favor de H4 (perda
+  relevante perto de 20.000 pps), não uma falha de diagnóstico do NEXUS.
+- Nenhum dado oficial da campanha foi afetado — este desvio foi pego
+  durante a construção/teste das ferramentas da Fase 2, antes de qualquer
+  coleta real de M2.
+
+

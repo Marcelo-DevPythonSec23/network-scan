@@ -71,3 +71,21 @@ def temperatura_cpu() -> str:
 def commit_nexus() -> str:
     resultado = rodar(["git", "rev-parse", "HEAD"])
     return resultado.stdout.decode().strip() if resultado.returncode == 0 else ""
+
+
+# Esquema compartilhado de M.csv: M1 e M2 são subcampanhas da mesma campanha
+# M (ver PROTOCOLO.md seção 5.1) e escrevem na mesma tabela; cada subcampanha
+# deixa em branco as colunas que não produz.
+COLUNAS_M = [
+    "id_teste", "campanha", "condicao", "repeticao", "tentativa", "semente",
+    "ordem_execucao", "inicio_utc", "fim_utc", "commit_nexus", "sha256_entrada",
+    "comando", "codigo_retorno", "status", "carga_maquina_antes", "temperatura_cpu",
+    "arquivo_saida_bruta", "sha256_saida_bruta",
+    "rss_inicial_bytes", "rss_pico_bytes", "rss_final_bytes",
+    "mib_por_mil_pacotes", "mib_por_mil_fluxos", "inclinacao_terco_final_bytes_s",
+    "buffered_stream_bytes", "evicted_flows",
+    "taxa_alvo_pps", "taxa_real_pps", "taxa_nao_atingida", "enviados",
+    "captured_packets", "analyzed_packets", "loss_fila", "loss_kernel",
+    "queue_high_water", "observacao",
+]
+COLUNAS_RSS = ["id_teste", "t_s", "rss_bytes"]
