@@ -22,9 +22,26 @@ import sys
 import time
 from pathlib import Path
 
+RAIZ_REPO = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(RAIZ_REPO))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from benchmarks.traffic_benchmark import _connection, _interleave  # noqa: E402
+
 from gerador_m1 import GERADORES  # noqa: E402
+
+_QUADROS_POR_CONEXAO_HTTP = 7  # handshake(3) + requisição(1) + encerramento(3); medido empiricamente
+
+
+def quadros_tcp_http(total: int, semente: int) -> list[bytes]:
+    """Conexões TCP novas e distintas (IP/porta de cliente variam por conexão via
+    ``_connection(numero, ...)``) — nunca repete os mesmos quadros em laço, para
+    que o NEXUS não veja retransmissões que não existem (ver PROTOCOLO.md,
+    seção 3.2)."""
+    conexoes_alvo = max(1, round(total / _QUADROS_POR_CONEXAO_HTTP))
+    gerador = random.Random(semente)
+    conexoes = [_connection(indice, 1, 300, gerador) for indice in range(conexoes_alvo)]
+    return _interleave(conexoes, gerador)
 
 
 def gerar_quadros_perfil(perfil: str, total: int, semente: int) -> list[bytes]:
@@ -32,6 +49,8 @@ def gerar_quadros_perfil(perfil: str, total: int, semente: int) -> list[bytes]:
         gerador = random.Random(semente)
         cabecalho = b"\x02\0\0\0\0\x01\x02\0\0\0\0\x02\x08\0"
         return [cabecalho + gerador.randbytes(180) for _ in range(total)]
+    if perfil == "tcp_http":
+        return quadros_tcp_http(total, semente)
     if perfil in GERADORES:
         return GERADORES[perfil](total, semente)
     raise ValueError(f"perfil/cenário desconhecido: {perfil}")

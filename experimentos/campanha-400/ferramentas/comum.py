@@ -89,3 +89,20 @@ COLUNAS_M = [
     "queue_high_water", "observacao",
 ]
 COLUNAS_RSS = ["id_teste", "t_s", "rss_bytes"]
+
+COLUNAS_V = [
+    "id_teste", "campanha", "condicao", "repeticao", "tentativa", "semente",
+    "ordem_execucao", "inicio_utc", "fim_utc", "commit_nexus", "sha256_entrada",
+    "comando", "codigo_retorno", "status", "carga_maquina_antes", "temperatura_cpu",
+    "arquivo_saida_bruta", "sha256_saida_bruta",
+    "taxa_alvo_pps", "taxa_real_pps", "taxa_nao_atingida", "enviados",
+    "captured_packets", "analyzed_packets", "packets_per_second_nexus",
+    "taxa_pela_janela_pps", "loss_fila", "loss_kernel", "loss_interface",
+    "queue_high_water", "queue_capacity", "tempo_esvaziar_fila_s",
+    "latencia_fila_media_s", "latencia_fila_p50_s", "latencia_fila_p99_s",
+    "latencia_fila_max_s", "latencia_proc_media_s", "latencia_proc_p50_s",
+    "latencia_proc_p99_s", "latencia_proc_max_s", "cpu_seconds", "cpu_percent",
+    "observacao",
+]
+COLUNAS_V_SERIE = ["id_teste", "t_s", "captured_packets", "analyzed_packets",
+                   "queue_depth", "loss_fila", "loss_kernel"]
