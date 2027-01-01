@@ -1,0 +1,6 @@
+make: Entrando no diretório '/home/marcelo/projetos/scan/native'
+rm -f libtraffic_fast.so fuzz_traffic_fast fuzz_valgrind
+make: Saindo do diretório '/home/marcelo/projetos/scan/native'
+make: Entrando no diretório '/home/marcelo/projetos/scan/native'
+cc -O2 -std=c99 -Wall -Wextra -Wconversion -Werror=implicit-function-declaration -fPIC -shared -o libtraffic_fast.so traffic_fast.c
+make: Saindo do diretório '/home/marcelo/projetos/scan/native'

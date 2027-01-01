@@ -1,0 +1,1601 @@
+id_teste,campanha,condicao,repeticao,semente,ordem_execucao
+C-001,C,"{""familia"": ""C01"", ""indice_captura"": 1}",1,542818591,202
+C-002,C,"{""familia"": ""C01"", ""indice_captura"": 2}",1,4234014534,358
+C-003,C,"{""familia"": ""C01"", ""indice_captura"": 3}",1,3920465147,338
+C-004,C,"{""familia"": ""C01"", ""indice_captura"": 4}",1,70308880,11
+C-005,C,"{""familia"": ""C01"", ""indice_captura"": 5}",1,3921784444,354
+C-006,C,"{""familia"": ""C01"", ""indice_captura"": 6}",1,681208785,88
+C-007,C,"{""familia"": ""C01"", ""indice_captura"": 7}",1,35409460,55
+C-008,C,"{""familia"": ""C01"", ""indice_captura"": 8}",1,3995846102,347
+C-009,C,"{""familia"": ""C01"", ""indice_captura"": 9}",1,752627245,240
+C-010,C,"{""familia"": ""C01"", ""indice_captura"": 10}",1,3678220172,57
+C-011,C,"{""familia"": ""C01"", ""indice_captura"": 11}",1,1353863919,159
+C-012,C,"{""familia"": ""C01"", ""indice_captura"": 12}",1,186610959,138
+C-013,C,"{""familia"": ""C01"", ""indice_captura"": 13}",1,1664017067,222
+C-014,C,"{""familia"": ""C01"", ""indice_captura"": 14}",1,81827956,350
+C-015,C,"{""familia"": ""C01"", ""indice_captura"": 15}",1,526495979,111
+C-016,C,"{""familia"": ""C01"", ""indice_captura"": 16}",1,186686255,82
+C-017,C,"{""familia"": ""C01"", ""indice_captura"": 17}",1,74237549,161
+C-018,C,"{""familia"": ""C01"", ""indice_captura"": 18}",1,1636835840,149
+C-019,C,"{""familia"": ""C01"", ""indice_captura"": 19}",1,3583236629,155
+C-020,C,"{""familia"": ""C01"", ""indice_captura"": 20}",1,3671676631,273
+C-021,C,"{""familia"": ""C01"", ""indice_captura"": 21}",1,1746707196,337
+C-022,C,"{""familia"": ""C01"", ""indice_captura"": 22}",1,2319033836,73
+C-023,C,"{""familia"": ""C01"", ""indice_captura"": 23}",1,1206018722,220
+C-024,C,"{""familia"": ""C01"", ""indice_captura"": 24}",1,4283792082,26
+C-025,C,"{""familia"": ""C01"", ""indice_captura"": 25}",1,3401554161,215
+C-026,C,"{""familia"": ""C01"", ""indice_captura"": 26}",1,1722485647,177
+C-027,C,"{""familia"": ""C01"", ""indice_captura"": 27}",1,3615255936,374
+C-028,C,"{""familia"": ""C01"", ""indice_captura"": 28}",1,3543550855,36
+C-029,C,"{""familia"": ""C01"", ""indice_captura"": 29}",1,1974439129,352
+C-030,C,"{""familia"": ""C01"", ""indice_captura"": 30}",1,1287308022,287
+C-031,C,"{""familia"": ""C01"", ""indice_captura"": 31}",1,1730744289,165
+C-032,C,"{""familia"": ""C01"", ""indice_captura"": 32}",1,163624100,195
+C-033,C,"{""familia"": ""C01"", ""indice_captura"": 33}",1,304142109,312
+C-034,C,"{""familia"": ""C01"", ""indice_captura"": 34}",1,3457083628,361
+C-035,C,"{""familia"": ""C01"", ""indice_captura"": 35}",1,1854153507,301
+C-036,C,"{""familia"": ""C01"", ""indice_captura"": 36}",1,1405457547,72
+C-037,C,"{""familia"": ""C01"", ""indice_captura"": 37}",1,1921173205,255
+C-038,C,"{""familia"": ""C01"", ""indice_captura"": 38}",1,2983105201,274
+C-039,C,"{""familia"": ""C01"", ""indice_captura"": 39}",1,3778307064,185
+C-040,C,"{""familia"": ""C01"", ""indice_captura"": 40}",1,2908428912,286
+C-041,C,"{""familia"": ""C02"", ""indice_captura"": 1}",1,1152677496,297
+C-042,C,"{""familia"": ""C02"", ""indice_captura"": 2}",1,376583311,93
+C-043,C,"{""familia"": ""C02"", ""indice_captura"": 3}",1,4290286107,235
+C-044,C,"{""familia"": ""C02"", ""indice_captura"": 4}",1,344689423,53
+C-045,C,"{""familia"": ""C02"", ""indice_captura"": 5}",1,1983042723,176
+C-046,C,"{""familia"": ""C02"", ""indice_captura"": 6}",1,1966019618,316
+C-047,C,"{""familia"": ""C02"", ""indice_captura"": 7}",1,2625358693,331
+C-048,C,"{""familia"": ""C02"", ""indice_captura"": 8}",1,3684164174,258
+C-049,C,"{""familia"": ""C02"", ""indice_captura"": 9}",1,2410079451,296
+C-050,C,"{""familia"": ""C02"", ""indice_captura"": 10}",1,664190435,261
+C-051,C,"{""familia"": ""C02"", ""indice_captura"": 11}",1,3511093516,146
+C-052,C,"{""familia"": ""C02"", ""indice_captura"": 12}",1,2929962802,8
+C-053,C,"{""familia"": ""C02"", ""indice_captura"": 13}",1,2713453410,266
+C-054,C,"{""familia"": ""C02"", ""indice_captura"": 14}",1,3180902499,321
+C-055,C,"{""familia"": ""C02"", ""indice_captura"": 15}",1,3855406438,377
+C-056,C,"{""familia"": ""C02"", ""indice_captura"": 16}",1,3188682983,385
+C-057,C,"{""familia"": ""C02"", ""indice_captura"": 17}",1,2336321667,44
+C-058,C,"{""familia"": ""C02"", ""indice_captura"": 18}",1,3664136382,135
+C-059,C,"{""familia"": ""C02"", ""indice_captura"": 19}",1,3015156950,200
+C-060,C,"{""familia"": ""C02"", ""indice_captura"": 20}",1,3352572111,31
+C-061,C,"{""familia"": ""C02"", ""indice_captura"": 21}",1,80261981,264
+C-062,C,"{""familia"": ""C02"", ""indice_captura"": 22}",1,775451163,110
+C-063,C,"{""familia"": ""C02"", ""indice_captura"": 23}",1,3313703577,230
+C-064,C,"{""familia"": ""C02"", ""indice_captura"": 24}",1,3444330920,65
+C-065,C,"{""familia"": ""C02"", ""indice_captura"": 25}",1,3755869141,253
+C-066,C,"{""familia"": ""C02"", ""indice_captura"": 26}",1,3547963173,118
+C-067,C,"{""familia"": ""C02"", ""indice_captura"": 27}",1,3693520221,32
+C-068,C,"{""familia"": ""C02"", ""indice_captura"": 28}",1,1645183497,243
+C-069,C,"{""familia"": ""C02"", ""indice_captura"": 29}",1,2045400787,58
+C-070,C,"{""familia"": ""C02"", ""indice_captura"": 30}",1,536820483,306
+C-071,C,"{""familia"": ""C02"", ""indice_captura"": 31}",1,971400879,152
+C-072,C,"{""familia"": ""C02"", ""indice_captura"": 32}",1,582897495,166
+C-073,C,"{""familia"": ""C02"", ""indice_captura"": 33}",1,3386399886,382
+C-074,C,"{""familia"": ""C02"", ""indice_captura"": 34}",1,2473515002,117
+C-075,C,"{""familia"": ""C02"", ""indice_captura"": 35}",1,1244535558,292
+C-076,C,"{""familia"": ""C02"", ""indice_captura"": 36}",1,2141360913,245
+C-077,C,"{""familia"": ""C02"", ""indice_captura"": 37}",1,3184418153,190
+C-078,C,"{""familia"": ""C02"", ""indice_captura"": 38}",1,2392920160,168
+C-079,C,"{""familia"": ""C02"", ""indice_captura"": 39}",1,810138659,136
+C-080,C,"{""familia"": ""C02"", ""indice_captura"": 40}",1,2532407140,83
+C-081,C,"{""familia"": ""C03"", ""indice_captura"": 1}",1,132286942,43
+C-082,C,"{""familia"": ""C03"", ""indice_captura"": 2}",1,2522913445,48
+C-083,C,"{""familia"": ""C03"", ""indice_captura"": 3}",1,2017630540,311
+C-084,C,"{""familia"": ""C03"", ""indice_captura"": 4}",1,3613525144,257
+C-085,C,"{""familia"": ""C03"", ""indice_captura"": 5}",1,2999035644,182
+C-086,C,"{""familia"": ""C03"", ""indice_captura"": 6}",1,457814667,323
+C-087,C,"{""familia"": ""C03"", ""indice_captura"": 7}",1,3011929707,97
+C-088,C,"{""familia"": ""C03"", ""indice_captura"": 8}",1,1151655630,254
+C-089,C,"{""familia"": ""C03"", ""indice_captura"": 9}",1,3372296092,276
+C-090,C,"{""familia"": ""C03"", ""indice_captura"": 10}",1,2697027800,4
+C-091,C,"{""familia"": ""C03"", ""indice_captura"": 11}",1,4165458622,18
+C-092,C,"{""familia"": ""C03"", ""indice_captura"": 12}",1,4242651421,38
+C-093,C,"{""familia"": ""C03"", ""indice_captura"": 13}",1,2946034934,346
+C-094,C,"{""familia"": ""C03"", ""indice_captura"": 14}",1,782928850,325
+C-095,C,"{""familia"": ""C03"", ""indice_captura"": 15}",1,3394023601,373
+C-096,C,"{""familia"": ""C03"", ""indice_captura"": 16}",1,978130557,99
+C-097,C,"{""familia"": ""C03"", ""indice_captura"": 17}",1,2801989517,310
+C-098,C,"{""familia"": ""C03"", ""indice_captura"": 18}",1,1416526188,364
+C-099,C,"{""familia"": ""C03"", ""indice_captura"": 19}",1,4014418313,259
+C-100,C,"{""familia"": ""C03"", ""indice_captura"": 20}",1,634913104,3
+C-101,C,"{""familia"": ""C03"", ""indice_captura"": 21}",1,1909998743,366
+C-102,C,"{""familia"": ""C03"", ""indice_captura"": 22}",1,3566617681,1
+C-103,C,"{""familia"": ""C03"", ""indice_captura"": 23}",1,3617105491,162
+C-104,C,"{""familia"": ""C03"", ""indice_captura"": 24}",1,2256736766,6
+C-105,C,"{""familia"": ""C03"", ""indice_captura"": 25}",1,3678876835,329
+C-106,C,"{""familia"": ""C03"", ""indice_captura"": 26}",1,2756417275,348
+C-107,C,"{""familia"": ""C03"", ""indice_captura"": 27}",1,423640321,150
+C-108,C,"{""familia"": ""C03"", ""indice_captura"": 28}",1,630335605,341
+C-109,C,"{""familia"": ""C03"", ""indice_captura"": 29}",1,280045662,122
+C-110,C,"{""familia"": ""C03"", ""indice_captura"": 30}",1,2729949389,320
+C-111,C,"{""familia"": ""C03"", ""indice_captura"": 31}",1,653275688,336
+C-112,C,"{""familia"": ""C03"", ""indice_captura"": 32}",1,3610257032,332
+C-113,C,"{""familia"": ""C03"", ""indice_captura"": 33}",1,1678559682,315
+C-114,C,"{""familia"": ""C03"", ""indice_captura"": 34}",1,1364424275,247
+C-115,C,"{""familia"": ""C03"", ""indice_captura"": 35}",1,2148448539,68
+C-116,C,"{""familia"": ""C03"", ""indice_captura"": 36}",1,3455593257,189
+C-117,C,"{""familia"": ""C03"", ""indice_captura"": 37}",1,4013074830,28
+C-118,C,"{""familia"": ""C03"", ""indice_captura"": 38}",1,283403788,212
+C-119,C,"{""familia"": ""C03"", ""indice_captura"": 39}",1,3575509956,9
+C-120,C,"{""familia"": ""C03"", ""indice_captura"": 40}",1,692972618,260
+C-121,C,"{""familia"": ""C04"", ""indice_captura"": 1}",1,3457980499,19
+C-122,C,"{""familia"": ""C04"", ""indice_captura"": 2}",1,3378099745,290
+C-123,C,"{""familia"": ""C04"", ""indice_captura"": 3}",1,2186693931,263
+C-124,C,"{""familia"": ""C04"", ""indice_captura"": 4}",1,47312876,22
+C-125,C,"{""familia"": ""C04"", ""indice_captura"": 5}",1,1399818740,238
+C-126,C,"{""familia"": ""C04"", ""indice_captura"": 6}",1,2834876344,326
+C-127,C,"{""familia"": ""C04"", ""indice_captura"": 7}",1,3936730210,54
+C-128,C,"{""familia"": ""C04"", ""indice_captura"": 8}",1,3559049986,303
+C-129,C,"{""familia"": ""C04"", ""indice_captura"": 9}",1,2041273699,302
+C-130,C,"{""familia"": ""C04"", ""indice_captura"": 10}",1,2549460438,172
+C-131,C,"{""familia"": ""C04"", ""indice_captura"": 11}",1,2608004559,368
+C-132,C,"{""familia"": ""C04"", ""indice_captura"": 12}",1,653582334,285
+C-133,C,"{""familia"": ""C04"", ""indice_captura"": 13}",1,3669542299,205
+C-134,C,"{""familia"": ""C04"", ""indice_captura"": 14}",1,1282612102,145
+C-135,C,"{""familia"": ""C04"", ""indice_captura"": 15}",1,4176267554,390
+C-136,C,"{""familia"": ""C04"", ""indice_captura"": 16}",1,212348431,372
+C-137,C,"{""familia"": ""C04"", ""indice_captura"": 17}",1,3212359921,207
+C-138,C,"{""familia"": ""C04"", ""indice_captura"": 18}",1,2362990842,91
+C-139,C,"{""familia"": ""C04"", ""indice_captura"": 19}",1,2684463084,10
+C-140,C,"{""familia"": ""C04"", ""indice_captura"": 20}",1,4241097890,69
+C-141,C,"{""familia"": ""C04"", ""indice_captura"": 21}",1,2303392652,236
+C-142,C,"{""familia"": ""C04"", ""indice_captura"": 22}",1,3536880327,169
+C-143,C,"{""familia"": ""C04"", ""indice_captura"": 23}",1,3021521688,112
+C-144,C,"{""familia"": ""C04"", ""indice_captura"": 24}",1,4107981050,239
+C-145,C,"{""familia"": ""C04"", ""indice_captura"": 25}",1,491062880,77
+C-146,C,"{""familia"": ""C04"", ""indice_captura"": 26}",1,517049106,137
+C-147,C,"{""familia"": ""C04"", ""indice_captura"": 27}",1,2117590421,357
+C-148,C,"{""familia"": ""C04"", ""indice_captura"": 28}",1,2770463818,78
+C-149,C,"{""familia"": ""C04"", ""indice_captura"": 29}",1,1254747232,351
+C-150,C,"{""familia"": ""C04"", ""indice_captura"": 30}",1,2154498823,281
+C-151,C,"{""familia"": ""C04"", ""indice_captura"": 31}",1,3724804692,370
+C-152,C,"{""familia"": ""C04"", ""indice_captura"": 32}",1,1425935752,133
+C-153,C,"{""familia"": ""C04"", ""indice_captura"": 33}",1,4125634285,362
+C-154,C,"{""familia"": ""C04"", ""indice_captura"": 34}",1,2562827449,67
+C-155,C,"{""familia"": ""C04"", ""indice_captura"": 35}",1,1969571349,376
+C-156,C,"{""familia"": ""C04"", ""indice_captura"": 36}",1,2842045154,30
+C-157,C,"{""familia"": ""C04"", ""indice_captura"": 37}",1,261428727,199
+C-158,C,"{""familia"": ""C04"", ""indice_captura"": 38}",1,1721079041,231
+C-159,C,"{""familia"": ""C04"", ""indice_captura"": 39}",1,4257277041,223
+C-160,C,"{""familia"": ""C04"", ""indice_captura"": 40}",1,3442435146,187
+C-161,C,"{""familia"": ""C05"", ""indice_captura"": 1}",1,1868548666,89
+C-162,C,"{""familia"": ""C05"", ""indice_captura"": 2}",1,1289169978,219
+C-163,C,"{""familia"": ""C05"", ""indice_captura"": 3}",1,3378905658,344
+C-164,C,"{""familia"": ""C05"", ""indice_captura"": 4}",1,25177945,107
+C-165,C,"{""familia"": ""C05"", ""indice_captura"": 5}",1,360005065,237
+C-166,C,"{""familia"": ""C05"", ""indice_captura"": 6}",1,4152147859,29
+C-167,C,"{""familia"": ""C05"", ""indice_captura"": 7}",1,3106647607,120
+C-168,C,"{""familia"": ""C05"", ""indice_captura"": 8}",1,3137944464,191
+C-169,C,"{""familia"": ""C05"", ""indice_captura"": 9}",1,923690925,197
+C-170,C,"{""familia"": ""C05"", ""indice_captura"": 10}",1,2697910429,241
+C-171,C,"{""familia"": ""C05"", ""indice_captura"": 11}",1,2127760418,206
+C-172,C,"{""familia"": ""C05"", ""indice_captura"": 12}",1,4196269187,157
+C-173,C,"{""familia"": ""C05"", ""indice_captura"": 13}",1,541888710,37
+C-174,C,"{""familia"": ""C05"", ""indice_captura"": 14}",1,2430233375,270
+C-175,C,"{""familia"": ""C05"", ""indice_captura"": 15}",1,2723204278,148
+C-176,C,"{""familia"": ""C05"", ""indice_captura"": 16}",1,949885503,40
+C-177,C,"{""familia"": ""C05"", ""indice_captura"": 17}",1,1118786897,70
+C-178,C,"{""familia"": ""C05"", ""indice_captura"": 18}",1,1841960080,375
+C-179,C,"{""familia"": ""C05"", ""indice_captura"": 19}",1,1281539127,388
+C-180,C,"{""familia"": ""C05"", ""indice_captura"": 20}",1,3430139720,300
+C-181,C,"{""familia"": ""C05"", ""indice_captura"": 21}",1,978885434,393
+C-182,C,"{""familia"": ""C05"", ""indice_captura"": 22}",1,851434559,265
+C-183,C,"{""familia"": ""C05"", ""indice_captura"": 23}",1,3534475146,98
+C-184,C,"{""familia"": ""C05"", ""indice_captura"": 24}",1,1267063786,52
+C-185,C,"{""familia"": ""C05"", ""indice_captura"": 25}",1,3178473681,24
+C-186,C,"{""familia"": ""C05"", ""indice_captura"": 26}",1,3187935554,340
+C-187,C,"{""familia"": ""C05"", ""indice_captura"": 27}",1,665386965,365
+C-188,C,"{""familia"": ""C05"", ""indice_captura"": 28}",1,1569108462,342
+C-189,C,"{""familia"": ""C05"", ""indice_captura"": 29}",1,4004871792,126
+C-190,C,"{""familia"": ""C05"", ""indice_captura"": 30}",1,4008234352,194
+C-191,C,"{""familia"": ""C05"", ""indice_captura"": 31}",1,838110822,171
+C-192,C,"{""familia"": ""C05"", ""indice_captura"": 32}",1,911939140,23
+C-193,C,"{""familia"": ""C05"", ""indice_captura"": 33}",1,1484110091,2
+C-194,C,"{""familia"": ""C05"", ""indice_captura"": 34}",1,591765394,391
+C-195,C,"{""familia"": ""C05"", ""indice_captura"": 35}",1,1581873438,397
+C-196,C,"{""familia"": ""C05"", ""indice_captura"": 36}",1,3433870293,305
+C-197,C,"{""familia"": ""C05"", ""indice_captura"": 37}",1,61459994,248
+C-198,C,"{""familia"": ""C05"", ""indice_captura"": 38}",1,4045062193,394
+C-199,C,"{""familia"": ""C05"", ""indice_captura"": 39}",1,532782010,184
+C-200,C,"{""familia"": ""C05"", ""indice_captura"": 40}",1,607150129,324
+C-201,C,"{""familia"": ""C06"", ""indice_captura"": 1}",1,2696507249,33
+C-202,C,"{""familia"": ""C06"", ""indice_captura"": 2}",1,3994103888,275
+C-203,C,"{""familia"": ""C06"", ""indice_captura"": 3}",1,1585119628,234
+C-204,C,"{""familia"": ""C06"", ""indice_captura"": 4}",1,3408367655,244
+C-205,C,"{""familia"": ""C06"", ""indice_captura"": 5}",1,3601434899,46
+C-206,C,"{""familia"": ""C06"", ""indice_captura"": 6}",1,2023165856,139
+C-207,C,"{""familia"": ""C06"", ""indice_captura"": 7}",1,393915831,66
+C-208,C,"{""familia"": ""C06"", ""indice_captura"": 8}",1,1144811546,114
+C-209,C,"{""familia"": ""C06"", ""indice_captura"": 9}",1,1672413360,84
+C-210,C,"{""familia"": ""C06"", ""indice_captura"": 10}",1,3858196367,218
+C-211,C,"{""familia"": ""C06"", ""indice_captura"": 11}",1,3673636490,39
+C-212,C,"{""familia"": ""C06"", ""indice_captura"": 12}",1,138449038,183
+C-213,C,"{""familia"": ""C06"", ""indice_captura"": 13}",1,1399866538,298
+C-214,C,"{""familia"": ""C06"", ""indice_captura"": 14}",1,2660476632,319
+C-215,C,"{""familia"": ""C06"", ""indice_captura"": 15}",1,1004695745,216
+C-216,C,"{""familia"": ""C06"", ""indice_captura"": 16}",1,652715970,214
+C-217,C,"{""familia"": ""C06"", ""indice_captura"": 17}",1,1190687308,160
+C-218,C,"{""familia"": ""C06"", ""indice_captura"": 18}",1,4102146942,343
+C-219,C,"{""familia"": ""C06"", ""indice_captura"": 19}",1,941716553,42
+C-220,C,"{""familia"": ""C06"", ""indice_captura"": 20}",1,937575401,134
+C-221,C,"{""familia"": ""C06"", ""indice_captura"": 21}",1,3005322459,359
+C-222,C,"{""familia"": ""C06"", ""indice_captura"": 22}",1,3087153458,378
+C-223,C,"{""familia"": ""C06"", ""indice_captura"": 23}",1,1846185242,355
+C-224,C,"{""familia"": ""C06"", ""indice_captura"": 24}",1,2032293450,5
+C-225,C,"{""familia"": ""C06"", ""indice_captura"": 25}",1,2165529316,186
+C-226,C,"{""familia"": ""C06"", ""indice_captura"": 26}",1,1627303846,147
+C-227,C,"{""familia"": ""C06"", ""indice_captura"": 27}",1,4025953491,56
+C-228,C,"{""familia"": ""C06"", ""indice_captura"": 28}",1,2124407503,250
+C-229,C,"{""familia"": ""C06"", ""indice_captura"": 29}",1,1094920240,279
+C-230,C,"{""familia"": ""C06"", ""indice_captura"": 30}",1,2542619246,384
+C-231,C,"{""familia"": ""C06"", ""indice_captura"": 31}",1,543751311,309
+C-232,C,"{""familia"": ""C06"", ""indice_captura"": 32}",1,2100829653,249
+C-233,C,"{""familia"": ""C06"", ""indice_captura"": 33}",1,3372360901,293
+C-234,C,"{""familia"": ""C06"", ""indice_captura"": 34}",1,3754879449,151
+C-235,C,"{""familia"": ""C06"", ""indice_captura"": 35}",1,708619220,141
+C-236,C,"{""familia"": ""C06"", ""indice_captura"": 36}",1,3071939736,50
+C-237,C,"{""familia"": ""C06"", ""indice_captura"": 37}",1,343110793,217
+C-238,C,"{""familia"": ""C06"", ""indice_captura"": 38}",1,2534994390,17
+C-239,C,"{""familia"": ""C06"", ""indice_captura"": 39}",1,2578050584,60
+C-240,C,"{""familia"": ""C06"", ""indice_captura"": 40}",1,51441407,308
+C-241,C,"{""familia"": ""C07"", ""indice_captura"": 1}",1,1817653525,64
+C-242,C,"{""familia"": ""C07"", ""indice_captura"": 2}",1,1631172244,178
+C-243,C,"{""familia"": ""C07"", ""indice_captura"": 3}",1,1116532550,224
+C-244,C,"{""familia"": ""C07"", ""indice_captura"": 4}",1,3438915613,80
+C-245,C,"{""familia"": ""C07"", ""indice_captura"": 5}",1,1542113250,278
+C-246,C,"{""familia"": ""C07"", ""indice_captura"": 6}",1,3304203271,322
+C-247,C,"{""familia"": ""C07"", ""indice_captura"": 7}",1,946644885,170
+C-248,C,"{""familia"": ""C07"", ""indice_captura"": 8}",1,3411997788,233
+C-249,C,"{""familia"": ""C07"", ""indice_captura"": 9}",1,2700502664,379
+C-250,C,"{""familia"": ""C07"", ""indice_captura"": 10}",1,1770260278,389
+C-251,C,"{""familia"": ""C07"", ""indice_captura"": 11}",1,3174612203,318
+C-252,C,"{""familia"": ""C07"", ""indice_captura"": 12}",1,1914271188,226
+C-253,C,"{""familia"": ""C07"", ""indice_captura"": 13}",1,495633843,51
+C-254,C,"{""familia"": ""C07"", ""indice_captura"": 14}",1,400194456,313
+C-255,C,"{""familia"": ""C07"", ""indice_captura"": 15}",1,1819698922,339
+C-256,C,"{""familia"": ""C07"", ""indice_captura"": 16}",1,3294686076,175
+C-257,C,"{""familia"": ""C07"", ""indice_captura"": 17}",1,2459198843,333
+C-258,C,"{""familia"": ""C07"", ""indice_captura"": 18}",1,3186197357,398
+C-259,C,"{""familia"": ""C07"", ""indice_captura"": 19}",1,4188488544,167
+C-260,C,"{""familia"": ""C07"", ""indice_captura"": 20}",1,658143274,101
+C-261,C,"{""familia"": ""C07"", ""indice_captura"": 21}",1,2431356923,203
+C-262,C,"{""familia"": ""C07"", ""indice_captura"": 22}",1,2889743487,395
+C-263,C,"{""familia"": ""C07"", ""indice_captura"": 23}",1,681986028,353
+C-264,C,"{""familia"": ""C07"", ""indice_captura"": 24}",1,493065801,85
+C-265,C,"{""familia"": ""C07"", ""indice_captura"": 25}",1,3405930048,380
+C-266,C,"{""familia"": ""C07"", ""indice_captura"": 26}",1,1882125978,143
+C-267,C,"{""familia"": ""C07"", ""indice_captura"": 27}",1,3232554056,158
+C-268,C,"{""familia"": ""C07"", ""indice_captura"": 28}",1,14129679,115
+C-269,C,"{""familia"": ""C07"", ""indice_captura"": 29}",1,3297301247,13
+C-270,C,"{""familia"": ""C07"", ""indice_captura"": 30}",1,1009904710,229
+C-271,C,"{""familia"": ""C07"", ""indice_captura"": 31}",1,1186732618,271
+C-272,C,"{""familia"": ""C07"", ""indice_captura"": 32}",1,2214686815,142
+C-273,C,"{""familia"": ""C07"", ""indice_captura"": 33}",1,3231468095,204
+C-274,C,"{""familia"": ""C07"", ""indice_captura"": 34}",1,2964655795,277
+C-275,C,"{""familia"": ""C07"", ""indice_captura"": 35}",1,3010115069,21
+C-276,C,"{""familia"": ""C07"", ""indice_captura"": 36}",1,508396570,327
+C-277,C,"{""familia"": ""C07"", ""indice_captura"": 37}",1,4283674400,221
+C-278,C,"{""familia"": ""C07"", ""indice_captura"": 38}",1,900301656,232
+C-279,C,"{""familia"": ""C07"", ""indice_captura"": 39}",1,1055166534,252
+C-280,C,"{""familia"": ""C07"", ""indice_captura"": 40}",1,1813107776,210
+C-281,C,"{""familia"": ""C08"", ""indice_captura"": 1}",1,1772445902,47
+C-282,C,"{""familia"": ""C08"", ""indice_captura"": 2}",1,3210597072,288
+C-283,C,"{""familia"": ""C08"", ""indice_captura"": 3}",1,4273359093,76
+C-284,C,"{""familia"": ""C08"", ""indice_captura"": 4}",1,2820773235,90
+C-285,C,"{""familia"": ""C08"", ""indice_captura"": 5}",1,1578365700,128
+C-286,C,"{""familia"": ""C08"", ""indice_captura"": 6}",1,3592700887,369
+C-287,C,"{""familia"": ""C08"", ""indice_captura"": 7}",1,1766806716,34
+C-288,C,"{""familia"": ""C08"", ""indice_captura"": 8}",1,4153870068,95
+C-289,C,"{""familia"": ""C08"", ""indice_captura"": 9}",1,2024896224,335
+C-290,C,"{""familia"": ""C08"", ""indice_captura"": 10}",1,2247561662,71
+C-291,C,"{""familia"": ""C08"", ""indice_captura"": 11}",1,2368372150,381
+C-292,C,"{""familia"": ""C08"", ""indice_captura"": 12}",1,205779814,108
+C-293,C,"{""familia"": ""C08"", ""indice_captura"": 13}",1,1584045631,173
+C-294,C,"{""familia"": ""C08"", ""indice_captura"": 14}",1,2571377304,328
+C-295,C,"{""familia"": ""C08"", ""indice_captura"": 15}",1,2965060648,227
+C-296,C,"{""familia"": ""C08"", ""indice_captura"": 16}",1,772875610,125
+C-297,C,"{""familia"": ""C08"", ""indice_captura"": 17}",1,931258265,132
+C-298,C,"{""familia"": ""C08"", ""indice_captura"": 18}",1,370455880,349
+C-299,C,"{""familia"": ""C08"", ""indice_captura"": 19}",1,468041632,251
+C-300,C,"{""familia"": ""C08"", ""indice_captura"": 20}",1,187042961,131
+C-301,C,"{""familia"": ""C08"", ""indice_captura"": 21}",1,1828164515,35
+C-302,C,"{""familia"": ""C08"", ""indice_captura"": 22}",1,1825148618,188
+C-303,C,"{""familia"": ""C08"", ""indice_captura"": 23}",1,173616049,144
+C-304,C,"{""familia"": ""C08"", ""indice_captura"": 24}",1,4062837220,269
+C-305,C,"{""familia"": ""C08"", ""indice_captura"": 25}",1,3862482554,392
+C-306,C,"{""familia"": ""C08"", ""indice_captura"": 26}",1,2811579075,208
+C-307,C,"{""familia"": ""C08"", ""indice_captura"": 27}",1,4085862868,7
+C-308,C,"{""familia"": ""C08"", ""indice_captura"": 28}",1,1143450536,356
+C-309,C,"{""familia"": ""C08"", ""indice_captura"": 29}",1,37940482,129
+C-310,C,"{""familia"": ""C08"", ""indice_captura"": 30}",1,2321668182,14
+C-311,C,"{""familia"": ""C08"", ""indice_captura"": 31}",1,3862308857,153
+C-312,C,"{""familia"": ""C08"", ""indice_captura"": 32}",1,4104514669,198
+C-313,C,"{""familia"": ""C08"", ""indice_captura"": 33}",1,3623179523,282
+C-314,C,"{""familia"": ""C08"", ""indice_captura"": 34}",1,3576994582,16
+C-315,C,"{""familia"": ""C08"", ""indice_captura"": 35}",1,293300727,163
+C-316,C,"{""familia"": ""C08"", ""indice_captura"": 36}",1,3112156008,283
+C-317,C,"{""familia"": ""C08"", ""indice_captura"": 37}",1,3884958722,12
+C-318,C,"{""familia"": ""C08"", ""indice_captura"": 38}",1,1112124277,124
+C-319,C,"{""familia"": ""C08"", ""indice_captura"": 39}",1,3761938337,291
+C-320,C,"{""familia"": ""C08"", ""indice_captura"": 40}",1,2395890985,307
+C-321,C,"{""familia"": ""C09"", ""indice_captura"": 1}",1,21310353,59
+C-322,C,"{""familia"": ""C09"", ""indice_captura"": 2}",1,1870240641,106
+C-323,C,"{""familia"": ""C09"", ""indice_captura"": 3}",1,3793626576,94
+C-324,C,"{""familia"": ""C09"", ""indice_captura"": 4}",1,729270735,27
+C-325,C,"{""familia"": ""C09"", ""indice_captura"": 5}",1,2454069495,256
+C-326,C,"{""familia"": ""C09"", ""indice_captura"": 6}",1,4196451286,25
+C-327,C,"{""familia"": ""C09"", ""indice_captura"": 7}",1,1184418044,113
+C-328,C,"{""familia"": ""C09"", ""indice_captura"": 8}",1,4276850296,63
+C-329,C,"{""familia"": ""C09"", ""indice_captura"": 9}",1,4008121112,119
+C-330,C,"{""familia"": ""C09"", ""indice_captura"": 10}",1,3103278110,294
+C-331,C,"{""familia"": ""C09"", ""indice_captura"": 11}",1,1074853838,62
+C-332,C,"{""familia"": ""C09"", ""indice_captura"": 12}",1,629937270,193
+C-333,C,"{""familia"": ""C09"", ""indice_captura"": 13}",1,2295817086,116
+C-334,C,"{""familia"": ""C09"", ""indice_captura"": 14}",1,2857925745,284
+C-335,C,"{""familia"": ""C09"", ""indice_captura"": 15}",1,379807980,268
+C-336,C,"{""familia"": ""C09"", ""indice_captura"": 16}",1,3200230069,181
+C-337,C,"{""familia"": ""C09"", ""indice_captura"": 17}",1,1144575503,45
+C-338,C,"{""familia"": ""C09"", ""indice_captura"": 18}",1,3500445941,109
+C-339,C,"{""familia"": ""C09"", ""indice_captura"": 19}",1,30027386,246
+C-340,C,"{""familia"": ""C09"", ""indice_captura"": 20}",1,3803589318,367
+C-341,C,"{""familia"": ""C09"", ""indice_captura"": 21}",1,921931888,156
+C-342,C,"{""familia"": ""C09"", ""indice_captura"": 22}",1,3359018350,180
+C-343,C,"{""familia"": ""C09"", ""indice_captura"": 23}",1,2582374568,387
+C-344,C,"{""familia"": ""C09"", ""indice_captura"": 24}",1,2360622125,280
+C-345,C,"{""familia"": ""C09"", ""indice_captura"": 25}",1,1501482048,104
+C-346,C,"{""familia"": ""C09"", ""indice_captura"": 26}",1,2746873688,371
+C-347,C,"{""familia"": ""C09"", ""indice_captura"": 27}",1,3212127021,140
+C-348,C,"{""familia"": ""C09"", ""indice_captura"": 28}",1,1866948627,213
+C-349,C,"{""familia"": ""C09"", ""indice_captura"": 29}",1,4224939496,289
+C-350,C,"{""familia"": ""C09"", ""indice_captura"": 30}",1,732558181,399
+C-351,C,"{""familia"": ""C09"", ""indice_captura"": 31}",1,805681951,345
+C-352,C,"{""familia"": ""C09"", ""indice_captura"": 32}",1,802367573,81
+C-353,C,"{""familia"": ""C09"", ""indice_captura"": 33}",1,3749590371,317
+C-354,C,"{""familia"": ""C09"", ""indice_captura"": 34}",1,2176726296,299
+C-355,C,"{""familia"": ""C09"", ""indice_captura"": 35}",1,1389216661,360
+C-356,C,"{""familia"": ""C09"", ""indice_captura"": 36}",1,160281698,41
+C-357,C,"{""familia"": ""C09"", ""indice_captura"": 37}",1,2462464734,49
+C-358,C,"{""familia"": ""C09"", ""indice_captura"": 38}",1,2153090739,87
+C-359,C,"{""familia"": ""C09"", ""indice_captura"": 39}",1,179729707,102
+C-360,C,"{""familia"": ""C09"", ""indice_captura"": 40}",1,3835478146,242
+C-361,C,"{""familia"": ""C10"", ""indice_captura"": 1}",1,3801636530,15
+C-362,C,"{""familia"": ""C10"", ""indice_captura"": 2}",1,1253320295,386
+C-363,C,"{""familia"": ""C10"", ""indice_captura"": 3}",1,4119805510,262
+C-364,C,"{""familia"": ""C10"", ""indice_captura"": 4}",1,63727161,304
+C-365,C,"{""familia"": ""C10"", ""indice_captura"": 5}",1,612126582,272
+C-366,C,"{""familia"": ""C10"", ""indice_captura"": 6}",1,4065751431,164
+C-367,C,"{""familia"": ""C10"", ""indice_captura"": 7}",1,1695344853,61
+C-368,C,"{""familia"": ""C10"", ""indice_captura"": 8}",1,899769808,400
+C-369,C,"{""familia"": ""C10"", ""indice_captura"": 9}",1,68667707,363
+C-370,C,"{""familia"": ""C10"", ""indice_captura"": 10}",1,4019761779,121
+C-371,C,"{""familia"": ""C10"", ""indice_captura"": 11}",1,1733197351,225
+C-372,C,"{""familia"": ""C10"", ""indice_captura"": 12}",1,1316831511,123
+C-373,C,"{""familia"": ""C10"", ""indice_captura"": 13}",1,3913609754,211
+C-374,C,"{""familia"": ""C10"", ""indice_captura"": 14}",1,3959208933,228
+C-375,C,"{""familia"": ""C10"", ""indice_captura"": 15}",1,164732665,383
+C-376,C,"{""familia"": ""C10"", ""indice_captura"": 16}",1,2784241882,92
+C-377,C,"{""familia"": ""C10"", ""indice_captura"": 17}",1,253489828,196
+C-378,C,"{""familia"": ""C10"", ""indice_captura"": 18}",1,2991016240,396
+C-379,C,"{""familia"": ""C10"", ""indice_captura"": 19}",1,3632375346,127
+C-380,C,"{""familia"": ""C10"", ""indice_captura"": 20}",1,4170445728,100
+C-381,C,"{""familia"": ""C10"", ""indice_captura"": 21}",1,1529634534,154
+C-382,C,"{""familia"": ""C10"", ""indice_captura"": 22}",1,521886190,96
+C-383,C,"{""familia"": ""C10"", ""indice_captura"": 23}",1,1542946924,314
+C-384,C,"{""familia"": ""C10"", ""indice_captura"": 24}",1,587641401,86
+C-385,C,"{""familia"": ""C10"", ""indice_captura"": 25}",1,2470774436,295
+C-386,C,"{""familia"": ""C10"", ""indice_captura"": 26}",1,14436874,209
+C-387,C,"{""familia"": ""C10"", ""indice_captura"": 27}",1,2907046061,179
+C-388,C,"{""familia"": ""C10"", ""indice_captura"": 28}",1,544078486,201
+C-389,C,"{""familia"": ""C10"", ""indice_captura"": 29}",1,3031268811,334
+C-390,C,"{""familia"": ""C10"", ""indice_captura"": 30}",1,1698491530,330
+C-391,C,"{""familia"": ""C10"", ""indice_captura"": 31}",1,954708449,20
+C-392,C,"{""familia"": ""C10"", ""indice_captura"": 32}",1,1009679005,74
+C-393,C,"{""familia"": ""C10"", ""indice_captura"": 33}",1,2821679122,174
+C-394,C,"{""familia"": ""C10"", ""indice_captura"": 34}",1,4214896858,105
+C-395,C,"{""familia"": ""C10"", ""indice_captura"": 35}",1,3812687777,103
+C-396,C,"{""familia"": ""C10"", ""indice_captura"": 36}",1,881670747,79
+C-397,C,"{""familia"": ""C10"", ""indice_captura"": 37}",1,1678836974,267
+C-398,C,"{""familia"": ""C10"", ""indice_captura"": 38}",1,3437523207,130
+C-399,C,"{""familia"": ""C10"", ""indice_captura"": 39}",1,1664510716,75
+C-400,C,"{""familia"": ""C10"", ""indice_captura"": 40}",1,1643990671,192
+D-001,D,"{""subcampanha"": ""D1"", ""indice_base"": 1, ""tipo"": ""anomalia"", ""regra"": ""tcp.connection_refused"", ""replica"": 1, ""perda_pct"": 0}",1,3693162442,361
+D-002,D,"{""subcampanha"": ""D1"", ""indice_base"": 1, ""tipo"": ""anomalia"", ""regra"": ""tcp.connection_refused"", ""replica"": 1, ""perda_pct"": 1}",1,3790758398,123
+D-003,D,"{""subcampanha"": ""D1"", ""indice_base"": 1, ""tipo"": ""anomalia"", ""regra"": ""tcp.connection_refused"", ""replica"": 1, ""perda_pct"": 5}",1,3300455213,395
+D-004,D,"{""subcampanha"": ""D1"", ""indice_base"": 1, ""tipo"": ""anomalia"", ""regra"": ""tcp.connection_refused"", ""replica"": 1, ""perda_pct"": 10}",1,4003942299,134
+D-005,D,"{""subcampanha"": ""D1"", ""indice_base"": 1, ""tipo"": ""anomalia"", ""regra"": ""tcp.connection_refused"", ""replica"": 1, ""perda_pct"": 20}",1,2145997479,383
+D-006,D,"{""subcampanha"": ""D1"", ""indice_base"": 2, ""tipo"": ""anomalia"", ""regra"": ""tcp.connection_refused"", ""replica"": 2, ""perda_pct"": 0}",1,3326688615,245
+D-007,D,"{""subcampanha"": ""D1"", ""indice_base"": 2, ""tipo"": ""anomalia"", ""regra"": ""tcp.connection_refused"", ""replica"": 2, ""perda_pct"": 1}",1,4069404356,276
+D-008,D,"{""subcampanha"": ""D1"", ""indice_base"": 2, ""tipo"": ""anomalia"", ""regra"": ""tcp.connection_refused"", ""replica"": 2, ""perda_pct"": 5}",1,318114392,133
+D-009,D,"{""subcampanha"": ""D1"", ""indice_base"": 2, ""tipo"": ""anomalia"", ""regra"": ""tcp.connection_refused"", ""replica"": 2, ""perda_pct"": 10}",1,4029210379,261
+D-010,D,"{""subcampanha"": ""D1"", ""indice_base"": 2, ""tipo"": ""anomalia"", ""regra"": ""tcp.connection_refused"", ""replica"": 2, ""perda_pct"": 20}",1,2829932778,286
+D-011,D,"{""subcampanha"": ""D1"", ""indice_base"": 3, ""tipo"": ""anomalia"", ""regra"": ""tcp.connection_refused"", ""replica"": 3, ""perda_pct"": 0}",1,3835362434,293
+D-012,D,"{""subcampanha"": ""D1"", ""indice_base"": 3, ""tipo"": ""anomalia"", ""regra"": ""tcp.connection_refused"", ""replica"": 3, ""perda_pct"": 1}",1,2114285896,186
+D-013,D,"{""subcampanha"": ""D1"", ""indice_base"": 3, ""tipo"": ""anomalia"", ""regra"": ""tcp.connection_refused"", ""replica"": 3, ""perda_pct"": 5}",1,2947672528,181
+D-014,D,"{""subcampanha"": ""D1"", ""indice_base"": 3, ""tipo"": ""anomalia"", ""regra"": ""tcp.connection_refused"", ""replica"": 3, ""perda_pct"": 10}",1,749166022,277
+D-015,D,"{""subcampanha"": ""D1"", ""indice_base"": 3, ""tipo"": ""anomalia"", ""regra"": ""tcp.connection_refused"", ""replica"": 3, ""perda_pct"": 20}",1,2614188986,243
+D-016,D,"{""subcampanha"": ""D1"", ""indice_base"": 4, ""tipo"": ""anomalia"", ""regra"": ""tcp.connection_refused"", ""replica"": 4, ""perda_pct"": 0}",1,1412737865,53
+D-017,D,"{""subcampanha"": ""D1"", ""indice_base"": 4, ""tipo"": ""anomalia"", ""regra"": ""tcp.connection_refused"", ""replica"": 4, ""perda_pct"": 1}",1,1501104408,45
+D-018,D,"{""subcampanha"": ""D1"", ""indice_base"": 4, ""tipo"": ""anomalia"", ""regra"": ""tcp.connection_refused"", ""replica"": 4, ""perda_pct"": 5}",1,3221893712,132
+D-019,D,"{""subcampanha"": ""D1"", ""indice_base"": 4, ""tipo"": ""anomalia"", ""regra"": ""tcp.connection_refused"", ""replica"": 4, ""perda_pct"": 10}",1,2052144067,308
+D-020,D,"{""subcampanha"": ""D1"", ""indice_base"": 4, ""tipo"": ""anomalia"", ""regra"": ""tcp.connection_refused"", ""replica"": 4, ""perda_pct"": 20}",1,3010892023,168
+D-021,D,"{""subcampanha"": ""D1"", ""indice_base"": 5, ""tipo"": ""anomalia"", ""regra"": ""tcp.no_syn_ack"", ""replica"": 1, ""perda_pct"": 0}",1,2753830266,131
+D-022,D,"{""subcampanha"": ""D1"", ""indice_base"": 5, ""tipo"": ""anomalia"", ""regra"": ""tcp.no_syn_ack"", ""replica"": 1, ""perda_pct"": 1}",1,391073988,21
+D-023,D,"{""subcampanha"": ""D1"", ""indice_base"": 5, ""tipo"": ""anomalia"", ""regra"": ""tcp.no_syn_ack"", ""replica"": 1, ""perda_pct"": 5}",1,3481793262,196
+D-024,D,"{""subcampanha"": ""D1"", ""indice_base"": 5, ""tipo"": ""anomalia"", ""regra"": ""tcp.no_syn_ack"", ""replica"": 1, ""perda_pct"": 10}",1,1460332320,214
+D-025,D,"{""subcampanha"": ""D1"", ""indice_base"": 5, ""tipo"": ""anomalia"", ""regra"": ""tcp.no_syn_ack"", ""replica"": 1, ""perda_pct"": 20}",1,1587497529,64
+D-026,D,"{""subcampanha"": ""D1"", ""indice_base"": 6, ""tipo"": ""anomalia"", ""regra"": ""tcp.no_syn_ack"", ""replica"": 2, ""perda_pct"": 0}",1,918142382,91
+D-027,D,"{""subcampanha"": ""D1"", ""indice_base"": 6, ""tipo"": ""anomalia"", ""regra"": ""tcp.no_syn_ack"", ""replica"": 2, ""perda_pct"": 1}",1,1167817119,285
+D-028,D,"{""subcampanha"": ""D1"", ""indice_base"": 6, ""tipo"": ""anomalia"", ""regra"": ""tcp.no_syn_ack"", ""replica"": 2, ""perda_pct"": 5}",1,3425248146,367
+D-029,D,"{""subcampanha"": ""D1"", ""indice_base"": 6, ""tipo"": ""anomalia"", ""regra"": ""tcp.no_syn_ack"", ""replica"": 2, ""perda_pct"": 10}",1,3399412616,348
+D-030,D,"{""subcampanha"": ""D1"", ""indice_base"": 6, ""tipo"": ""anomalia"", ""regra"": ""tcp.no_syn_ack"", ""replica"": 2, ""perda_pct"": 20}",1,3819769456,127
+D-031,D,"{""subcampanha"": ""D1"", ""indice_base"": 7, ""tipo"": ""anomalia"", ""regra"": ""tcp.no_syn_ack"", ""replica"": 3, ""perda_pct"": 0}",1,2333785719,173
+D-032,D,"{""subcampanha"": ""D1"", ""indice_base"": 7, ""tipo"": ""anomalia"", ""regra"": ""tcp.no_syn_ack"", ""replica"": 3, ""perda_pct"": 1}",1,3042885873,350
+D-033,D,"{""subcampanha"": ""D1"", ""indice_base"": 7, ""tipo"": ""anomalia"", ""regra"": ""tcp.no_syn_ack"", ""replica"": 3, ""perda_pct"": 5}",1,2644541755,2
+D-034,D,"{""subcampanha"": ""D1"", ""indice_base"": 7, ""tipo"": ""anomalia"", ""regra"": ""tcp.no_syn_ack"", ""replica"": 3, ""perda_pct"": 10}",1,1862854698,338
+D-035,D,"{""subcampanha"": ""D1"", ""indice_base"": 7, ""tipo"": ""anomalia"", ""regra"": ""tcp.no_syn_ack"", ""replica"": 3, ""perda_pct"": 20}",1,448902911,298
+D-036,D,"{""subcampanha"": ""D1"", ""indice_base"": 8, ""tipo"": ""anomalia"", ""regra"": ""tcp.no_syn_ack"", ""replica"": 4, ""perda_pct"": 0}",1,4173056698,158
+D-037,D,"{""subcampanha"": ""D1"", ""indice_base"": 8, ""tipo"": ""anomalia"", ""regra"": ""tcp.no_syn_ack"", ""replica"": 4, ""perda_pct"": 1}",1,3093807488,336
+D-038,D,"{""subcampanha"": ""D1"", ""indice_base"": 8, ""tipo"": ""anomalia"", ""regra"": ""tcp.no_syn_ack"", ""replica"": 4, ""perda_pct"": 5}",1,227145539,211
+D-039,D,"{""subcampanha"": ""D1"", ""indice_base"": 8, ""tipo"": ""anomalia"", ""regra"": ""tcp.no_syn_ack"", ""replica"": 4, ""perda_pct"": 10}",1,3431548279,106
+D-040,D,"{""subcampanha"": ""D1"", ""indice_base"": 8, ""tipo"": ""anomalia"", ""regra"": ""tcp.no_syn_ack"", ""replica"": 4, ""perda_pct"": 20}",1,1441581628,75
+D-041,D,"{""subcampanha"": ""D1"", ""indice_base"": 9, ""tipo"": ""anomalia"", ""regra"": ""tcp.retransmission"", ""replica"": 1, ""perda_pct"": 0}",1,492854262,184
+D-042,D,"{""subcampanha"": ""D1"", ""indice_base"": 9, ""tipo"": ""anomalia"", ""regra"": ""tcp.retransmission"", ""replica"": 1, ""perda_pct"": 1}",1,2664016365,52
+D-043,D,"{""subcampanha"": ""D1"", ""indice_base"": 9, ""tipo"": ""anomalia"", ""regra"": ""tcp.retransmission"", ""replica"": 1, ""perda_pct"": 5}",1,245596373,399
+D-044,D,"{""subcampanha"": ""D1"", ""indice_base"": 9, ""tipo"": ""anomalia"", ""regra"": ""tcp.retransmission"", ""replica"": 1, ""perda_pct"": 10}",1,1433816540,164
+D-045,D,"{""subcampanha"": ""D1"", ""indice_base"": 9, ""tipo"": ""anomalia"", ""regra"": ""tcp.retransmission"", ""replica"": 1, ""perda_pct"": 20}",1,2735954474,56
+D-046,D,"{""subcampanha"": ""D1"", ""indice_base"": 10, ""tipo"": ""anomalia"", ""regra"": ""tcp.retransmission"", ""replica"": 2, ""perda_pct"": 0}",1,59791648,232
+D-047,D,"{""subcampanha"": ""D1"", ""indice_base"": 10, ""tipo"": ""anomalia"", ""regra"": ""tcp.retransmission"", ""replica"": 2, ""perda_pct"": 1}",1,3276649384,331
+D-048,D,"{""subcampanha"": ""D1"", ""indice_base"": 10, ""tipo"": ""anomalia"", ""regra"": ""tcp.retransmission"", ""replica"": 2, ""perda_pct"": 5}",1,1899932180,126
+D-049,D,"{""subcampanha"": ""D1"", ""indice_base"": 10, ""tipo"": ""anomalia"", ""regra"": ""tcp.retransmission"", ""replica"": 2, ""perda_pct"": 10}",1,3705081316,242
+D-050,D,"{""subcampanha"": ""D1"", ""indice_base"": 10, ""tipo"": ""anomalia"", ""regra"": ""tcp.retransmission"", ""replica"": 2, ""perda_pct"": 20}",1,2232137011,345
+D-051,D,"{""subcampanha"": ""D1"", ""indice_base"": 11, ""tipo"": ""anomalia"", ""regra"": ""tcp.retransmission"", ""replica"": 3, ""perda_pct"": 0}",1,3777863557,321
+D-052,D,"{""subcampanha"": ""D1"", ""indice_base"": 11, ""tipo"": ""anomalia"", ""regra"": ""tcp.retransmission"", ""replica"": 3, ""perda_pct"": 1}",1,3977473378,66
+D-053,D,"{""subcampanha"": ""D1"", ""indice_base"": 11, ""tipo"": ""anomalia"", ""regra"": ""tcp.retransmission"", ""replica"": 3, ""perda_pct"": 5}",1,585437133,170
+D-054,D,"{""subcampanha"": ""D1"", ""indice_base"": 11, ""tipo"": ""anomalia"", ""regra"": ""tcp.retransmission"", ""replica"": 3, ""perda_pct"": 10}",1,271311747,51
+D-055,D,"{""subcampanha"": ""D1"", ""indice_base"": 11, ""tipo"": ""anomalia"", ""regra"": ""tcp.retransmission"", ""replica"": 3, ""perda_pct"": 20}",1,1215019690,389
+D-056,D,"{""subcampanha"": ""D1"", ""indice_base"": 12, ""tipo"": ""anomalia"", ""regra"": ""tcp.retransmission"", ""replica"": 4, ""perda_pct"": 0}",1,3111410628,230
+D-057,D,"{""subcampanha"": ""D1"", ""indice_base"": 12, ""tipo"": ""anomalia"", ""regra"": ""tcp.retransmission"", ""replica"": 4, ""perda_pct"": 1}",1,2560285596,307
+D-058,D,"{""subcampanha"": ""D1"", ""indice_base"": 12, ""tipo"": ""anomalia"", ""regra"": ""tcp.retransmission"", ""replica"": 4, ""perda_pct"": 5}",1,256198529,310
+D-059,D,"{""subcampanha"": ""D1"", ""indice_base"": 12, ""tipo"": ""anomalia"", ""regra"": ""tcp.retransmission"", ""replica"": 4, ""perda_pct"": 10}",1,2217703611,330
+D-060,D,"{""subcampanha"": ""D1"", ""indice_base"": 12, ""tipo"": ""anomalia"", ""regra"": ""tcp.retransmission"", ""replica"": 4, ""perda_pct"": 20}",1,962191228,3
+D-061,D,"{""subcampanha"": ""D1"", ""indice_base"": 13, ""tipo"": ""anomalia"", ""regra"": ""tcp.zero_window"", ""replica"": 1, ""perda_pct"": 0}",1,2911296518,266
+D-062,D,"{""subcampanha"": ""D1"", ""indice_base"": 13, ""tipo"": ""anomalia"", ""regra"": ""tcp.zero_window"", ""replica"": 1, ""perda_pct"": 1}",1,3892874698,301
+D-063,D,"{""subcampanha"": ""D1"", ""indice_base"": 13, ""tipo"": ""anomalia"", ""regra"": ""tcp.zero_window"", ""replica"": 1, ""perda_pct"": 5}",1,1570144099,314
+D-064,D,"{""subcampanha"": ""D1"", ""indice_base"": 13, ""tipo"": ""anomalia"", ""regra"": ""tcp.zero_window"", ""replica"": 1, ""perda_pct"": 10}",1,1296281276,55
+D-065,D,"{""subcampanha"": ""D1"", ""indice_base"": 13, ""tipo"": ""anomalia"", ""regra"": ""tcp.zero_window"", ""replica"": 1, ""perda_pct"": 20}",1,3669635030,49
+D-066,D,"{""subcampanha"": ""D1"", ""indice_base"": 14, ""tipo"": ""anomalia"", ""regra"": ""tcp.zero_window"", ""replica"": 2, ""perda_pct"": 0}",1,3751395086,72
+D-067,D,"{""subcampanha"": ""D1"", ""indice_base"": 14, ""tipo"": ""anomalia"", ""regra"": ""tcp.zero_window"", ""replica"": 2, ""perda_pct"": 1}",1,2560900394,198
+D-068,D,"{""subcampanha"": ""D1"", ""indice_base"": 14, ""tipo"": ""anomalia"", ""regra"": ""tcp.zero_window"", ""replica"": 2, ""perda_pct"": 5}",1,3996328753,144
+D-069,D,"{""subcampanha"": ""D1"", ""indice_base"": 14, ""tipo"": ""anomalia"", ""regra"": ""tcp.zero_window"", ""replica"": 2, ""perda_pct"": 10}",1,4015773311,207
+D-070,D,"{""subcampanha"": ""D1"", ""indice_base"": 14, ""tipo"": ""anomalia"", ""regra"": ""tcp.zero_window"", ""replica"": 2, ""perda_pct"": 20}",1,2036340160,372
+D-071,D,"{""subcampanha"": ""D1"", ""indice_base"": 15, ""tipo"": ""anomalia"", ""regra"": ""tcp.zero_window"", ""replica"": 3, ""perda_pct"": 0}",1,627116970,111
+D-072,D,"{""subcampanha"": ""D1"", ""indice_base"": 15, ""tipo"": ""anomalia"", ""regra"": ""tcp.zero_window"", ""replica"": 3, ""perda_pct"": 1}",1,762696339,32
+D-073,D,"{""subcampanha"": ""D1"", ""indice_base"": 15, ""tipo"": ""anomalia"", ""regra"": ""tcp.zero_window"", ""replica"": 3, ""perda_pct"": 5}",1,2780411048,382
+D-074,D,"{""subcampanha"": ""D1"", ""indice_base"": 15, ""tipo"": ""anomalia"", ""regra"": ""tcp.zero_window"", ""replica"": 3, ""perda_pct"": 10}",1,3885164940,174
+D-075,D,"{""subcampanha"": ""D1"", ""indice_base"": 15, ""tipo"": ""anomalia"", ""regra"": ""tcp.zero_window"", ""replica"": 3, ""perda_pct"": 20}",1,1320536302,365
+D-076,D,"{""subcampanha"": ""D1"", ""indice_base"": 16, ""tipo"": ""anomalia"", ""regra"": ""tcp.zero_window"", ""replica"": 4, ""perda_pct"": 0}",1,1731179330,340
+D-077,D,"{""subcampanha"": ""D1"", ""indice_base"": 16, ""tipo"": ""anomalia"", ""regra"": ""tcp.zero_window"", ""replica"": 4, ""perda_pct"": 1}",1,2164368857,11
+D-078,D,"{""subcampanha"": ""D1"", ""indice_base"": 16, ""tipo"": ""anomalia"", ""regra"": ""tcp.zero_window"", ""replica"": 4, ""perda_pct"": 5}",1,25027261,23
+D-079,D,"{""subcampanha"": ""D1"", ""indice_base"": 16, ""tipo"": ""anomalia"", ""regra"": ""tcp.zero_window"", ""replica"": 4, ""perda_pct"": 10}",1,2183129972,71
+D-080,D,"{""subcampanha"": ""D1"", ""indice_base"": 16, ""tipo"": ""anomalia"", ""regra"": ""tcp.zero_window"", ""replica"": 4, ""perda_pct"": 20}",1,3754227191,141
+D-081,D,"{""subcampanha"": ""D1"", ""indice_base"": 17, ""tipo"": ""anomalia"", ""regra"": ""tcp.overlap_conflict"", ""replica"": 1, ""perda_pct"": 0}",1,1436698922,347
+D-082,D,"{""subcampanha"": ""D1"", ""indice_base"": 17, ""tipo"": ""anomalia"", ""regra"": ""tcp.overlap_conflict"", ""replica"": 1, ""perda_pct"": 1}",1,3029269613,363
+D-083,D,"{""subcampanha"": ""D1"", ""indice_base"": 17, ""tipo"": ""anomalia"", ""regra"": ""tcp.overlap_conflict"", ""replica"": 1, ""perda_pct"": 5}",1,1702937560,262
+D-084,D,"{""subcampanha"": ""D1"", ""indice_base"": 17, ""tipo"": ""anomalia"", ""regra"": ""tcp.overlap_conflict"", ""replica"": 1, ""perda_pct"": 10}",1,602053081,294
+D-085,D,"{""subcampanha"": ""D1"", ""indice_base"": 17, ""tipo"": ""anomalia"", ""regra"": ""tcp.overlap_conflict"", ""replica"": 1, ""perda_pct"": 20}",1,877071430,8
+D-086,D,"{""subcampanha"": ""D1"", ""indice_base"": 18, ""tipo"": ""anomalia"", ""regra"": ""tcp.overlap_conflict"", ""replica"": 2, ""perda_pct"": 0}",1,1248063582,14
+D-087,D,"{""subcampanha"": ""D1"", ""indice_base"": 18, ""tipo"": ""anomalia"", ""regra"": ""tcp.overlap_conflict"", ""replica"": 2, ""perda_pct"": 1}",1,759625522,165
+D-088,D,"{""subcampanha"": ""D1"", ""indice_base"": 18, ""tipo"": ""anomalia"", ""regra"": ""tcp.overlap_conflict"", ""replica"": 2, ""perda_pct"": 5}",1,3094224685,316
+D-089,D,"{""subcampanha"": ""D1"", ""indice_base"": 18, ""tipo"": ""anomalia"", ""regra"": ""tcp.overlap_conflict"", ""replica"": 2, ""perda_pct"": 10}",1,568354940,182
+D-090,D,"{""subcampanha"": ""D1"", ""indice_base"": 18, ""tipo"": ""anomalia"", ""regra"": ""tcp.overlap_conflict"", ""replica"": 2, ""perda_pct"": 20}",1,2058300752,167
+D-091,D,"{""subcampanha"": ""D1"", ""indice_base"": 19, ""tipo"": ""anomalia"", ""regra"": ""tcp.overlap_conflict"", ""replica"": 3, ""perda_pct"": 0}",1,3818061589,48
+D-092,D,"{""subcampanha"": ""D1"", ""indice_base"": 19, ""tipo"": ""anomalia"", ""regra"": ""tcp.overlap_conflict"", ""replica"": 3, ""perda_pct"": 1}",1,378128086,224
+D-093,D,"{""subcampanha"": ""D1"", ""indice_base"": 19, ""tipo"": ""anomalia"", ""regra"": ""tcp.overlap_conflict"", ""replica"": 3, ""perda_pct"": 5}",1,3984024998,343
+D-094,D,"{""subcampanha"": ""D1"", ""indice_base"": 19, ""tipo"": ""anomalia"", ""regra"": ""tcp.overlap_conflict"", ""replica"": 3, ""perda_pct"": 10}",1,1181757059,148
+D-095,D,"{""subcampanha"": ""D1"", ""indice_base"": 19, ""tipo"": ""anomalia"", ""regra"": ""tcp.overlap_conflict"", ""replica"": 3, ""perda_pct"": 20}",1,2200881848,24
+D-096,D,"{""subcampanha"": ""D1"", ""indice_base"": 20, ""tipo"": ""anomalia"", ""regra"": ""tcp.overlap_conflict"", ""replica"": 4, ""perda_pct"": 0}",1,390113182,73
+D-097,D,"{""subcampanha"": ""D1"", ""indice_base"": 20, ""tipo"": ""anomalia"", ""regra"": ""tcp.overlap_conflict"", ""replica"": 4, ""perda_pct"": 1}",1,3713161770,323
+D-098,D,"{""subcampanha"": ""D1"", ""indice_base"": 20, ""tipo"": ""anomalia"", ""regra"": ""tcp.overlap_conflict"", ""replica"": 4, ""perda_pct"": 5}",1,3793181871,312
+D-099,D,"{""subcampanha"": ""D1"", ""indice_base"": 20, ""tipo"": ""anomalia"", ""regra"": ""tcp.overlap_conflict"", ""replica"": 4, ""perda_pct"": 10}",1,1031263832,130
+D-100,D,"{""subcampanha"": ""D1"", ""indice_base"": 20, ""tipo"": ""anomalia"", ""regra"": ""tcp.overlap_conflict"", ""replica"": 4, ""perda_pct"": 20}",1,2986141444,156
+D-101,D,"{""subcampanha"": ""D1"", ""indice_base"": 21, ""tipo"": ""anomalia"", ""regra"": ""dns.no_response"", ""replica"": 1, ""perda_pct"": 0}",1,1928364265,159
+D-102,D,"{""subcampanha"": ""D1"", ""indice_base"": 21, ""tipo"": ""anomalia"", ""regra"": ""dns.no_response"", ""replica"": 1, ""perda_pct"": 1}",1,698890998,62
+D-103,D,"{""subcampanha"": ""D1"", ""indice_base"": 21, ""tipo"": ""anomalia"", ""regra"": ""dns.no_response"", ""replica"": 1, ""perda_pct"": 5}",1,2369570879,136
+D-104,D,"{""subcampanha"": ""D1"", ""indice_base"": 21, ""tipo"": ""anomalia"", ""regra"": ""dns.no_response"", ""replica"": 1, ""perda_pct"": 10}",1,2031834570,108
+D-105,D,"{""subcampanha"": ""D1"", ""indice_base"": 21, ""tipo"": ""anomalia"", ""regra"": ""dns.no_response"", ""replica"": 1, ""perda_pct"": 20}",1,1330306969,104
+D-106,D,"{""subcampanha"": ""D1"", ""indice_base"": 22, ""tipo"": ""anomalia"", ""regra"": ""dns.no_response"", ""replica"": 2, ""perda_pct"": 0}",1,1463892849,280
+D-107,D,"{""subcampanha"": ""D1"", ""indice_base"": 22, ""tipo"": ""anomalia"", ""regra"": ""dns.no_response"", ""replica"": 2, ""perda_pct"": 1}",1,2385511057,228
+D-108,D,"{""subcampanha"": ""D1"", ""indice_base"": 22, ""tipo"": ""anomalia"", ""regra"": ""dns.no_response"", ""replica"": 2, ""perda_pct"": 5}",1,3047110775,27
+D-109,D,"{""subcampanha"": ""D1"", ""indice_base"": 22, ""tipo"": ""anomalia"", ""regra"": ""dns.no_response"", ""replica"": 2, ""perda_pct"": 10}",1,3681646756,268
+D-110,D,"{""subcampanha"": ""D1"", ""indice_base"": 22, ""tipo"": ""anomalia"", ""regra"": ""dns.no_response"", ""replica"": 2, ""perda_pct"": 20}",1,3388524567,354
+D-111,D,"{""subcampanha"": ""D1"", ""indice_base"": 23, ""tipo"": ""anomalia"", ""regra"": ""dns.no_response"", ""replica"": 3, ""perda_pct"": 0}",1,1433498315,210
+D-112,D,"{""subcampanha"": ""D1"", ""indice_base"": 23, ""tipo"": ""anomalia"", ""regra"": ""dns.no_response"", ""replica"": 3, ""perda_pct"": 1}",1,2215930652,400
+D-113,D,"{""subcampanha"": ""D1"", ""indice_base"": 23, ""tipo"": ""anomalia"", ""regra"": ""dns.no_response"", ""replica"": 3, ""perda_pct"": 5}",1,1018912801,120
+D-114,D,"{""subcampanha"": ""D1"", ""indice_base"": 23, ""tipo"": ""anomalia"", ""regra"": ""dns.no_response"", ""replica"": 3, ""perda_pct"": 10}",1,1155690978,121
+D-115,D,"{""subcampanha"": ""D1"", ""indice_base"": 23, ""tipo"": ""anomalia"", ""regra"": ""dns.no_response"", ""replica"": 3, ""perda_pct"": 20}",1,3592586078,197
+D-116,D,"{""subcampanha"": ""D1"", ""indice_base"": 24, ""tipo"": ""anomalia"", ""regra"": ""dns.no_response"", ""replica"": 4, ""perda_pct"": 0}",1,2547538170,145
+D-117,D,"{""subcampanha"": ""D1"", ""indice_base"": 24, ""tipo"": ""anomalia"", ""regra"": ""dns.no_response"", ""replica"": 4, ""perda_pct"": 1}",1,3818735688,333
+D-118,D,"{""subcampanha"": ""D1"", ""indice_base"": 24, ""tipo"": ""anomalia"", ""regra"": ""dns.no_response"", ""replica"": 4, ""perda_pct"": 5}",1,60182976,79
+D-119,D,"{""subcampanha"": ""D1"", ""indice_base"": 24, ""tipo"": ""anomalia"", ""regra"": ""dns.no_response"", ""replica"": 4, ""perda_pct"": 10}",1,2063644559,322
+D-120,D,"{""subcampanha"": ""D1"", ""indice_base"": 24, ""tipo"": ""anomalia"", ""regra"": ""dns.no_response"", ""replica"": 4, ""perda_pct"": 20}",1,437236445,19
+D-121,D,"{""subcampanha"": ""D1"", ""indice_base"": 25, ""tipo"": ""anomalia"", ""regra"": ""dns.servfail"", ""replica"": 1, ""perda_pct"": 0}",1,2501412048,68
+D-122,D,"{""subcampanha"": ""D1"", ""indice_base"": 25, ""tipo"": ""anomalia"", ""regra"": ""dns.servfail"", ""replica"": 1, ""perda_pct"": 1}",1,2400265002,317
+D-123,D,"{""subcampanha"": ""D1"", ""indice_base"": 25, ""tipo"": ""anomalia"", ""regra"": ""dns.servfail"", ""replica"": 1, ""perda_pct"": 5}",1,106293152,154
+D-124,D,"{""subcampanha"": ""D1"", ""indice_base"": 25, ""tipo"": ""anomalia"", ""regra"": ""dns.servfail"", ""replica"": 1, ""perda_pct"": 10}",1,3128967915,319
+D-125,D,"{""subcampanha"": ""D1"", ""indice_base"": 25, ""tipo"": ""anomalia"", ""regra"": ""dns.servfail"", ""replica"": 1, ""perda_pct"": 20}",1,2963781954,231
+D-126,D,"{""subcampanha"": ""D1"", ""indice_base"": 26, ""tipo"": ""anomalia"", ""regra"": ""dns.servfail"", ""replica"": 2, ""perda_pct"": 0}",1,2166751684,190
+D-127,D,"{""subcampanha"": ""D1"", ""indice_base"": 26, ""tipo"": ""anomalia"", ""regra"": ""dns.servfail"", ""replica"": 2, ""perda_pct"": 1}",1,3280505559,249
+D-128,D,"{""subcampanha"": ""D1"", ""indice_base"": 26, ""tipo"": ""anomalia"", ""regra"": ""dns.servfail"", ""replica"": 2, ""perda_pct"": 5}",1,2403119940,370
+D-129,D,"{""subcampanha"": ""D1"", ""indice_base"": 26, ""tipo"": ""anomalia"", ""regra"": ""dns.servfail"", ""replica"": 2, ""perda_pct"": 10}",1,4251103478,328
+D-130,D,"{""subcampanha"": ""D1"", ""indice_base"": 26, ""tipo"": ""anomalia"", ""regra"": ""dns.servfail"", ""replica"": 2, ""perda_pct"": 20}",1,2789307827,58
+D-131,D,"{""subcampanha"": ""D1"", ""indice_base"": 27, ""tipo"": ""anomalia"", ""regra"": ""dns.servfail"", ""replica"": 3, ""perda_pct"": 0}",1,3980391837,179
+D-132,D,"{""subcampanha"": ""D1"", ""indice_base"": 27, ""tipo"": ""anomalia"", ""regra"": ""dns.servfail"", ""replica"": 3, ""perda_pct"": 1}",1,181925151,46
+D-133,D,"{""subcampanha"": ""D1"", ""indice_base"": 27, ""tipo"": ""anomalia"", ""regra"": ""dns.servfail"", ""replica"": 3, ""perda_pct"": 5}",1,556191475,247
+D-134,D,"{""subcampanha"": ""D1"", ""indice_base"": 27, ""tipo"": ""anomalia"", ""regra"": ""dns.servfail"", ""replica"": 3, ""perda_pct"": 10}",1,606134475,35
+D-135,D,"{""subcampanha"": ""D1"", ""indice_base"": 27, ""tipo"": ""anomalia"", ""regra"": ""dns.servfail"", ""replica"": 3, ""perda_pct"": 20}",1,683520789,147
+D-136,D,"{""subcampanha"": ""D1"", ""indice_base"": 28, ""tipo"": ""anomalia"", ""regra"": ""dns.servfail"", ""replica"": 4, ""perda_pct"": 0}",1,2017994371,292
+D-137,D,"{""subcampanha"": ""D1"", ""indice_base"": 28, ""tipo"": ""anomalia"", ""regra"": ""dns.servfail"", ""replica"": 4, ""perda_pct"": 1}",1,720628307,39
+D-138,D,"{""subcampanha"": ""D1"", ""indice_base"": 28, ""tipo"": ""anomalia"", ""regra"": ""dns.servfail"", ""replica"": 4, ""perda_pct"": 5}",1,1808811377,119
+D-139,D,"{""subcampanha"": ""D1"", ""indice_base"": 28, ""tipo"": ""anomalia"", ""regra"": ""dns.servfail"", ""replica"": 4, ""perda_pct"": 10}",1,3989670952,201
+D-140,D,"{""subcampanha"": ""D1"", ""indice_base"": 28, ""tipo"": ""anomalia"", ""regra"": ""dns.servfail"", ""replica"": 4, ""perda_pct"": 20}",1,3839365847,40
+D-141,D,"{""subcampanha"": ""D1"", ""indice_base"": 29, ""tipo"": ""anomalia"", ""regra"": ""http.server_error"", ""replica"": 1, ""perda_pct"": 0}",1,1223321697,77
+D-142,D,"{""subcampanha"": ""D1"", ""indice_base"": 29, ""tipo"": ""anomalia"", ""regra"": ""http.server_error"", ""replica"": 1, ""perda_pct"": 1}",1,1799895348,273
+D-143,D,"{""subcampanha"": ""D1"", ""indice_base"": 29, ""tipo"": ""anomalia"", ""regra"": ""http.server_error"", ""replica"": 1, ""perda_pct"": 5}",1,44378406,59
+D-144,D,"{""subcampanha"": ""D1"", ""indice_base"": 29, ""tipo"": ""anomalia"", ""regra"": ""http.server_error"", ""replica"": 1, ""perda_pct"": 10}",1,522211666,169
+D-145,D,"{""subcampanha"": ""D1"", ""indice_base"": 29, ""tipo"": ""anomalia"", ""regra"": ""http.server_error"", ""replica"": 1, ""perda_pct"": 20}",1,947849952,297
+D-146,D,"{""subcampanha"": ""D1"", ""indice_base"": 30, ""tipo"": ""anomalia"", ""regra"": ""http.server_error"", ""replica"": 2, ""perda_pct"": 0}",1,4254949846,41
+D-147,D,"{""subcampanha"": ""D1"", ""indice_base"": 30, ""tipo"": ""anomalia"", ""regra"": ""http.server_error"", ""replica"": 2, ""perda_pct"": 1}",1,2035405864,219
+D-148,D,"{""subcampanha"": ""D1"", ""indice_base"": 30, ""tipo"": ""anomalia"", ""regra"": ""http.server_error"", ""replica"": 2, ""perda_pct"": 5}",1,362816331,234
+D-149,D,"{""subcampanha"": ""D1"", ""indice_base"": 30, ""tipo"": ""anomalia"", ""regra"": ""http.server_error"", ""replica"": 2, ""perda_pct"": 10}",1,2381422723,1
+D-150,D,"{""subcampanha"": ""D1"", ""indice_base"": 30, ""tipo"": ""anomalia"", ""regra"": ""http.server_error"", ""replica"": 2, ""perda_pct"": 20}",1,1024625207,114
+D-151,D,"{""subcampanha"": ""D1"", ""indice_base"": 31, ""tipo"": ""anomalia"", ""regra"": ""http.server_error"", ""replica"": 3, ""perda_pct"": 0}",1,3430008980,233
+D-152,D,"{""subcampanha"": ""D1"", ""indice_base"": 31, ""tipo"": ""anomalia"", ""regra"": ""http.server_error"", ""replica"": 3, ""perda_pct"": 1}",1,468811949,379
+D-153,D,"{""subcampanha"": ""D1"", ""indice_base"": 31, ""tipo"": ""anomalia"", ""regra"": ""http.server_error"", ""replica"": 3, ""perda_pct"": 5}",1,1995263192,97
+D-154,D,"{""subcampanha"": ""D1"", ""indice_base"": 31, ""tipo"": ""anomalia"", ""regra"": ""http.server_error"", ""replica"": 3, ""perda_pct"": 10}",1,2447030390,151
+D-155,D,"{""subcampanha"": ""D1"", ""indice_base"": 31, ""tipo"": ""anomalia"", ""regra"": ""http.server_error"", ""replica"": 3, ""perda_pct"": 20}",1,1595479283,223
+D-156,D,"{""subcampanha"": ""D1"", ""indice_base"": 32, ""tipo"": ""anomalia"", ""regra"": ""http.server_error"", ""replica"": 4, ""perda_pct"": 0}",1,4168120273,140
+D-157,D,"{""subcampanha"": ""D1"", ""indice_base"": 32, ""tipo"": ""anomalia"", ""regra"": ""http.server_error"", ""replica"": 4, ""perda_pct"": 1}",1,141814127,304
+D-158,D,"{""subcampanha"": ""D1"", ""indice_base"": 32, ""tipo"": ""anomalia"", ""regra"": ""http.server_error"", ""replica"": 4, ""perda_pct"": 5}",1,940772358,117
+D-159,D,"{""subcampanha"": ""D1"", ""indice_base"": 32, ""tipo"": ""anomalia"", ""regra"": ""http.server_error"", ""replica"": 4, ""perda_pct"": 10}",1,1346757426,378
+D-160,D,"{""subcampanha"": ""D1"", ""indice_base"": 32, ""tipo"": ""anomalia"", ""regra"": ""http.server_error"", ""replica"": 4, ""perda_pct"": 20}",1,2196705883,20
+D-161,D,"{""subcampanha"": ""D1"", ""indice_base"": 33, ""tipo"": ""normal"", ""perfil"": ""keep_alive"", ""replica"": 1, ""perda_pct"": 0}",1,1710095647,57
+D-162,D,"{""subcampanha"": ""D1"", ""indice_base"": 33, ""tipo"": ""normal"", ""perfil"": ""keep_alive"", ""replica"": 1, ""perda_pct"": 1}",1,1822843929,217
+D-163,D,"{""subcampanha"": ""D1"", ""indice_base"": 33, ""tipo"": ""normal"", ""perfil"": ""keep_alive"", ""replica"": 1, ""perda_pct"": 5}",1,1013093351,368
+D-164,D,"{""subcampanha"": ""D1"", ""indice_base"": 33, ""tipo"": ""normal"", ""perfil"": ""keep_alive"", ""replica"": 1, ""perda_pct"": 10}",1,1646898658,281
+D-165,D,"{""subcampanha"": ""D1"", ""indice_base"": 33, ""tipo"": ""normal"", ""perfil"": ""keep_alive"", ""replica"": 1, ""perda_pct"": 20}",1,179033074,339
+D-166,D,"{""subcampanha"": ""D1"", ""indice_base"": 34, ""tipo"": ""normal"", ""perfil"": ""keep_alive"", ""replica"": 2, ""perda_pct"": 0}",1,2923996680,175
+D-167,D,"{""subcampanha"": ""D1"", ""indice_base"": 34, ""tipo"": ""normal"", ""perfil"": ""keep_alive"", ""replica"": 2, ""perda_pct"": 1}",1,878299441,275
+D-168,D,"{""subcampanha"": ""D1"", ""indice_base"": 34, ""tipo"": ""normal"", ""perfil"": ""keep_alive"", ""replica"": 2, ""perda_pct"": 5}",1,1486190665,251
+D-169,D,"{""subcampanha"": ""D1"", ""indice_base"": 34, ""tipo"": ""normal"", ""perfil"": ""keep_alive"", ""replica"": 2, ""perda_pct"": 10}",1,4117968397,86
+D-170,D,"{""subcampanha"": ""D1"", ""indice_base"": 34, ""tipo"": ""normal"", ""perfil"": ""keep_alive"", ""replica"": 2, ""perda_pct"": 20}",1,1862925465,139
+D-171,D,"{""subcampanha"": ""D1"", ""indice_base"": 35, ""tipo"": ""normal"", ""perfil"": ""keep_alive"", ""replica"": 3, ""perda_pct"": 0}",1,1106945342,209
+D-172,D,"{""subcampanha"": ""D1"", ""indice_base"": 35, ""tipo"": ""normal"", ""perfil"": ""keep_alive"", ""replica"": 3, ""perda_pct"": 1}",1,200840410,329
+D-173,D,"{""subcampanha"": ""D1"", ""indice_base"": 35, ""tipo"": ""normal"", ""perfil"": ""keep_alive"", ""replica"": 3, ""perda_pct"": 5}",1,435363571,125
+D-174,D,"{""subcampanha"": ""D1"", ""indice_base"": 35, ""tipo"": ""normal"", ""perfil"": ""keep_alive"", ""replica"": 3, ""perda_pct"": 10}",1,523799750,50
+D-175,D,"{""subcampanha"": ""D1"", ""indice_base"": 35, ""tipo"": ""normal"", ""perfil"": ""keep_alive"", ""replica"": 3, ""perda_pct"": 20}",1,4196036468,377
+D-176,D,"{""subcampanha"": ""D1"", ""indice_base"": 36, ""tipo"": ""normal"", ""perfil"": ""keep_alive"", ""replica"": 4, ""perda_pct"": 0}",1,2408011813,70
+D-177,D,"{""subcampanha"": ""D1"", ""indice_base"": 36, ""tipo"": ""normal"", ""perfil"": ""keep_alive"", ""replica"": 4, ""perda_pct"": 1}",1,2482373255,299
+D-178,D,"{""subcampanha"": ""D1"", ""indice_base"": 36, ""tipo"": ""normal"", ""perfil"": ""keep_alive"", ""replica"": 4, ""perda_pct"": 5}",1,4117060043,225
+D-179,D,"{""subcampanha"": ""D1"", ""indice_base"": 36, ""tipo"": ""normal"", ""perfil"": ""keep_alive"", ""replica"": 4, ""perda_pct"": 10}",1,2702519066,203
+D-180,D,"{""subcampanha"": ""D1"", ""indice_base"": 36, ""tipo"": ""normal"", ""perfil"": ""keep_alive"", ""replica"": 4, ""perda_pct"": 20}",1,1761792973,213
+D-181,D,"{""subcampanha"": ""D1"", ""indice_base"": 37, ""tipo"": ""normal"", ""perfil"": ""meio_fechamento_legitimo"", ""replica"": 1, ""perda_pct"": 0}",1,4098225746,325
+D-182,D,"{""subcampanha"": ""D1"", ""indice_base"": 37, ""tipo"": ""normal"", ""perfil"": ""meio_fechamento_legitimo"", ""replica"": 1, ""perda_pct"": 1}",1,2014965418,358
+D-183,D,"{""subcampanha"": ""D1"", ""indice_base"": 37, ""tipo"": ""normal"", ""perfil"": ""meio_fechamento_legitimo"", ""replica"": 1, ""perda_pct"": 5}",1,3131535762,4
+D-184,D,"{""subcampanha"": ""D1"", ""indice_base"": 37, ""tipo"": ""normal"", ""perfil"": ""meio_fechamento_legitimo"", ""replica"": 1, ""perda_pct"": 10}",1,1471115825,241
+D-185,D,"{""subcampanha"": ""D1"", ""indice_base"": 37, ""tipo"": ""normal"", ""perfil"": ""meio_fechamento_legitimo"", ""replica"": 1, ""perda_pct"": 20}",1,1482814827,195
+D-186,D,"{""subcampanha"": ""D1"", ""indice_base"": 38, ""tipo"": ""normal"", ""perfil"": ""meio_fechamento_legitimo"", ""replica"": 2, ""perda_pct"": 0}",1,4148618308,155
+D-187,D,"{""subcampanha"": ""D1"", ""indice_base"": 38, ""tipo"": ""normal"", ""perfil"": ""meio_fechamento_legitimo"", ""replica"": 2, ""perda_pct"": 1}",1,1868691798,248
+D-188,D,"{""subcampanha"": ""D1"", ""indice_base"": 38, ""tipo"": ""normal"", ""perfil"": ""meio_fechamento_legitimo"", ""replica"": 2, ""perda_pct"": 5}",1,365408947,240
+D-189,D,"{""subcampanha"": ""D1"", ""indice_base"": 38, ""tipo"": ""normal"", ""perfil"": ""meio_fechamento_legitimo"", ""replica"": 2, ""perda_pct"": 10}",1,3232210737,103
+D-190,D,"{""subcampanha"": ""D1"", ""indice_base"": 38, ""tipo"": ""normal"", ""perfil"": ""meio_fechamento_legitimo"", ""replica"": 2, ""perda_pct"": 20}",1,312581548,265
+D-191,D,"{""subcampanha"": ""D1"", ""indice_base"": 39, ""tipo"": ""normal"", ""perfil"": ""meio_fechamento_legitimo"", ""replica"": 3, ""perda_pct"": 0}",1,688568261,205
+D-192,D,"{""subcampanha"": ""D1"", ""indice_base"": 39, ""tipo"": ""normal"", ""perfil"": ""meio_fechamento_legitimo"", ""replica"": 3, ""perda_pct"": 1}",1,2220581702,291
+D-193,D,"{""subcampanha"": ""D1"", ""indice_base"": 39, ""tipo"": ""normal"", ""perfil"": ""meio_fechamento_legitimo"", ""replica"": 3, ""perda_pct"": 5}",1,3532056955,320
+D-194,D,"{""subcampanha"": ""D1"", ""indice_base"": 39, ""tipo"": ""normal"", ""perfil"": ""meio_fechamento_legitimo"", ""replica"": 3, ""perda_pct"": 10}",1,2537563150,113
+D-195,D,"{""subcampanha"": ""D1"", ""indice_base"": 39, ""tipo"": ""normal"", ""perfil"": ""meio_fechamento_legitimo"", ""replica"": 3, ""perda_pct"": 20}",1,2816361709,215
+D-196,D,"{""subcampanha"": ""D1"", ""indice_base"": 40, ""tipo"": ""normal"", ""perfil"": ""meio_fechamento_legitimo"", ""replica"": 4, ""perda_pct"": 0}",1,234027723,296
+D-197,D,"{""subcampanha"": ""D1"", ""indice_base"": 40, ""tipo"": ""normal"", ""perfil"": ""meio_fechamento_legitimo"", ""replica"": 4, ""perda_pct"": 1}",1,2267063965,129
+D-198,D,"{""subcampanha"": ""D1"", ""indice_base"": 40, ""tipo"": ""normal"", ""perfil"": ""meio_fechamento_legitimo"", ""replica"": 4, ""perda_pct"": 5}",1,1801316960,381
+D-199,D,"{""subcampanha"": ""D1"", ""indice_base"": 40, ""tipo"": ""normal"", ""perfil"": ""meio_fechamento_legitimo"", ""replica"": 4, ""perda_pct"": 10}",1,2497703223,346
+D-200,D,"{""subcampanha"": ""D1"", ""indice_base"": 40, ""tipo"": ""normal"", ""perfil"": ""meio_fechamento_legitimo"", ""replica"": 4, ""perda_pct"": 20}",1,3903127138,256
+D-201,D,"{""subcampanha"": ""D1"", ""indice_base"": 41, ""tipo"": ""normal"", ""perfil"": ""cliente_lento"", ""replica"": 1, ""perda_pct"": 0}",1,3825165785,385
+D-202,D,"{""subcampanha"": ""D1"", ""indice_base"": 41, ""tipo"": ""normal"", ""perfil"": ""cliente_lento"", ""replica"": 1, ""perda_pct"": 1}",1,759599290,116
+D-203,D,"{""subcampanha"": ""D1"", ""indice_base"": 41, ""tipo"": ""normal"", ""perfil"": ""cliente_lento"", ""replica"": 1, ""perda_pct"": 5}",1,2629182896,398
+D-204,D,"{""subcampanha"": ""D1"", ""indice_base"": 41, ""tipo"": ""normal"", ""perfil"": ""cliente_lento"", ""replica"": 1, ""perda_pct"": 10}",1,2326116000,356
+D-205,D,"{""subcampanha"": ""D1"", ""indice_base"": 41, ""tipo"": ""normal"", ""perfil"": ""cliente_lento"", ""replica"": 1, ""perda_pct"": 20}",1,1763748309,78
+D-206,D,"{""subcampanha"": ""D1"", ""indice_base"": 42, ""tipo"": ""normal"", ""perfil"": ""cliente_lento"", ""replica"": 2, ""perda_pct"": 0}",1,3157159422,9
+D-207,D,"{""subcampanha"": ""D1"", ""indice_base"": 42, ""tipo"": ""normal"", ""perfil"": ""cliente_lento"", ""replica"": 2, ""perda_pct"": 1}",1,3665552084,194
+D-208,D,"{""subcampanha"": ""D1"", ""indice_base"": 42, ""tipo"": ""normal"", ""perfil"": ""cliente_lento"", ""replica"": 2, ""perda_pct"": 5}",1,503560530,94
+D-209,D,"{""subcampanha"": ""D1"", ""indice_base"": 42, ""tipo"": ""normal"", ""perfil"": ""cliente_lento"", ""replica"": 2, ""perda_pct"": 10}",1,2361220186,202
+D-210,D,"{""subcampanha"": ""D1"", ""indice_base"": 42, ""tipo"": ""normal"", ""perfil"": ""cliente_lento"", ""replica"": 2, ""perda_pct"": 20}",1,3510805234,7
+D-211,D,"{""subcampanha"": ""D1"", ""indice_base"": 43, ""tipo"": ""normal"", ""perfil"": ""cliente_lento"", ""replica"": 3, ""perda_pct"": 0}",1,3363676163,118
+D-212,D,"{""subcampanha"": ""D1"", ""indice_base"": 43, ""tipo"": ""normal"", ""perfil"": ""cliente_lento"", ""replica"": 3, ""perda_pct"": 1}",1,3506863865,386
+D-213,D,"{""subcampanha"": ""D1"", ""indice_base"": 43, ""tipo"": ""normal"", ""perfil"": ""cliente_lento"", ""replica"": 3, ""perda_pct"": 5}",1,2512130307,157
+D-214,D,"{""subcampanha"": ""D1"", ""indice_base"": 43, ""tipo"": ""normal"", ""perfil"": ""cliente_lento"", ""replica"": 3, ""perda_pct"": 10}",1,4289818725,135
+D-215,D,"{""subcampanha"": ""D1"", ""indice_base"": 43, ""tipo"": ""normal"", ""perfil"": ""cliente_lento"", ""replica"": 3, ""perda_pct"": 20}",1,3473449060,67
+D-216,D,"{""subcampanha"": ""D1"", ""indice_base"": 44, ""tipo"": ""normal"", ""perfil"": ""cliente_lento"", ""replica"": 4, ""perda_pct"": 0}",1,1341087460,392
+D-217,D,"{""subcampanha"": ""D1"", ""indice_base"": 44, ""tipo"": ""normal"", ""perfil"": ""cliente_lento"", ""replica"": 4, ""perda_pct"": 1}",1,1273176057,109
+D-218,D,"{""subcampanha"": ""D1"", ""indice_base"": 44, ""tipo"": ""normal"", ""perfil"": ""cliente_lento"", ""replica"": 4, ""perda_pct"": 5}",1,1755205745,54
+D-219,D,"{""subcampanha"": ""D1"", ""indice_base"": 44, ""tipo"": ""normal"", ""perfil"": ""cliente_lento"", ""replica"": 4, ""perda_pct"": 10}",1,4087963505,152
+D-220,D,"{""subcampanha"": ""D1"", ""indice_base"": 44, ""tipo"": ""normal"", ""perfil"": ""cliente_lento"", ""replica"": 4, ""perda_pct"": 20}",1,393584621,172
+D-221,D,"{""subcampanha"": ""D1"", ""indice_base"": 45, ""tipo"": ""normal"", ""perfil"": ""rajada"", ""replica"": 1, ""perda_pct"": 0}",1,1813663882,16
+D-222,D,"{""subcampanha"": ""D1"", ""indice_base"": 45, ""tipo"": ""normal"", ""perfil"": ""rajada"", ""replica"": 1, ""perda_pct"": 1}",1,1301085669,384
+D-223,D,"{""subcampanha"": ""D1"", ""indice_base"": 45, ""tipo"": ""normal"", ""perfil"": ""rajada"", ""replica"": 1, ""perda_pct"": 5}",1,3608381019,326
+D-224,D,"{""subcampanha"": ""D1"", ""indice_base"": 45, ""tipo"": ""normal"", ""perfil"": ""rajada"", ""replica"": 1, ""perda_pct"": 10}",1,831037891,250
+D-225,D,"{""subcampanha"": ""D1"", ""indice_base"": 45, ""tipo"": ""normal"", ""perfil"": ""rajada"", ""replica"": 1, ""perda_pct"": 20}",1,780526395,278
+D-226,D,"{""subcampanha"": ""D1"", ""indice_base"": 46, ""tipo"": ""normal"", ""perfil"": ""rajada"", ""replica"": 2, ""perda_pct"": 0}",1,1310923795,29
+D-227,D,"{""subcampanha"": ""D1"", ""indice_base"": 46, ""tipo"": ""normal"", ""perfil"": ""rajada"", ""replica"": 2, ""perda_pct"": 1}",1,3368490959,5
+D-228,D,"{""subcampanha"": ""D1"", ""indice_base"": 46, ""tipo"": ""normal"", ""perfil"": ""rajada"", ""replica"": 2, ""perda_pct"": 5}",1,1544343230,115
+D-229,D,"{""subcampanha"": ""D1"", ""indice_base"": 46, ""tipo"": ""normal"", ""perfil"": ""rajada"", ""replica"": 2, ""perda_pct"": 10}",1,3651686511,10
+D-230,D,"{""subcampanha"": ""D1"", ""indice_base"": 46, ""tipo"": ""normal"", ""perfil"": ""rajada"", ""replica"": 2, ""perda_pct"": 20}",1,616478408,33
+D-231,D,"{""subcampanha"": ""D1"", ""indice_base"": 47, ""tipo"": ""normal"", ""perfil"": ""rajada"", ""replica"": 3, ""perda_pct"": 0}",1,3994010700,397
+D-232,D,"{""subcampanha"": ""D1"", ""indice_base"": 47, ""tipo"": ""normal"", ""perfil"": ""rajada"", ""replica"": 3, ""perda_pct"": 1}",1,529597696,178
+D-233,D,"{""subcampanha"": ""D1"", ""indice_base"": 47, ""tipo"": ""normal"", ""perfil"": ""rajada"", ""replica"": 3, ""perda_pct"": 5}",1,2068304098,193
+D-234,D,"{""subcampanha"": ""D1"", ""indice_base"": 47, ""tipo"": ""normal"", ""perfil"": ""rajada"", ""replica"": 3, ""perda_pct"": 10}",1,280545633,42
+D-235,D,"{""subcampanha"": ""D1"", ""indice_base"": 47, ""tipo"": ""normal"", ""perfil"": ""rajada"", ""replica"": 3, ""perda_pct"": 20}",1,2241357964,74
+D-236,D,"{""subcampanha"": ""D1"", ""indice_base"": 48, ""tipo"": ""normal"", ""perfil"": ""rajada"", ""replica"": 4, ""perda_pct"": 0}",1,2631290819,290
+D-237,D,"{""subcampanha"": ""D1"", ""indice_base"": 48, ""tipo"": ""normal"", ""perfil"": ""rajada"", ""replica"": 4, ""perda_pct"": 1}",1,882653098,63
+D-238,D,"{""subcampanha"": ""D1"", ""indice_base"": 48, ""tipo"": ""normal"", ""perfil"": ""rajada"", ""replica"": 4, ""perda_pct"": 5}",1,3833341203,380
+D-239,D,"{""subcampanha"": ""D1"", ""indice_base"": 48, ""tipo"": ""normal"", ""perfil"": ""rajada"", ""replica"": 4, ""perda_pct"": 10}",1,1035615562,229
+D-240,D,"{""subcampanha"": ""D1"", ""indice_base"": 48, ""tipo"": ""normal"", ""perfil"": ""rajada"", ""replica"": 4, ""perda_pct"": 20}",1,2258513533,374
+D-241,D,"{""subcampanha"": ""D1"", ""indice_base"": 49, ""tipo"": ""normal"", ""perfil"": ""reordenacao_leve"", ""replica"": 1, ""perda_pct"": 0}",1,3660331333,176
+D-242,D,"{""subcampanha"": ""D1"", ""indice_base"": 49, ""tipo"": ""normal"", ""perfil"": ""reordenacao_leve"", ""replica"": 1, ""perda_pct"": 1}",1,809835601,360
+D-243,D,"{""subcampanha"": ""D1"", ""indice_base"": 49, ""tipo"": ""normal"", ""perfil"": ""reordenacao_leve"", ""replica"": 1, ""perda_pct"": 5}",1,3115711867,90
+D-244,D,"{""subcampanha"": ""D1"", ""indice_base"": 49, ""tipo"": ""normal"", ""perfil"": ""reordenacao_leve"", ""replica"": 1, ""perda_pct"": 10}",1,4003897152,177
+D-245,D,"{""subcampanha"": ""D1"", ""indice_base"": 49, ""tipo"": ""normal"", ""perfil"": ""reordenacao_leve"", ""replica"": 1, ""perda_pct"": 20}",1,3695998518,324
+D-246,D,"{""subcampanha"": ""D1"", ""indice_base"": 50, ""tipo"": ""normal"", ""perfil"": ""reordenacao_leve"", ""replica"": 2, ""perda_pct"": 0}",1,2255314739,311
+D-247,D,"{""subcampanha"": ""D1"", ""indice_base"": 50, ""tipo"": ""normal"", ""perfil"": ""reordenacao_leve"", ""replica"": 2, ""perda_pct"": 1}",1,1106931492,15
+D-248,D,"{""subcampanha"": ""D1"", ""indice_base"": 50, ""tipo"": ""normal"", ""perfil"": ""reordenacao_leve"", ""replica"": 2, ""perda_pct"": 5}",1,1434779070,183
+D-249,D,"{""subcampanha"": ""D1"", ""indice_base"": 50, ""tipo"": ""normal"", ""perfil"": ""reordenacao_leve"", ""replica"": 2, ""perda_pct"": 10}",1,696640894,65
+D-250,D,"{""subcampanha"": ""D1"", ""indice_base"": 50, ""tipo"": ""normal"", ""perfil"": ""reordenacao_leve"", ""replica"": 2, ""perda_pct"": 20}",1,3507308973,359
+D-251,D,"{""subcampanha"": ""D1"", ""indice_base"": 51, ""tipo"": ""normal"", ""perfil"": ""reordenacao_leve"", ""replica"": 3, ""perda_pct"": 0}",1,1751421081,371
+D-252,D,"{""subcampanha"": ""D1"", ""indice_base"": 51, ""tipo"": ""normal"", ""perfil"": ""reordenacao_leve"", ""replica"": 3, ""perda_pct"": 1}",1,567082887,387
+D-253,D,"{""subcampanha"": ""D1"", ""indice_base"": 51, ""tipo"": ""normal"", ""perfil"": ""reordenacao_leve"", ""replica"": 3, ""perda_pct"": 5}",1,3817407528,162
+D-254,D,"{""subcampanha"": ""D1"", ""indice_base"": 51, ""tipo"": ""normal"", ""perfil"": ""reordenacao_leve"", ""replica"": 3, ""perda_pct"": 10}",1,2250097335,289
+D-255,D,"{""subcampanha"": ""D1"", ""indice_base"": 51, ""tipo"": ""normal"", ""perfil"": ""reordenacao_leve"", ""replica"": 3, ""perda_pct"": 20}",1,413943654,288
+D-256,D,"{""subcampanha"": ""D1"", ""indice_base"": 52, ""tipo"": ""normal"", ""perfil"": ""reordenacao_leve"", ""replica"": 4, ""perda_pct"": 0}",1,1816406711,82
+D-257,D,"{""subcampanha"": ""D1"", ""indice_base"": 52, ""tipo"": ""normal"", ""perfil"": ""reordenacao_leve"", ""replica"": 4, ""perda_pct"": 1}",1,4205325571,22
+D-258,D,"{""subcampanha"": ""D1"", ""indice_base"": 52, ""tipo"": ""normal"", ""perfil"": ""reordenacao_leve"", ""replica"": 4, ""perda_pct"": 5}",1,90842083,44
+D-259,D,"{""subcampanha"": ""D1"", ""indice_base"": 52, ""tipo"": ""normal"", ""perfil"": ""reordenacao_leve"", ""replica"": 4, ""perda_pct"": 10}",1,1688303341,218
+D-260,D,"{""subcampanha"": ""D1"", ""indice_base"": 52, ""tipo"": ""normal"", ""perfil"": ""reordenacao_leve"", ""replica"": 4, ""perda_pct"": 20}",1,1665823300,353
+D-261,D,"{""subcampanha"": ""D1"", ""indice_base"": 53, ""tipo"": ""normal"", ""perfil"": ""handshake_lento"", ""replica"": 1, ""perda_pct"": 0}",1,1537563073,180
+D-262,D,"{""subcampanha"": ""D1"", ""indice_base"": 53, ""tipo"": ""normal"", ""perfil"": ""handshake_lento"", ""replica"": 1, ""perda_pct"": 1}",1,1867854669,282
+D-263,D,"{""subcampanha"": ""D1"", ""indice_base"": 53, ""tipo"": ""normal"", ""perfil"": ""handshake_lento"", ""replica"": 1, ""perda_pct"": 5}",1,2653312052,107
+D-264,D,"{""subcampanha"": ""D1"", ""indice_base"": 53, ""tipo"": ""normal"", ""perfil"": ""handshake_lento"", ""replica"": 1, ""perda_pct"": 10}",1,2261133086,335
+D-265,D,"{""subcampanha"": ""D1"", ""indice_base"": 53, ""tipo"": ""normal"", ""perfil"": ""handshake_lento"", ""replica"": 1, ""perda_pct"": 20}",1,104371375,376
+D-266,D,"{""subcampanha"": ""D1"", ""indice_base"": 54, ""tipo"": ""normal"", ""perfil"": ""handshake_lento"", ""replica"": 2, ""perda_pct"": 0}",1,2183702744,81
+D-267,D,"{""subcampanha"": ""D1"", ""indice_base"": 54, ""tipo"": ""normal"", ""perfil"": ""handshake_lento"", ""replica"": 2, ""perda_pct"": 1}",1,2250316324,37
+D-268,D,"{""subcampanha"": ""D1"", ""indice_base"": 54, ""tipo"": ""normal"", ""perfil"": ""handshake_lento"", ""replica"": 2, ""perda_pct"": 5}",1,1843808256,95
+D-269,D,"{""subcampanha"": ""D1"", ""indice_base"": 54, ""tipo"": ""normal"", ""perfil"": ""handshake_lento"", ""replica"": 2, ""perda_pct"": 10}",1,855044947,334
+D-270,D,"{""subcampanha"": ""D1"", ""indice_base"": 54, ""tipo"": ""normal"", ""perfil"": ""handshake_lento"", ""replica"": 2, ""perda_pct"": 20}",1,1682504533,31
+D-271,D,"{""subcampanha"": ""D1"", ""indice_base"": 55, ""tipo"": ""normal"", ""perfil"": ""handshake_lento"", ""replica"": 3, ""perda_pct"": 0}",1,3948874204,375
+D-272,D,"{""subcampanha"": ""D1"", ""indice_base"": 55, ""tipo"": ""normal"", ""perfil"": ""handshake_lento"", ""replica"": 3, ""perda_pct"": 1}",1,2377421534,341
+D-273,D,"{""subcampanha"": ""D1"", ""indice_base"": 55, ""tipo"": ""normal"", ""perfil"": ""handshake_lento"", ""replica"": 3, ""perda_pct"": 5}",1,757579823,36
+D-274,D,"{""subcampanha"": ""D1"", ""indice_base"": 55, ""tipo"": ""normal"", ""perfil"": ""handshake_lento"", ""replica"": 3, ""perda_pct"": 10}",1,83046504,366
+D-275,D,"{""subcampanha"": ""D1"", ""indice_base"": 55, ""tipo"": ""normal"", ""perfil"": ""handshake_lento"", ""replica"": 3, ""perda_pct"": 20}",1,36858865,124
+D-276,D,"{""subcampanha"": ""D1"", ""indice_base"": 56, ""tipo"": ""normal"", ""perfil"": ""handshake_lento"", ""replica"": 4, ""perda_pct"": 0}",1,3507889817,80
+D-277,D,"{""subcampanha"": ""D1"", ""indice_base"": 56, ""tipo"": ""normal"", ""perfil"": ""handshake_lento"", ""replica"": 4, ""perda_pct"": 1}",1,465436047,150
+D-278,D,"{""subcampanha"": ""D1"", ""indice_base"": 56, ""tipo"": ""normal"", ""perfil"": ""handshake_lento"", ""replica"": 4, ""perda_pct"": 5}",1,2682667399,160
+D-279,D,"{""subcampanha"": ""D1"", ""indice_base"": 56, ""tipo"": ""normal"", ""perfil"": ""handshake_lento"", ""replica"": 4, ""perda_pct"": 10}",1,527474199,327
+D-280,D,"{""subcampanha"": ""D1"", ""indice_base"": 56, ""tipo"": ""normal"", ""perfil"": ""handshake_lento"", ""replica"": 4, ""perda_pct"": 20}",1,308506499,26
+D-281,D,"{""subcampanha"": ""D1"", ""indice_base"": 57, ""tipo"": ""normal"", ""perfil"": ""dns_repetido_legitimo"", ""replica"": 1, ""perda_pct"": 0}",1,2989375209,96
+D-282,D,"{""subcampanha"": ""D1"", ""indice_base"": 57, ""tipo"": ""normal"", ""perfil"": ""dns_repetido_legitimo"", ""replica"": 1, ""perda_pct"": 1}",1,4084476746,295
+D-283,D,"{""subcampanha"": ""D1"", ""indice_base"": 57, ""tipo"": ""normal"", ""perfil"": ""dns_repetido_legitimo"", ""replica"": 1, ""perda_pct"": 5}",1,3024509306,357
+D-284,D,"{""subcampanha"": ""D1"", ""indice_base"": 57, ""tipo"": ""normal"", ""perfil"": ""dns_repetido_legitimo"", ""replica"": 1, ""perda_pct"": 10}",1,2614614733,239
+D-285,D,"{""subcampanha"": ""D1"", ""indice_base"": 57, ""tipo"": ""normal"", ""perfil"": ""dns_repetido_legitimo"", ""replica"": 1, ""perda_pct"": 20}",1,1772472779,143
+D-286,D,"{""subcampanha"": ""D1"", ""indice_base"": 58, ""tipo"": ""normal"", ""perfil"": ""dns_repetido_legitimo"", ""replica"": 2, ""perda_pct"": 0}",1,572260524,93
+D-287,D,"{""subcampanha"": ""D1"", ""indice_base"": 58, ""tipo"": ""normal"", ""perfil"": ""dns_repetido_legitimo"", ""replica"": 2, ""perda_pct"": 1}",1,2804046363,396
+D-288,D,"{""subcampanha"": ""D1"", ""indice_base"": 58, ""tipo"": ""normal"", ""perfil"": ""dns_repetido_legitimo"", ""replica"": 2, ""perda_pct"": 5}",1,3188868147,100
+D-289,D,"{""subcampanha"": ""D1"", ""indice_base"": 58, ""tipo"": ""normal"", ""perfil"": ""dns_repetido_legitimo"", ""replica"": 2, ""perda_pct"": 10}",1,39887784,69
+D-290,D,"{""subcampanha"": ""D1"", ""indice_base"": 58, ""tipo"": ""normal"", ""perfil"": ""dns_repetido_legitimo"", ""replica"": 2, ""perda_pct"": 20}",1,3011106697,264
+D-291,D,"{""subcampanha"": ""D1"", ""indice_base"": 59, ""tipo"": ""normal"", ""perfil"": ""dns_repetido_legitimo"", ""replica"": 3, ""perda_pct"": 0}",1,2343672818,192
+D-292,D,"{""subcampanha"": ""D1"", ""indice_base"": 59, ""tipo"": ""normal"", ""perfil"": ""dns_repetido_legitimo"", ""replica"": 3, ""perda_pct"": 1}",1,4161004954,238
+D-293,D,"{""subcampanha"": ""D1"", ""indice_base"": 59, ""tipo"": ""normal"", ""perfil"": ""dns_repetido_legitimo"", ""replica"": 3, ""perda_pct"": 5}",1,1421484412,349
+D-294,D,"{""subcampanha"": ""D1"", ""indice_base"": 59, ""tipo"": ""normal"", ""perfil"": ""dns_repetido_legitimo"", ""replica"": 3, ""perda_pct"": 10}",1,3397779932,300
+D-295,D,"{""subcampanha"": ""D1"", ""indice_base"": 59, ""tipo"": ""normal"", ""perfil"": ""dns_repetido_legitimo"", ""replica"": 3, ""perda_pct"": 20}",1,2903236674,98
+D-296,D,"{""subcampanha"": ""D1"", ""indice_base"": 60, ""tipo"": ""normal"", ""perfil"": ""dns_repetido_legitimo"", ""replica"": 4, ""perda_pct"": 0}",1,3967288104,352
+D-297,D,"{""subcampanha"": ""D1"", ""indice_base"": 60, ""tipo"": ""normal"", ""perfil"": ""dns_repetido_legitimo"", ""replica"": 4, ""perda_pct"": 1}",1,2517623833,92
+D-298,D,"{""subcampanha"": ""D1"", ""indice_base"": 60, ""tipo"": ""normal"", ""perfil"": ""dns_repetido_legitimo"", ""replica"": 4, ""perda_pct"": 5}",1,2350523781,272
+D-299,D,"{""subcampanha"": ""D1"", ""indice_base"": 60, ""tipo"": ""normal"", ""perfil"": ""dns_repetido_legitimo"", ""replica"": 4, ""perda_pct"": 10}",1,2631930319,88
+D-300,D,"{""subcampanha"": ""D1"", ""indice_base"": 60, ""tipo"": ""normal"", ""perfil"": ""dns_repetido_legitimo"", ""replica"": 4, ""perda_pct"": 20}",1,3940852348,12
+D-301,D,"{""subcampanha"": ""D1"", ""indice_base"": 61, ""tipo"": ""normal"", ""perfil"": ""conexao_curta"", ""replica"": 1, ""perda_pct"": 0}",1,1399573880,137
+D-302,D,"{""subcampanha"": ""D1"", ""indice_base"": 61, ""tipo"": ""normal"", ""perfil"": ""conexao_curta"", ""replica"": 1, ""perda_pct"": 1}",1,3710729732,220
+D-303,D,"{""subcampanha"": ""D1"", ""indice_base"": 61, ""tipo"": ""normal"", ""perfil"": ""conexao_curta"", ""replica"": 1, ""perda_pct"": 5}",1,2735795866,191
+D-304,D,"{""subcampanha"": ""D1"", ""indice_base"": 61, ""tipo"": ""normal"", ""perfil"": ""conexao_curta"", ""replica"": 1, ""perda_pct"": 10}",1,1888349101,284
+D-305,D,"{""subcampanha"": ""D1"", ""indice_base"": 61, ""tipo"": ""normal"", ""perfil"": ""conexao_curta"", ""replica"": 1, ""perda_pct"": 20}",1,1954105163,270
+D-306,D,"{""subcampanha"": ""D1"", ""indice_base"": 62, ""tipo"": ""normal"", ""perfil"": ""conexao_curta"", ""replica"": 2, ""perda_pct"": 0}",1,4116454880,83
+D-307,D,"{""subcampanha"": ""D1"", ""indice_base"": 62, ""tipo"": ""normal"", ""perfil"": ""conexao_curta"", ""replica"": 2, ""perda_pct"": 1}",1,4116479767,204
+D-308,D,"{""subcampanha"": ""D1"", ""indice_base"": 62, ""tipo"": ""normal"", ""perfil"": ""conexao_curta"", ""replica"": 2, ""perda_pct"": 5}",1,1950662719,390
+D-309,D,"{""subcampanha"": ""D1"", ""indice_base"": 62, ""tipo"": ""normal"", ""perfil"": ""conexao_curta"", ""replica"": 2, ""perda_pct"": 10}",1,1752201419,391
+D-310,D,"{""subcampanha"": ""D1"", ""indice_base"": 62, ""tipo"": ""normal"", ""perfil"": ""conexao_curta"", ""replica"": 2, ""perda_pct"": 20}",1,1606634921,237
+D-311,D,"{""subcampanha"": ""D1"", ""indice_base"": 63, ""tipo"": ""normal"", ""perfil"": ""conexao_curta"", ""replica"": 3, ""perda_pct"": 0}",1,3253663818,226
+D-312,D,"{""subcampanha"": ""D1"", ""indice_base"": 63, ""tipo"": ""normal"", ""perfil"": ""conexao_curta"", ""replica"": 3, ""perda_pct"": 1}",1,3306296558,258
+D-313,D,"{""subcampanha"": ""D1"", ""indice_base"": 63, ""tipo"": ""normal"", ""perfil"": ""conexao_curta"", ""replica"": 3, ""perda_pct"": 5}",1,1119851737,185
+D-314,D,"{""subcampanha"": ""D1"", ""indice_base"": 63, ""tipo"": ""normal"", ""perfil"": ""conexao_curta"", ""replica"": 3, ""perda_pct"": 10}",1,719982389,369
+D-315,D,"{""subcampanha"": ""D1"", ""indice_base"": 63, ""tipo"": ""normal"", ""perfil"": ""conexao_curta"", ""replica"": 3, ""perda_pct"": 20}",1,2230451034,13
+D-316,D,"{""subcampanha"": ""D1"", ""indice_base"": 64, ""tipo"": ""normal"", ""perfil"": ""conexao_curta"", ""replica"": 4, ""perda_pct"": 0}",1,1574393258,236
+D-317,D,"{""subcampanha"": ""D1"", ""indice_base"": 64, ""tipo"": ""normal"", ""perfil"": ""conexao_curta"", ""replica"": 4, ""perda_pct"": 1}",1,4146298931,142
+D-318,D,"{""subcampanha"": ""D1"", ""indice_base"": 64, ""tipo"": ""normal"", ""perfil"": ""conexao_curta"", ""replica"": 4, ""perda_pct"": 5}",1,3381580490,252
+D-319,D,"{""subcampanha"": ""D1"", ""indice_base"": 64, ""tipo"": ""normal"", ""perfil"": ""conexao_curta"", ""replica"": 4, ""perda_pct"": 10}",1,3778863893,388
+D-320,D,"{""subcampanha"": ""D1"", ""indice_base"": 64, ""tipo"": ""normal"", ""perfil"": ""conexao_curta"", ""replica"": 4, ""perda_pct"": 20}",1,2232715183,235
+D-321,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""antiga"", ""indice"": 1}",1,2773286273,283
+D-322,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""antiga"", ""indice"": 2}",1,3402419697,362
+D-323,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""antiga"", ""indice"": 3}",1,3228000640,274
+D-324,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""antiga"", ""indice"": 4}",1,3371936048,171
+D-325,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""antiga"", ""indice"": 5}",1,3997994003,267
+D-326,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""antiga"", ""indice"": 6}",1,1249087839,200
+D-327,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""antiga"", ""indice"": 7}",1,3405836511,287
+D-328,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""antiga"", ""indice"": 8}",1,2394161768,189
+D-329,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""antiga"", ""indice"": 9}",1,1683260771,122
+D-330,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""antiga"", ""indice"": 10}",1,1058640390,146
+D-331,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""antiga"", ""indice"": 11}",1,3618210950,216
+D-332,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""antiga"", ""indice"": 12}",1,338929739,394
+D-333,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""antiga"", ""indice"": 13}",1,568632298,259
+D-334,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""antiga"", ""indice"": 14}",1,2411228329,313
+D-335,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""antiga"", ""indice"": 15}",1,2423282493,260
+D-336,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""antiga"", ""indice"": 16}",1,968236488,246
+D-337,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""antiga"", ""indice"": 17}",1,1714737336,30
+D-338,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""antiga"", ""indice"": 18}",1,2330001515,351
+D-339,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""antiga"", ""indice"": 19}",1,519234086,38
+D-340,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""antiga"", ""indice"": 20}",1,2696141446,206
+D-341,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""atual"", ""indice"": 1}",1,2223515207,303
+D-342,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""atual"", ""indice"": 2}",1,3222138425,149
+D-343,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""atual"", ""indice"": 3}",1,2844392654,254
+D-344,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""atual"", ""indice"": 4}",1,1215103429,34
+D-345,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""atual"", ""indice"": 5}",1,387271988,84
+D-346,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""atual"", ""indice"": 6}",1,755398867,212
+D-347,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""atual"", ""indice"": 7}",1,3886076092,110
+D-348,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""atual"", ""indice"": 8}",1,3759232526,355
+D-349,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""atual"", ""indice"": 9}",1,2391249103,208
+D-350,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""atual"", ""indice"": 10}",1,2653116380,279
+D-351,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""atual"", ""indice"": 11}",1,1087420047,105
+D-352,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""atual"", ""indice"": 12}",1,585259597,263
+D-353,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""atual"", ""indice"": 13}",1,2604681342,161
+D-354,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""atual"", ""indice"": 14}",1,3514750776,227
+D-355,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""atual"", ""indice"": 15}",1,3049716997,166
+D-356,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""atual"", ""indice"": 16}",1,3005060600,222
+D-357,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""atual"", ""indice"": 17}",1,1817705414,337
+D-358,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""atual"", ""indice"": 18}",1,1942151660,25
+D-359,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""atual"", ""indice"": 19}",1,3630764643,271
+D-360,D,"{""subcampanha"": ""D2"", ""servico"": ""ssh"", ""classe"": ""atual"", ""indice"": 20}",1,3511010697,76
+D-361,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""obsoleta"", ""indice"": 1}",1,2891009453,138
+D-362,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""obsoleta"", ""indice"": 2}",1,2623778458,85
+D-363,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""obsoleta"", ""indice"": 3}",1,3207059302,112
+D-364,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""obsoleta"", ""indice"": 4}",1,3173351829,315
+D-365,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""obsoleta"", ""indice"": 5}",1,2207189209,244
+D-366,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""obsoleta"", ""indice"": 6}",1,2709866826,199
+D-367,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""obsoleta"", ""indice"": 7}",1,589084484,332
+D-368,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""obsoleta"", ""indice"": 8}",1,3714351840,188
+D-369,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""obsoleta"", ""indice"": 9}",1,4192109087,153
+D-370,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""obsoleta"", ""indice"": 10}",1,2587466353,318
+D-371,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""obsoleta"", ""indice"": 11}",1,3026118358,6
+D-372,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""obsoleta"", ""indice"": 12}",1,1762879937,344
+D-373,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""obsoleta"", ""indice"": 13}",1,2543206497,253
+D-374,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""obsoleta"", ""indice"": 14}",1,2032019007,221
+D-375,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""obsoleta"", ""indice"": 15}",1,2559397126,128
+D-376,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""obsoleta"", ""indice"": 16}",1,2671358328,47
+D-377,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""obsoleta"", ""indice"": 17}",1,3475321090,101
+D-378,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""obsoleta"", ""indice"": 18}",1,2407234993,306
+D-379,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""obsoleta"", ""indice"": 19}",1,2054486883,257
+D-380,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""obsoleta"", ""indice"": 20}",1,3937071980,28
+D-381,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""atual"", ""indice"": 1}",1,3970308126,43
+D-382,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""atual"", ""indice"": 2}",1,858830414,18
+D-383,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""atual"", ""indice"": 3}",1,1261144083,393
+D-384,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""atual"", ""indice"": 4}",1,2663473629,89
+D-385,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""atual"", ""indice"": 5}",1,274631736,342
+D-386,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""atual"", ""indice"": 6}",1,3625658185,305
+D-387,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""atual"", ""indice"": 7}",1,3112863644,17
+D-388,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""atual"", ""indice"": 8}",1,991913399,309
+D-389,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""atual"", ""indice"": 9}",1,4169190633,187
+D-390,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""atual"", ""indice"": 10}",1,3769896259,255
+D-391,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""atual"", ""indice"": 11}",1,1518725924,269
+D-392,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""atual"", ""indice"": 12}",1,3492778610,302
+D-393,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""atual"", ""indice"": 13}",1,3730084294,61
+D-394,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""atual"", ""indice"": 14}",1,602746502,364
+D-395,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""atual"", ""indice"": 15}",1,2284345268,60
+D-396,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""atual"", ""indice"": 16}",1,2083937574,102
+D-397,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""atual"", ""indice"": 17}",1,472588260,99
+D-398,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""atual"", ""indice"": 18}",1,1864100867,373
+D-399,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""atual"", ""indice"": 19}",1,2850669251,163
+D-400,D,"{""subcampanha"": ""D2"", ""servico"": ""tls"", ""classe"": ""atual"", ""indice"": 20}",1,1667282719,87
+M-001,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",1,3177810320,35
+M-002,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",2,881169299,348
+M-003,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",3,601673579,172
+M-004,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",4,2869582525,116
+M-005,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",5,1398078822,398
+M-006,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",6,3766010502,372
+M-007,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",7,2447459650,75
+M-008,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",8,2793977404,386
+M-009,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",9,4021977248,117
+M-010,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",10,2859599863,354
+M-011,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",1,894245162,187
+M-012,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",2,2087080817,52
+M-013,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",3,4271015399,16
+M-014,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",4,1153879219,313
+M-015,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",5,1419531280,33
+M-016,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",6,941946588,361
+M-017,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",7,283766872,205
+M-018,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",8,3131567195,143
+M-019,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",9,1230453329,295
+M-020,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",10,2327400672,296
+M-021,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",1,3972099618,91
+M-022,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",2,541748385,226
+M-023,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",3,2519578720,275
+M-024,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",4,369131178,183
+M-025,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",5,3265757714,400
+M-026,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",6,2369153325,378
+M-027,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",7,360645752,45
+M-028,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",8,1813410899,219
+M-029,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",9,2659539226,224
+M-030,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",10,2370732242,136
+M-031,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",1,2397531933,232
+M-032,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",2,547635284,357
+M-033,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",3,1064579587,23
+M-034,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",4,2464222438,20
+M-035,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",5,3996762452,247
+M-036,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",6,1101429701,27
+M-037,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",7,3208205743,110
+M-038,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",8,49648143,308
+M-039,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",9,459651565,74
+M-040,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",10,2009478109,291
+M-041,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",1,328370998,60
+M-042,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",2,3236900581,41
+M-043,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",3,516438386,349
+M-044,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",4,207807927,389
+M-045,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",5,499751440,26
+M-046,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",6,2744286434,3
+M-047,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",7,3273363236,169
+M-048,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",8,775810191,213
+M-049,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",9,1048595828,138
+M-050,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",10,2204505783,362
+M-051,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",1,1916505546,265
+M-052,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",2,571041978,135
+M-053,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",3,4085784414,179
+M-054,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",4,2852714933,286
+M-055,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",5,3034719009,144
+M-056,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",6,1810764596,310
+M-057,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",7,1735457813,99
+M-058,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",8,2464943695,64
+M-059,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",9,1230819392,325
+M-060,M,"{""subcampanha"": ""M1"", ""cenario"": ""um_fluxo"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",10,162303507,223
+M-061,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",1,2272635589,196
+M-062,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",2,539747845,301
+M-063,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",3,1191223482,367
+M-064,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",4,3790161455,89
+M-065,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",5,1949150860,257
+M-066,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",6,3042975292,272
+M-067,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",7,1493046126,252
+M-068,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",8,344396021,317
+M-069,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",9,413372677,282
+M-070,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",10,2399099140,303
+M-071,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",1,4180813751,192
+M-072,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",2,4091041241,342
+M-073,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",3,3201413812,299
+M-074,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",4,1002743367,93
+M-075,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",5,255868084,129
+M-076,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",6,2425805846,68
+M-077,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",7,604693193,90
+M-078,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",8,1663107092,212
+M-079,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",9,739607597,54
+M-080,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",10,982783618,366
+M-081,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",1,116197321,76
+M-082,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",2,457794106,141
+M-083,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",3,611251707,57
+M-084,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",4,2064108128,61
+M-085,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",5,4168753973,50
+M-086,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",6,637748496,277
+M-087,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",7,3989695706,29
+M-088,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",8,3002050707,276
+M-089,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",9,146845251,173
+M-090,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",10,3548315986,153
+M-091,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",1,3664154636,206
+M-092,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",2,2452420578,88
+M-093,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",3,2671235050,292
+M-094,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",4,4289885162,358
+M-095,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",5,2583900622,327
+M-096,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",6,2387433096,333
+M-097,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",7,908580423,102
+M-098,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",8,2126152636,166
+M-099,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",9,1848993739,370
+M-100,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",10,941578542,319
+M-101,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",1,2271118085,360
+M-102,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",2,3706766795,73
+M-103,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",3,558580892,10
+M-104,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",4,1079639467,132
+M-105,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",5,1256225248,350
+M-106,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",6,4147809279,123
+M-107,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",7,2258036042,290
+M-108,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",8,1224968119,373
+M-109,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",9,733516526,371
+M-110,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",10,4285379044,302
+M-111,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",1,929437198,297
+M-112,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",2,1366319493,152
+M-113,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",3,1876092068,324
+M-114,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",4,3676445820,256
+M-115,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",5,1352359812,278
+M-116,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",6,1283643670,207
+M-117,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",7,1399012265,379
+M-118,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",8,137779542,15
+M-119,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",9,3502963032,284
+M-120,M,"{""subcampanha"": ""M1"", ""cenario"": ""pacotes_pequenos"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",10,4259510734,22
+M-121,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",1,72747154,341
+M-122,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",2,1172529700,380
+M-123,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",3,3067682042,162
+M-124,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",4,2923254072,176
+M-125,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",5,3731225780,329
+M-126,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",6,135132443,394
+M-127,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",7,878757147,140
+M-128,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",8,1650671045,121
+M-129,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",9,2777885488,248
+M-130,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",10,222306828,31
+M-131,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",1,3430782797,98
+M-132,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",2,1846946322,115
+M-133,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",3,1870090181,160
+M-134,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",4,2321249952,280
+M-135,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",5,1039444987,269
+M-136,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",6,814269328,154
+M-137,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",7,3308527937,133
+M-138,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",8,1170374348,113
+M-139,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",9,1761007504,177
+M-140,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",10,4268334130,306
+M-141,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",1,3838838204,170
+M-142,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",2,3030916325,339
+M-143,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",3,3740635330,300
+M-144,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",4,453933385,147
+M-145,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",5,2777402772,351
+M-146,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",6,3344903185,250
+M-147,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",7,1554903238,203
+M-148,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",8,2513427064,128
+M-149,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",9,142070806,164
+M-150,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",10,3343050119,241
+M-151,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",1,695965747,189
+M-152,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",2,4051923904,254
+M-153,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",3,2674406564,233
+M-154,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",4,3475454708,17
+M-155,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",5,741050280,390
+M-156,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",6,3653382686,218
+M-157,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",7,338727251,274
+M-158,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",8,3443281096,87
+M-159,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",9,221175729,345
+M-160,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",10,2190909043,85
+M-161,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",1,16904290,131
+M-162,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",2,1748546142,103
+M-163,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",3,588229330,80
+M-164,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",4,4209972098,369
+M-165,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",5,2306724910,142
+M-166,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",6,3536766874,263
+M-167,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",7,73540850,209
+M-168,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",8,2376752231,215
+M-169,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",9,357639350,47
+M-170,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",10,3371860196,246
+M-171,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",1,2331910380,309
+M-172,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",2,4000002527,114
+M-173,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",3,1398041245,5
+M-174,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",4,1830005623,4
+M-175,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",5,2252114307,217
+M-176,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",6,3412178129,242
+M-177,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",7,4110666555,279
+M-178,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",8,2727679330,193
+M-179,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",9,2697523682,51
+M-180,M,"{""subcampanha"": ""M1"", ""cenario"": ""muitos_fluxos"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",10,2024211235,72
+M-181,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",1,942998675,271
+M-182,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",2,2243499473,243
+M-183,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",3,2145908034,320
+M-184,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",4,1075235122,330
+M-185,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",5,427032996,314
+M-186,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",6,1168484693,251
+M-187,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",7,1932265925,55
+M-188,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",8,2710558442,125
+M-189,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",9,3758456928,70
+M-190,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 10000, ""modo"": ""traffic_debug""}",10,3246485915,79
+M-191,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",1,3131675427,374
+M-192,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",2,3179772488,337
+M-193,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",3,2733599387,211
+M-194,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",4,3411623694,208
+M-195,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",5,183971411,69
+M-196,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",6,913729692,393
+M-197,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",7,590753059,258
+M-198,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",8,3932345434,137
+M-199,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",9,1487524486,1
+M-200,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 10000, ""modo"": ""traffic_monitor_read""}",10,3904921322,39
+M-201,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",1,1734702705,318
+M-202,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",2,2484836799,347
+M-203,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",3,4217589376,191
+M-204,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",4,724463000,376
+M-205,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",5,2825229127,383
+M-206,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",6,3920583437,285
+M-207,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",7,4050884843,86
+M-208,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",8,3441773465,270
+M-209,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",9,3974394851,381
+M-210,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 50000, ""modo"": ""traffic_debug""}",10,1190212950,239
+M-211,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",1,3134093757,165
+M-212,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",2,3041278600,92
+M-213,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",3,2963154954,127
+M-214,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",4,1207427718,315
+M-215,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",5,254303571,25
+M-216,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",6,3048660762,395
+M-217,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",7,540247699,237
+M-218,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",8,85274223,289
+M-219,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",9,1182861907,353
+M-220,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 50000, ""modo"": ""traffic_monitor_read""}",10,1992783466,255
+M-221,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",1,2404185731,171
+M-222,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",2,3872558593,95
+M-223,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",3,3088643397,344
+M-224,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",4,2442827880,7
+M-225,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",5,3133976049,397
+M-226,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",6,3000336404,175
+M-227,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",7,1400917942,84
+M-228,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",8,1710738689,281
+M-229,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",9,622814961,44
+M-230,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 200000, ""modo"": ""traffic_debug""}",10,1247043129,11
+M-231,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",1,2681217781,356
+M-232,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",2,730535139,261
+M-233,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",3,1367420882,139
+M-234,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",4,3392403137,30
+M-235,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",5,3363897082,229
+M-236,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",6,4181038306,77
+M-237,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",7,2198621860,168
+M-238,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",8,1147043905,190
+M-239,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",9,2626612064,264
+M-240,M,"{""subcampanha"": ""M1"", ""cenario"": ""degradado"", ""tamanho"": 200000, ""modo"": ""traffic_monitor_read""}",10,1471689190,38
+M-241,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",1,255850699,157
+M-242,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",2,2971749560,34
+M-243,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",3,3565780542,188
+M-244,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",4,2827686295,375
+M-245,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",5,3538537814,307
+M-246,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",6,468167142,21
+M-247,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",7,584540527,392
+M-248,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",8,189001837,338
+M-249,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",9,1184980907,12
+M-250,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",10,2333452104,326
+M-251,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",1,597369258,19
+M-252,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",2,4231085069,396
+M-253,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",3,37756569,221
+M-254,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",4,3364319367,231
+M-255,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",5,627327813,100
+M-256,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",6,4242381026,359
+M-257,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",7,3244582120,228
+M-258,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",8,1621027522,18
+M-259,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",9,941241667,62
+M-260,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",10,1455821048,6
+M-261,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",1,785688870,105
+M-262,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",2,1809724211,155
+M-263,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",3,1138978792,331
+M-264,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",4,3339173044,14
+M-265,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",5,2360801684,298
+M-266,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",6,460885119,216
+M-267,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",7,149469561,312
+M-268,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",8,80000372,364
+M-269,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",9,2750474867,101
+M-270,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",10,2928466927,163
+M-271,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""degradado"", ""duracao_s"": 60}",1,1501887890,124
+M-272,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""degradado"", ""duracao_s"": 60}",2,3079578249,53
+M-273,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""degradado"", ""duracao_s"": 60}",3,556455764,287
+M-274,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""degradado"", ""duracao_s"": 60}",4,2215810571,293
+M-275,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""degradado"", ""duracao_s"": 60}",5,2937673309,8
+M-276,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""degradado"", ""duracao_s"": 60}",6,172837287,146
+M-277,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""degradado"", ""duracao_s"": 60}",7,2738545925,365
+M-278,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""degradado"", ""duracao_s"": 60}",8,4157029395,283
+M-279,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""degradado"", ""duracao_s"": 60}",9,3110753316,384
+M-280,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 2000, ""cenario"": ""degradado"", ""duracao_s"": 60}",10,3341229587,273
+M-281,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",1,3154231111,382
+M-282,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",2,1359345214,178
+M-283,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",3,432100754,388
+M-284,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",4,3267608624,148
+M-285,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",5,1356544235,334
+M-286,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",6,2642749961,42
+M-287,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",7,4252278249,259
+M-288,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",8,3250567665,181
+M-289,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",9,821820170,56
+M-290,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",10,1622215769,158
+M-291,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",1,520051264,167
+M-292,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",2,1387192824,234
+M-293,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",3,2337767689,9
+M-294,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",4,616330914,83
+M-295,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",5,3297774671,355
+M-296,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",6,382499946,311
+M-297,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",7,4157873901,323
+M-298,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",8,3536677300,151
+M-299,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",9,2237705712,244
+M-300,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",10,3757088142,65
+M-301,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",1,2453055571,58
+M-302,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",2,2219903344,96
+M-303,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",3,2864824618,328
+M-304,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",4,821507120,71
+M-305,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",5,2591863715,336
+M-306,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",6,2808987445,28
+M-307,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",7,456703869,118
+M-308,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",8,1832030059,111
+M-309,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",9,123691361,363
+M-310,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",10,2320606511,214
+M-311,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""degradado"", ""duracao_s"": 60}",1,3588475306,346
+M-312,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""degradado"", ""duracao_s"": 60}",2,4196496129,150
+M-313,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""degradado"", ""duracao_s"": 60}",3,2963713344,199
+M-314,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""degradado"", ""duracao_s"": 60}",4,743391245,194
+M-315,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""degradado"", ""duracao_s"": 60}",5,186786636,253
+M-316,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""degradado"", ""duracao_s"": 60}",6,3655771479,32
+M-317,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""degradado"", ""duracao_s"": 60}",7,916835570,130
+M-318,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""degradado"", ""duracao_s"": 60}",8,2734364196,368
+M-319,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""degradado"", ""duracao_s"": 60}",9,3622604379,316
+M-320,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 5000, ""cenario"": ""degradado"", ""duracao_s"": 60}",10,2274669628,46
+M-321,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",1,1544415122,235
+M-322,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",2,2076841895,66
+M-323,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",3,141662479,108
+M-324,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",4,2308755291,238
+M-325,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",5,2428891534,59
+M-326,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",6,2151129091,377
+M-327,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",7,16813147,343
+M-328,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",8,2603301854,198
+M-329,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",9,2636326389,288
+M-330,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",10,2118802043,159
+M-331,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",1,1706922318,49
+M-332,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",2,747013694,267
+M-333,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",3,1397546483,106
+M-334,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",4,1646201486,81
+M-335,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",5,2295786178,304
+M-336,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",6,4226072502,112
+M-337,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",7,2149454202,225
+M-338,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",8,1836722188,204
+M-339,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",9,1812071218,161
+M-340,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",10,1223451238,156
+M-341,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",1,932781720,245
+M-342,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",2,245522680,332
+M-343,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",3,2502865765,122
+M-344,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",4,3769732519,202
+M-345,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",5,2771477913,120
+M-346,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",6,56003075,182
+M-347,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",7,3529794496,149
+M-348,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",8,1018913501,24
+M-349,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",9,3880339291,399
+M-350,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",10,3395584457,184
+M-351,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""degradado"", ""duracao_s"": 60}",1,3116972314,227
+M-352,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""degradado"", ""duracao_s"": 60}",2,3125842723,36
+M-353,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""degradado"", ""duracao_s"": 60}",3,3525532647,340
+M-354,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""degradado"", ""duracao_s"": 60}",4,1466267933,13
+M-355,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""degradado"", ""duracao_s"": 60}",5,4186772875,321
+M-356,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""degradado"", ""duracao_s"": 60}",6,2136748865,185
+M-357,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""degradado"", ""duracao_s"": 60}",7,3581874209,236
+M-358,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""degradado"", ""duracao_s"": 60}",8,2236266360,305
+M-359,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""degradado"", ""duracao_s"": 60}",9,676190652,134
+M-360,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 10000, ""cenario"": ""degradado"", ""duracao_s"": 60}",10,1020911376,268
+M-361,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",1,3460158151,195
+M-362,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",2,1400706683,180
+M-363,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",3,22349223,197
+M-364,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",4,650255455,2
+M-365,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",5,3793810158,37
+M-366,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",6,1210503548,63
+M-367,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",7,4273575991,97
+M-368,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",8,1188622457,109
+M-369,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",9,1058050943,104
+M-370,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""um_fluxo"", ""duracao_s"": 60}",10,2784242227,220
+M-371,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",1,967630800,222
+M-372,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",2,3896146552,82
+M-373,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",3,2708876777,294
+M-374,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",4,2891148919,266
+M-375,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",5,298011323,107
+M-376,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",6,2266495680,40
+M-377,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",7,206829285,322
+M-378,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",8,1681784375,67
+M-379,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",9,2908463654,260
+M-380,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""pacotes_pequenos"", ""duracao_s"": 60}",10,2293809063,230
+M-381,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",1,585272353,262
+M-382,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",2,1011441466,201
+M-383,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",3,1344808463,200
+M-384,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",4,2190542892,391
+M-385,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",5,1705101934,186
+M-386,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",6,4242927743,387
+M-387,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",7,3354747062,78
+M-388,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",8,1747851503,385
+M-389,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",9,1965303979,94
+M-390,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""muitos_fluxos"", ""duracao_s"": 60}",10,2840924241,48
+M-391,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""degradado"", ""duracao_s"": 60}",1,2427477306,174
+M-392,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""degradado"", ""duracao_s"": 60}",2,2576049529,352
+M-393,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""degradado"", ""duracao_s"": 60}",3,1486368066,126
+M-394,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""degradado"", ""duracao_s"": 60}",4,2143303406,240
+M-395,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""degradado"", ""duracao_s"": 60}",5,1912354111,145
+M-396,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""degradado"", ""duracao_s"": 60}",6,2774050934,249
+M-397,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""degradado"", ""duracao_s"": 60}",7,652967195,210
+M-398,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""degradado"", ""duracao_s"": 60}",8,3478733635,335
+M-399,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""degradado"", ""duracao_s"": 60}",9,1045758893,43
+M-400,M,"{""subcampanha"": ""M2"", ""taxa_pps"": 20000, ""cenario"": ""degradado"", ""duracao_s"": 60}",10,2538021233,119
+V-001,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",1,198132430,234
+V-002,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",2,60487250,276
+V-003,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",3,1888145596,218
+V-004,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",4,3530281917,271
+V-005,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",5,2057775759,258
+V-006,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",6,17239535,326
+V-007,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",7,1532968077,52
+V-008,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",8,2072416950,251
+V-009,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",9,3096096429,385
+V-010,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",10,3572987540,297
+V-011,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",11,2804807988,265
+V-012,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",12,279722994,325
+V-013,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",13,959012886,327
+V-014,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",14,4071231351,174
+V-015,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",15,656552953,295
+V-016,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",16,571021215,80
+V-017,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",17,176272264,382
+V-018,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",18,3807527852,231
+V-019,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",19,2440051506,93
+V-020,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",20,2241064553,104
+V-021,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",21,199995254,352
+V-022,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",22,2764679925,44
+V-023,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",23,520990643,224
+V-024,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",24,1561534693,220
+V-025,V,"{""taxa_pps"": 2000, ""perfil"": ""udp"", ""duracao_s"": 10}",25,2294074197,170
+V-026,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",1,1733787151,262
+V-027,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",2,934419433,177
+V-028,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",3,179737235,167
+V-029,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",4,1013362564,274
+V-030,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",5,1339419265,146
+V-031,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",6,2010484308,151
+V-032,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",7,3563369493,163
+V-033,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",8,1443595223,70
+V-034,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",9,1938028353,34
+V-035,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",10,2324096722,266
+V-036,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",11,1829809524,395
+V-037,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",12,1012744540,172
+V-038,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",13,879875158,42
+V-039,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",14,2998768284,78
+V-040,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",15,1062332410,299
+V-041,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",16,241721452,180
+V-042,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",17,933686220,181
+V-043,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",18,675157769,1
+V-044,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",19,2314321336,372
+V-045,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",20,814178391,200
+V-046,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",21,327819100,310
+V-047,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",22,275125215,361
+V-048,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",23,2025850020,47
+V-049,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",24,2387165536,285
+V-050,V,"{""taxa_pps"": 2000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",25,2013106483,189
+V-051,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",1,1161315257,103
+V-052,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",2,450561239,353
+V-053,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",3,2004968035,155
+V-054,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",4,551795856,136
+V-055,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",5,513690508,338
+V-056,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",6,858614973,169
+V-057,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",7,3702191514,153
+V-058,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",8,3197239445,301
+V-059,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",9,2794853275,240
+V-060,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",10,523503994,81
+V-061,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",11,1341415695,149
+V-062,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",12,865124043,124
+V-063,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",13,3023618407,150
+V-064,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",14,1856492179,38
+V-065,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",15,2940691342,280
+V-066,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",16,2850676845,68
+V-067,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",17,3656724228,350
+V-068,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",18,3513272093,46
+V-069,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",19,64878068,98
+V-070,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",20,2294935162,363
+V-071,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",21,4164283520,365
+V-072,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",22,732631115,236
+V-073,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",23,1854290757,374
+V-074,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",24,1491321493,30
+V-075,V,"{""taxa_pps"": 5000, ""perfil"": ""udp"", ""duracao_s"": 10}",25,3155165282,133
+V-076,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",1,2560702663,389
+V-077,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",2,183287061,248
+V-078,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",3,1973562222,191
+V-079,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",4,3105344860,79
+V-080,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",5,1738611194,195
+V-081,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",6,43097287,23
+V-082,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",7,1628203873,15
+V-083,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",8,2068145373,343
+V-084,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",9,807951219,125
+V-085,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",10,4003697342,313
+V-086,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",11,1987342905,107
+V-087,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",12,2061430665,75
+V-088,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",13,3135074015,173
+V-089,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",14,2797833122,368
+V-090,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",15,1199406284,108
+V-091,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",16,4190835465,282
+V-092,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",17,2117068366,130
+V-093,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",18,1970489730,102
+V-094,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",19,579256018,357
+V-095,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",20,1336220801,330
+V-096,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",21,3060380248,60
+V-097,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",22,2857741788,24
+V-098,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",23,3552300242,272
+V-099,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",24,2362945663,77
+V-100,V,"{""taxa_pps"": 5000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",25,4034072328,73
+V-101,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",1,540680341,204
+V-102,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",2,2410193254,321
+V-103,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",3,939925865,375
+V-104,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",4,4053273350,294
+V-105,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",5,1194336571,391
+V-106,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",6,2733431934,263
+V-107,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",7,2893598363,399
+V-108,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",8,824923528,14
+V-109,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",9,1106973438,105
+V-110,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",10,4082602979,384
+V-111,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",11,3187771933,135
+V-112,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",12,15943635,56
+V-113,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",13,1455024323,161
+V-114,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",14,3665029348,128
+V-115,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",15,3157561660,97
+V-116,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",16,3997197337,140
+V-117,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",17,1437654368,127
+V-118,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",18,627275470,50
+V-119,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",19,4217485452,322
+V-120,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",20,2158627886,58
+V-121,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",21,1293489529,66
+V-122,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",22,3784853726,257
+V-123,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",23,745374158,256
+V-124,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",24,1165199748,120
+V-125,V,"{""taxa_pps"": 8000, ""perfil"": ""udp"", ""duracao_s"": 10}",25,631707715,359
+V-126,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",1,1898968834,119
+V-127,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",2,1670477568,33
+V-128,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",3,3001709456,370
+V-129,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",4,1278151824,360
+V-130,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",5,1022196877,255
+V-131,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",6,4207334250,369
+V-132,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",7,645262989,162
+V-133,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",8,224569648,55
+V-134,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",9,486152831,8
+V-135,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",10,244375216,154
+V-136,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",11,3923023910,194
+V-137,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",12,2491558879,166
+V-138,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",13,1120608577,82
+V-139,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",14,451753133,249
+V-140,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",15,1949737354,286
+V-141,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",16,2616956146,92
+V-142,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",17,2402774001,328
+V-143,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",18,3300401569,202
+V-144,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",19,3609018131,114
+V-145,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",20,816238099,113
+V-146,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",21,809732402,48
+V-147,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",22,3100298409,144
+V-148,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",23,1581558094,380
+V-149,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",24,1959758180,83
+V-150,V,"{""taxa_pps"": 8000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",25,226289159,27
+V-151,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",1,455872502,394
+V-152,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",2,2577960571,3
+V-153,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",3,1154956647,106
+V-154,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",4,4181721513,260
+V-155,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",5,672824013,233
+V-156,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",6,2670689677,28
+V-157,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",7,85686336,296
+V-158,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",8,3209097172,383
+V-159,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",9,383196111,168
+V-160,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",10,1034044867,373
+V-161,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",11,1190806596,273
+V-162,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",12,2743379567,40
+V-163,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",13,3568804847,334
+V-164,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",14,4293803374,239
+V-165,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",15,15145259,270
+V-166,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",16,3638895,45
+V-167,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",17,2294783183,392
+V-168,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",18,405660981,175
+V-169,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",19,3526061685,87
+V-170,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",20,2956850535,160
+V-171,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",21,3793072971,76
+V-172,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",22,1331086446,278
+V-173,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",23,1045646122,141
+V-174,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",24,750018062,398
+V-175,V,"{""taxa_pps"": 10000, ""perfil"": ""udp"", ""duracao_s"": 10}",25,1556971695,346
+V-176,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",1,1706831167,344
+V-177,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",2,1889967978,101
+V-178,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",3,2089808081,109
+V-179,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",4,2629502323,12
+V-180,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",5,864617156,217
+V-181,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",6,512607469,312
+V-182,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",7,2324136923,86
+V-183,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",8,10186729,329
+V-184,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",9,343326989,364
+V-185,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",10,551576240,381
+V-186,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",11,2494548753,190
+V-187,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",12,3338223143,197
+V-188,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",13,781938964,165
+V-189,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",14,3197349089,376
+V-190,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",15,2006508121,277
+V-191,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",16,157441621,289
+V-192,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",17,3121768090,226
+V-193,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",18,666158538,31
+V-194,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",19,3378385349,74
+V-195,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",20,2524251113,164
+V-196,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",21,2964444240,246
+V-197,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",22,1541523168,264
+V-198,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",23,773458435,393
+V-199,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",24,241830589,85
+V-200,V,"{""taxa_pps"": 10000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",25,4197211189,95
+V-201,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",1,2181044520,349
+V-202,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",2,1729115697,29
+V-203,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",3,2298665085,65
+V-204,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",4,1907689138,351
+V-205,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",5,4285522854,318
+V-206,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",6,1828059336,388
+V-207,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",7,28221103,341
+V-208,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",8,383501366,22
+V-209,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",9,2343823188,111
+V-210,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",10,1747824005,91
+V-211,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",11,753005839,116
+V-212,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",12,2459683001,10
+V-213,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",13,258069270,137
+V-214,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",14,4288160977,21
+V-215,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",15,2605372142,89
+V-216,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",16,2224409586,53
+V-217,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",17,3728264171,16
+V-218,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",18,3705337932,145
+V-219,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",19,1863574239,54
+V-220,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",20,2327862243,148
+V-221,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",21,3799005200,252
+V-222,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",22,878498735,13
+V-223,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",23,653036976,51
+V-224,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",24,804319640,19
+V-225,V,"{""taxa_pps"": 12500, ""perfil"": ""udp"", ""duracao_s"": 10}",25,602655089,6
+V-226,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",1,3508382094,390
+V-227,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",2,1211029444,49
+V-228,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",3,939401272,366
+V-229,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",4,3049534498,184
+V-230,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",5,784242814,11
+V-231,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",6,3993492235,302
+V-232,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",7,3834313836,229
+V-233,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",8,3018508100,290
+V-234,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",9,3105083233,96
+V-235,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",10,1029157045,253
+V-236,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",11,1003988762,59
+V-237,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",12,395382349,143
+V-238,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",13,1266236805,230
+V-239,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",14,3107496863,259
+V-240,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",15,297993516,122
+V-241,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",16,1780441293,378
+V-242,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",17,660011501,317
+V-243,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",18,2807316318,196
+V-244,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",19,3024110095,134
+V-245,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",20,2504164454,100
+V-246,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",21,1568121796,250
+V-247,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",22,275299821,99
+V-248,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",23,2372485241,71
+V-249,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",24,3475117813,315
+V-250,V,"{""taxa_pps"": 12500, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",25,2736020951,123
+V-251,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",1,47034605,129
+V-252,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",2,2277217197,298
+V-253,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",3,4176036980,293
+V-254,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",4,1979246560,216
+V-255,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",5,617671685,347
+V-256,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",6,2414484846,307
+V-257,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",7,3129440719,207
+V-258,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",8,1141259346,179
+V-259,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",9,4112638360,90
+V-260,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",10,2226787360,221
+V-261,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",11,3305336311,337
+V-262,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",12,1780568080,309
+V-263,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",13,4265293583,281
+V-264,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",14,2710208780,279
+V-265,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",15,3888735858,192
+V-266,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",16,3498768121,387
+V-267,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",17,3612875026,324
+V-268,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",18,1626039647,242
+V-269,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",19,4116001904,261
+V-270,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",20,1208683883,64
+V-271,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",21,4017894840,176
+V-272,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",22,2273153927,139
+V-273,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",23,2765192818,275
+V-274,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",24,232156788,185
+V-275,V,"{""taxa_pps"": 15000, ""perfil"": ""udp"", ""duracao_s"": 10}",25,1044862109,138
+V-276,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",1,3890219603,340
+V-277,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",2,472193665,57
+V-278,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",3,2627009461,225
+V-279,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",4,3109216043,72
+V-280,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",5,4074247688,367
+V-281,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",6,1561588932,32
+V-282,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",7,1756385273,126
+V-283,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",8,69426403,206
+V-284,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",9,1260550748,308
+V-285,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",10,2432547417,232
+V-286,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",11,1196966482,342
+V-287,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",12,1664040150,186
+V-288,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",13,280177086,316
+V-289,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",14,1330370991,339
+V-290,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",15,863252606,269
+V-291,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",16,3103290096,118
+V-292,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",17,416640390,245
+V-293,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",18,2667980173,18
+V-294,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",19,2733605629,223
+V-295,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",20,2201837663,214
+V-296,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",21,151365428,211
+V-297,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",22,3046200488,215
+V-298,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",23,1613514583,305
+V-299,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",24,131820596,400
+V-300,V,"{""taxa_pps"": 15000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",25,2853832404,323
+V-301,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",1,2898278683,241
+V-302,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",2,3150574785,362
+V-303,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",3,769579090,355
+V-304,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",4,2656419695,188
+V-305,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",5,1568248352,41
+V-306,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",6,339995850,219
+V-307,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",7,985325270,157
+V-308,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",8,1057675197,333
+V-309,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",9,1098655347,121
+V-310,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",10,1138854164,187
+V-311,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",11,2439856106,183
+V-312,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",12,247851332,209
+V-313,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",13,4157460130,61
+V-314,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",14,1963324110,332
+V-315,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",15,3570646891,287
+V-316,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",16,2210908758,335
+V-317,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",17,2554855464,43
+V-318,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",18,564255130,371
+V-319,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",19,369687406,237
+V-320,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",20,3498596535,88
+V-321,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",21,3669144289,198
+V-322,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",22,1573257197,379
+V-323,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",23,970101864,268
+V-324,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",24,584314032,358
+V-325,V,"{""taxa_pps"": 20000, ""perfil"": ""udp"", ""duracao_s"": 10}",25,1104070503,292
+V-326,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",1,2552196576,291
+V-327,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",2,2922324017,142
+V-328,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",3,2868331161,171
+V-329,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",4,3988105620,210
+V-330,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",5,4283375518,284
+V-331,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",6,165272607,84
+V-332,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",7,743041389,159
+V-333,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",8,2284190111,182
+V-334,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",9,1012897670,377
+V-335,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",10,1750413252,212
+V-336,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",11,1182631212,267
+V-337,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",12,3996415855,63
+V-338,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",13,433929493,336
+V-339,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",14,1867293174,17
+V-340,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",15,475426883,26
+V-341,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",16,2778587662,37
+V-342,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",17,1943187116,69
+V-343,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",18,2395559222,199
+V-344,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",19,4063418557,397
+V-345,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",20,2690417953,235
+V-346,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",21,1246982072,158
+V-347,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",22,2923377208,36
+V-348,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",23,3729599471,314
+V-349,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",24,3858036784,306
+V-350,V,"{""taxa_pps"": 20000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",25,1943289907,115
+V-351,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",1,4033183920,320
+V-352,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",2,1037506980,131
+V-353,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",3,2575616015,20
+V-354,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",4,1789964555,254
+V-355,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",5,3607841027,67
+V-356,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",6,1224928902,156
+V-357,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",7,823887813,238
+V-358,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",8,2996659265,205
+V-359,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",9,3978170373,243
+V-360,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",10,743150723,300
+V-361,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",11,2123663711,396
+V-362,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",12,1773879805,94
+V-363,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",13,3500700132,303
+V-364,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",14,59767530,2
+V-365,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",15,3457933527,386
+V-366,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",16,1158070751,178
+V-367,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",17,599107820,354
+V-368,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",18,3226713159,247
+V-369,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",19,3955272631,4
+V-370,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",20,3786964006,7
+V-371,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",21,4224139611,213
+V-372,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",22,2768059188,110
+V-373,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",23,4116118438,193
+V-374,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",24,1143491327,25
+V-375,V,"{""taxa_pps"": 40000, ""perfil"": ""udp"", ""duracao_s"": 10}",25,1484263443,147
+V-376,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",1,1744060435,117
+V-377,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",2,4023750070,35
+V-378,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",3,851425575,345
+V-379,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",4,3259341356,5
+V-380,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",5,1010236899,203
+V-381,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",6,2444875703,348
+V-382,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",7,577611913,311
+V-383,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",8,376888699,288
+V-384,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",9,3020542818,304
+V-385,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",10,1151111973,152
+V-386,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",11,1720871049,222
+V-387,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",12,2071623631,227
+V-388,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",13,1882359464,201
+V-389,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",14,69657244,132
+V-390,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",15,2981174756,356
+V-391,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",16,2163494578,39
+V-392,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",17,2389822226,331
+V-393,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",18,628189200,208
+V-394,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",19,4235255631,62
+V-395,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",20,3497120476,319
+V-396,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",21,3481003293,244
+V-397,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",22,2253822150,228
+V-398,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",23,3739322322,283
+V-399,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",24,4198094342,112
+V-400,V,"{""taxa_pps"": 40000, ""perfil"": ""tcp_http"", ""duracao_s"": 10}",25,2673294363,9
