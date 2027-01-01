@@ -114,4 +114,36 @@ Registro cronológico: decisões, problemas, desvios. Mais recente por último.
   durante a construção/teste das ferramentas da Fase 2, antes de qualquer
   coleta real de M2.
 
+### DESVIO-002: `tests/tools/generate_tcp_captures.py` não roda dentro de `unshare -Urn` sem privilégio real
+
+- **Sintoma:** `capture.terminate()` levanta `PermissionError: [Errno 13]
+  Permission denied` ao tentar encerrar o `tcpdump -Z root` que o próprio
+  script lançou, no mesmo namespace, como o mesmo usuário.
+- **Reprodução:** isolada até o comando mínimo: dentro de
+  `unshare -Urn`, `tcpdump -Z root -i lo -w x.pcap tcp &` seguido de
+  `kill $PID` (do shell pai, mesmo uid) devolve "Permissão negada". Sem
+  `-Z root`, o tcpdump tenta ceder privilégio ao usuário `nobody` e
+  termina sozinho com "Couldn't change ownership of savefile" (o
+  remapeamento de UID de um namespace de usuário sem privilégio não
+  permite isso).
+- **Causa:** `-Z root` faz o tcpdump chamar `setuid()` mesmo permanecendo
+  com o mesmo UID (0 dentro do namespace); isso altera o estado de
+  credenciais do processo de um jeito que quebra a checagem de permissão
+  de sinal do kernel para o processo pai, mesmo os dois reportando UID 0.
+  É uma interação específica entre `tcpdump -Z` e namespace de usuário sem
+  privilégio real — não é algo que o script em si fez de errado para o
+  uso normal dele (presumivelmente testado com root de verdade).
+- **Classificação:** ambiente (interação tcpdump × namespace de usuário
+  sem privilégio), não é bug do NEXUS nem do script reaproveitado em si.
+- **Decisão:** não modifiquei `tests/tools/generate_tcp_captures.py`
+  (manteria a árvore do VERSAO intocada). Escrevi
+  `ferramentas/gerador_c_tcp.py`, que reproduz a mesma lógica (TCP real do
+  kernel em loopback, dentro do namespace isolado, degradado por
+  `tc netem`, com SHA-256 dos bytes como verdade de campo) mas captura com
+  um socket AF_PACKET direto (`comum.capturar_af_packet`, a mesma técnica
+  já validada em M2/V), sem depender do `tcpdump`. Testado para C01/C02/C03;
+  TShark confere exatamente os mesmos 160 quadros que o gerador reportou
+  para C01, e o NEXUS identificou corretamente as 3 conexões da captura.
+
+
 

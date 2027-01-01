@@ -68,6 +68,69 @@ def temperatura_cpu() -> str:
     return ""
 
 
+def capturar_af_packet(interface: str, destino, duracao_s: float, *, bpf_porta_tcp: int | None = None) -> dict:
+    """Captura quadros brutos numa interface por ``duracao_s`` segundos e
+    grava em ``destino`` (pcap clássico). Substitui ``tcpdump -Z root``, que
+    falha ao tentar ceder privilégio dentro de um namespace de usuário sem
+    privilégio real (``PermissionError`` ao sinalizar o processo depois —
+    ver DIARIO.md). Roda no processo chamador, sem subprocesso."""
+    import socket
+    import threading
+
+    quadros: list[bytes] = []
+    parar = threading.Event()
+
+    def capturar() -> None:
+        rx = socket.socket(socket.AF_PACKET, socket.SOCK_RAW, socket.htons(3))
+        rx.bind((interface, 0))
+        rx.settimeout(0.2)
+        while not parar.is_set():
+            try:
+                dados = rx.recv(65536)
+            except socket.timeout:
+                continue
+            if bpf_porta_tcp is not None and not _parece_tcp_porta(dados, bpf_porta_tcp):
+                continue
+            quadros.append(dados)
+
+    thread = threading.Thread(target=capturar, daemon=True)
+    thread.start()
+    time.sleep(duracao_s)
+    parar.set()
+    thread.join(timeout=2)
+
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    with open(destino, "wb") as arquivo:
+        arquivo.write(struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 262144, 1))
+        for indice, quadro in enumerate(quadros):
+            arquivo.write(struct.pack("<IIII", 1_700_000_000 + indice // 100_000,
+                                      indice % 100_000 * 10, len(quadro), len(quadro)))
+            arquivo.write(quadro)
+    return {"packets": len(quadros)}
+
+
+def _parece_tcp_porta(quadro: bytes, porta: int) -> bool:
+    """Filtro aproximado (sem BPF real): Ethernet + IPv4/IPv6 + TCP com a porta
+    dada em origem ou destino. Usado só para reduzir ruído, não para
+    correção — a contagem de verdade vem do JSON de side-channel do gerador."""
+    if len(quadro) < 34:
+        return False
+    ethertype = quadro[12:14]
+    if ethertype == b"\x08\x00":  # IPv4
+        ihl = (quadro[14] & 0x0F) * 4
+        protocolo = quadro[23]
+        inicio_l4 = 14 + ihl
+    elif ethertype == b"\x86\xdd":  # IPv6 (sem extensões, aproximado)
+        protocolo = quadro[20]
+        inicio_l4 = 14 + 40
+    else:
+        return True  # ARP etc.: deixa passar, é raro e pequeno
+    if protocolo != 6 or len(quadro) < inicio_l4 + 4:
+        return True
+    sport, dport = struct.unpack(">HH", quadro[inicio_l4 : inicio_l4 + 4])
+    return porta in (sport, dport)
+
+
 def commit_nexus() -> str:
     resultado = rodar(["git", "rev-parse", "HEAD"])
     return resultado.stdout.decode().strip() if resultado.returncode == 0 else ""
