@@ -190,10 +190,19 @@ def executar_um(linha_plano: dict, tentativa: int, escritor_m, escritor_rss,
 
 
 def main() -> None:
+    global DADOS, SAIDAS, TABELA, TABELA_RSS
     analisador = argparse.ArgumentParser()
     analisador.add_argument("--continuar", action="store_true")
     analisador.add_argument("--limite", type=int, default=None)
+    analisador.add_argument("--piloto", action="store_true",
+                           help="grava em 01_dados_brutos/extras/piloto_m/ em vez do M.csv oficial")
     argumentos = analisador.parse_args()
+
+    if argumentos.piloto:
+        DADOS = RAIZ_CAMPANHA / "01_dados_brutos" / "extras" / "piloto_m"
+        SAIDAS = DADOS / "saidas"
+        TABELA = DADOS / "M.csv"
+        TABELA_RSS = DADOS / "M_serie_rss.csv"
 
     montar_par_veth(INTERFACE_EMISSOR, INTERFACE_MONITOR)
 

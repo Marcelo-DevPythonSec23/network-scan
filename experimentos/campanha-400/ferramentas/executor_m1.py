@@ -144,11 +144,22 @@ def executar_um(linha_plano: dict, tentativa: int, escritor_m, escritor_rss,
 
 
 def main() -> None:
+    global DADOS, ENTRADAS, SAIDAS, TABELA, TABELA_RSS
     analisador = argparse.ArgumentParser()
     analisador.add_argument("--continuar", action="store_true")
     analisador.add_argument("--limite", type=int, default=None,
                            help="roda só N testes (piloto/depuração)")
+    analisador.add_argument("--piloto", action="store_true",
+                           help="grava em 01_dados_brutos/extras/piloto_m/ em vez do "
+                                "M.csv oficial (CLAUDE.md Fase 2: piloto de 5% fica em extras/)")
     argumentos = analisador.parse_args()
+
+    if argumentos.piloto:
+        DADOS = RAIZ_CAMPANHA / "01_dados_brutos" / "extras" / "piloto_m"
+        ENTRADAS = DADOS / "entradas"
+        SAIDAS = DADOS / "saidas"
+        TABELA = DADOS / "M.csv"
+        TABELA_RSS = DADOS / "M_serie_rss.csv"
 
     DADOS.mkdir(parents=True, exist_ok=True)
     feitos = ja_feitos() if argumentos.continuar else set()

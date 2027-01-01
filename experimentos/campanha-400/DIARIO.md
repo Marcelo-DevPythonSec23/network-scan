@@ -565,3 +565,132 @@ NEXUS:
   (excluindo C10), é 1.0 (100%), acima do `X_CONCORDANCIA` de 99%.
   Antes da correção, C06 puxava isso para baixo artificialmente (por um
   bug do meu script, não por um problema real de concordância).
+
+## 2027-01-01 — Piloto formal de 5% em M1, M2 e V
+
+Adicionada a flag `--piloto` em `executor_m1.py`, `executor_m2.py` e
+`executor_v.py` (grava em `01_dados_brutos/extras/piloto_m/` ou
+`piloto_v/`, nunca no `M.csv`/`V.csv` oficial — evita misturar piloto
+com coleta oficial). Rodado um de cada vez, máquina ociosa, conforme
+CLAUDE.md seção 9 (M e V nunca em paralelo entre si nem com outra
+campanha).
+
+- **M1 (12/240 = 5%):** 12/12 `status=ok`. Tempos de 1,1 s a 23,2 s
+  (cenários pequenos vs. `um_fluxo`/200 mil pacotes com `traffic debug`,
+  que carrega tudo). Soma = 166,9 s para 12 testes → média 13,9 s/teste.
+  **Extrapolação para as 240 oficiais: ≈ 56 min.**
+- **M2 (8/160 = 5%):** 8/8 `status=ok`. Tempos de 68,4 s a 73,0 s
+  (esperado: cada teste tem 60 s de tráfego + sobrecarga de
+  inicialização/captura). Média 69,7 s/teste.
+  **Extrapolação para as 160 oficiais: ≈ 3 h 6 min** — bate com a
+  estimativa de "cerca de 3 h" do CLAUDE.md seção 9.
+  Achado consistente com a sondagem da Fase 0: a 20.000 pps/60s,
+  `loss_kernel` real e substancial (ex.: 376.943 de ~1,2 milhão de
+  pacotes numa das execuções), `taxa_nao_atingida=False` (a taxa pedida
+  foi enviada corretamente, a perda é na captura, não no envio).
+- **V (20/400 = 5%):** 20/20 `status=ok`, `taxa_nao_atingida=False` em
+  todas (taxa real sempre dentro de 2% da taxa alvo). Tempos de 23,3 s
+  a 36,1 s (perfis `tcp_http` tendem a levar um pouco mais que `udp` por
+  causa do handshake e da reconstrução HTTP). Soma ≈ 503,6 s para 20
+  testes → média 25,2 s/teste. **Extrapolação para as 400 oficiais:
+  ≈ 2 h 48 min** — também compatível com a estimativa de "cerca de 2 h"
+  do CLAUDE.md seção 9 (a diferença provavelmente vem da amostra do
+  piloto ter sorteado, por acaso, mais casos com `perfil=tcp_http`/taxas
+  altas do que a média da população completa).
+  Achado consistente com a sondagem da Fase 0 e com o piloto de M2: a
+  40.000 pps/UDP, `loss_kernel=249.672` pacotes reais perdidos; a
+  10.000 pps, zero perda — dentro da faixa prevista por H4 (joelho
+  entre 10k e 20k pps).
+- Nenhum erro inesperado, nenhuma observação fora do previsto nos 3
+  pilotos. **Nenhum ajuste de protocolo foi necessário** — os
+  executores já estavam corretos (achados anteriores de DESVIO-001 e
+  sondagem da Fase 0 já tinham sido incorporados antes deste piloto).
+- **Estimativa total de tempo de coleta oficial (tráfego + inicialização,
+  sem contar D1/D2/C que já estão feitos):** M1 ≈ 56 min + M2 ≈ 3 h 6 min
+  + V ≈ 2 h 48 min ≈ **6 h 50 min** no total, rodando uma campanha de
+  cada vez como o protocolo exige. Mais alto que o "~5 h 30 min" somado
+  da seção 9 do CLAUDE.md (2h V + 3h M2 + 1h30 testes prolongados,
+  que são contas distintas) — a diferença principal é que aquele
+  cálculo não incluía M1 explicitamente.
+
+### Achado importante no piloto de M2: dois casos já ultrapassam `Y_MEMORIA` (H3 em risco)
+
+- **Observação inicial:** `M-354` (`taxa_pps=10000`, `cenario=degradado`,
+  60 s) deu `rss_pico_bytes=593.616.896` (**566,1 MiB**) — acima do
+  `Y_MEMORIA` de 512 MiB que H3 exige que **todas** as execuções ao
+  vivo fiquem abaixo.
+- **Reproduzido 3x** (execução original + 2 repetições manuais, mesma
+  semente 1466267933, fora do executor oficial): 566,1 / 563,4 /
+  564,8 MiB — variação pequena (±3 MiB), não é ruído.
+- **Ao olhar a tabela completa do piloto, achei um caso pior ainda:**
+  `M-364` (`taxa_pps=20000`, `cenario=um_fluxo`, 60 s) deu
+  **754,1 MiB** — bem mais alto que `M-354`, e `um_fluxo` não tem nada
+  a ver com retransmissão/reordenação. Isso me fez abandonar a hipótese
+  inicial (só timeout de 120 s em tráfego degradado) e olhar os dados
+  com mais cuidado antes de concluir qualquer coisa.
+- **Evidência mais forte, olhando `buffered_stream_bytes` e
+  `evicted_flows` das 8 execuções do piloto:**
+
+  | id_teste | taxa | cenário | RSS pico (MiB) | buffered_stream_bytes | evicted_flows |
+  |---|---|---|---|---|---|
+  | M-364 | 20000 | um_fluxo | 754,1 | 244.054.608 | 0 |
+  | M-354 | 10000 | degradado | 566,1 | 267.936.000 | 0 |
+  | M-249 | 2000 | um_fluxo | 325,8 | 115.834.208 | 0 |
+  | M-275 | 2000 | degradado | 189,5 | 83.655.000 | 0 |
+  | M-293 | 5000 | pacotes_pequenos | 212,7 | 3.197.440 | 0 |
+  | M-264 | 2000 | muitos_fluxos | 188,7 | 4.685.000 | 0 |
+  | M-260 | 2000 | pacotes_pequenos | 104,1 | 1.277.440 | 0 |
+  | M-258 | 2000 | pacotes_pequenos | 94,6 | 1.277.440 | 0 |
+
+  **`evicted_flows=0` nas 8 execuções, sem exceção**, e `rss_pico_mib`
+  acompanha `buffered_stream_bytes` de perto (alto nos dois cenários que
+  mantêm fluxo(s) aberto(s) o teste inteiro — `um_fluxo`, que é UM fluxo
+  contínuo por desenho, e `degradado`, cujas retransmissões/reordenação
+  plausivelmente impedem o fluxo de fechar normalmente —, baixo nos dois
+  cenários que completam muitas conexões curtas — `pacotes_pequenos`,
+  `muitos_fluxos`).
+- **Hipótese revisada (ainda não confirmada):** o NEXUS mantém em
+  memória os bytes de reconstrução (`buffered_stream_bytes`) de todo
+  fluxo que permanece ABERTO (sem FIN/RST visto, ou sem atingir o
+  timeout de expiração), e isso cresce aproximadamente com o total de
+  bytes transferidos nesse fluxo — por isso escala com taxa × duração
+  quando o fluxo nunca fecha. Isso bate com o aviso já existente no
+  CLAUDE.md seção 5.1 ("fluxos parados só expiram após 120 s; 60 s não
+  provam que a memória estabiliza"), mas o mecanismo proposto aqui
+  (buffer de reconstrução de um fluxo aberto, não só "flow parado
+  esperando expirar") é mais específico e tem evidência direta
+  (`buffered_stream_bytes`), não só raciocínio por analogia.
+- **O que ficou descartado:**
+  - *"Erro na minha técnica de amostragem de RSS"* — descartada: a
+    mesma técnica dá valores baixos e consistentes nos 4 casos de
+    `pacotes_pequenos`/`muitos_fluxos` da mesma rodada.
+  - *"É específico do cenário `degradado`"* — descartada como hipótese
+    única: `um_fluxo` (sem nenhuma degradação) deu o valor mais alto de
+    todos (754 MiB), então o fator comum não é "tráfego degradado", é
+    "fluxo que não fecha".
+- **Classificação: HIPÓTESE, não causa confirmada.** Para confirmar que
+  o crescimento é limitado (satura em algum ponto, ex.: quando o fluxo
+  afinal expira aos 120 s ou quando um limite interno de buffer é
+  atingido) e não ilimitado, é preciso olhar a SÉRIE temporal de RSS
+  (não só o pico) ao longo de uma janela mais longa — exatamente o
+  propósito dos 3 testes prolongados de 30 min em `extras/` (CLAUDE.md
+  seção 5.1, ainda não rodados). **Não mudei a duração dos 400 testes
+  oficiais de M2 por causa disso** — seria alterar o método depois de
+  ver o resultado, que o protocolo proíbe.
+- **Impacto em H3:** com 8 das 160 execuções oficiais de M2 já
+  amostradas (piloto), 2 já ultrapassam `Y_MEMORIA` (e o pior caso
+  sequer envolve tráfego degradado). Como o critério de H3 é "o MAIOR
+  RSS de TODAS as execuções" ficar abaixo do limite, **H3 tem risco real
+  de não ser sustentada** na coleta oficial — sobretudo porque a
+  coleta oficial inclui `um_fluxo` a 20.000 pps (o pior caso do piloto)
+  entre as 10 repetições de cada uma das 16 combinações de M2, não só
+  uma vez. Isto não é uma conclusão ainda, é um alerta a verificar com
+  os 160 testes completos, registrado aqui para não virar surpresa
+  depois (CLAUDE.md seção 10: "não esconder resultado ruim no apêndice").
+- **Não é um bug do NEXUS nem do meu script** (até prova em contrário) —
+  na hipótese mais provável, é consequência esperada de reter bytes de
+  reconstrução de um fluxo genuinamente aberto, não um comportamento
+  incorreto. Não abri `BUG-xxx.md`; se os testes prolongados mostrarem
+  crescimento sem limite (não apenas alto, mas continuamente crescente
+  além de qualquer timeout ou tamanho razoável), isso reabre a
+  discussão sobre se é limitação ou bug.
