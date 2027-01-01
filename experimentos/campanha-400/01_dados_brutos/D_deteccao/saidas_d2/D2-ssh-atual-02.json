@@ -1,0 +1,17 @@
+[
+ {
+  "vuln_id": "VULN-VERSION-DISCLOSE-127.0.0.1:2222",
+  "cve_id": null,
+  "target": "127.0.0.1",
+  "port": 2222,
+  "protocol": "tcp",
+  "title": "Divulgação de versão do serviço: ssh 2.0",
+  "description": "O banner do serviço ssh na porta 2222 revela a versão 2.0. Isso pode auxiliar atacantes na identificação de vulnerabilidades específicas da versão.",
+  "severity": "low",
+  "confidence": "possible",
+  "evidence": "Banner: SSH identification string; observed: SSH-2.0-OpenSSH_8.1p2",
+  "recommendation": "Considere ocultar ou personalizar banners de serviço para não revelar versões específicas.",
+  "references": [],
+  "timestamp": "2027-01-01T18:19:09.211832+00:00"
+ }
+]

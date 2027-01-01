@@ -349,3 +349,37 @@ níveis de perda de cada base já estão gravados em
 `01_dados_brutos/D_deteccao/D1.csv` (métricas agregadas) e
 `D1_pares_sessao_regra.csv` (todo par sessão×regra, individual, para
 reanálise sem precisar rodar o NEXUS de novo).
+
+## 2027-01-01 — D2 completo (80/80 casos)
+
+Rodei `unshare -Urn python3 executor_d2.py --continuar` sem limite. Os
+80 casos oficiais (20 SSH antigo, 20 SSH atual, 20 TLS obsoleto, 20 TLS
+atual) terminaram em ~2min30s. `D2.csv` agora tem as 80 linhas
+completas (antes só havia amostras de validação, sem tabela oficial
+gravada).
+
+Conferência (contagem exaustiva, via `csv.DictReader`, não amostra):
+
+- **D2-ssh-antiga (n=20, `ocorreu=True` em todos):** `detectado=False`
+  em 20/20. Confirma oficialmente, com dado completo (não mais só os
+  20 rodados como validação pontual citados no relatório anterior), a
+  revocação de 0% para `check_outdated_ssh`/`check_old_ssh_version`
+  já prevista pela leitura de código na Fase 0.
+- **D2-ssh-atual (n=20, `ocorreu=False` em todos):** `detectado=False`
+  em 20/20 — zero falsos positivos, mas pelo mesmo motivo errado (a
+  regra não dispara para ninguém, independente da versão).
+- **D2-tls-obsoleta (n=20, `ocorreu=True` em todos):** `status=falha_ambiente`
+  em 20/20, com a mesma mensagem (`NO_PROTOCOLS_AVAILABLE`) já
+  registrada em LIM-001. Nenhuma resposta foi simulada; os 20 casos
+  ficam oficialmente sem medição.
+- **D2-tls-atual (n=20, `ocorreu=False` em todos):** `detectado=False`
+  em 20/20 — zero falsos positivos.
+
+Nenhuma linha nova em `REGISTRO.md`/`BUG-xxx.md`/`LIM-xxx.md`: o
+resultado só confirma com n completo o que já estava documentado
+(BUG do SSH e LIM-001 do TLS), não revela nada novo.
+
+D2 está pronto para a análise (Fase 5). Faltam, na Fase 2: o
+comparador C × TShark + executor de C, o módulo de análise estatística,
+o piloto formal de M/V, o teste da análise contra erro injetado e o
+congelamento do protocolo.

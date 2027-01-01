@@ -38,8 +38,11 @@ deu.
   11. `c614a16` — este relatório de continuidade (primeira versão)
   12. `58ec5dd` — executor de D1 + 40/64 bases rodadas + correção do
       `.gitignore` (`entradas_d1` não estava coberto)
-  13. *(após este commit)* — **D1 completo, 320/320 linhas** (as 24
-      bases restantes rodaram limpo, ~50s) + este relatório atualizado
+  13. `0b71387` — **D1 completo, 320/320 linhas** (as 24 bases restantes
+      rodaram limpo, ~50s) + DIARIO.md/ESTADO.md/este relatório atualizados
+  14. *(após este commit)* — **D2 completo, 80/80 casos oficiais**
+      (antes só havia amostras de validação pontual, sem tabela oficial
+      gravada) + este relatório atualizado
 - **Working tree:** limpo, exceto `CLAUDE.md` com uma reformatação de
   markdown (headers `#` e tabelas `|` em vez de texto corrido) que **não
   muda o conteúdo semântico** — parece ter sido feita por uma ferramenta
@@ -136,16 +139,18 @@ como manda a seção 11 do protocolo, é este commit, não `a563fb0`.
 | C04-C06 (DNS/HTTP/TLS) | `gerador_c_app.py` ✅ | **não escrito** | Geradores sim | Comparador + executor |
 | C07-C10 (estrutural) | `gerador_c_estrutural.py` ✅ | **não escrito** | Geradores sim | Comparador + executor |
 | D1 (falsos positivos/negativos, tráfego) | `gerador_d1.py` ✅ | `executor_d1.py` ✅ | **Sim — COMPLETO, 320/320 linhas, todas as 64 bases rodadas contra o NEXUS real** | Nada — D1 está pronto para a análise |
-| D2 (falsos positivos/negativos, serviços) | não precisa (não gera captura) | `executor_d2.py` ✅ | **Sim, já rodou de verdade contra serviço real** | Rodar os 80 casos completos (só rodei uma amostra) |
+| D2 (falsos positivos/negativos, serviços) | não precisa (não gera captura) | `executor_d2.py` ✅ | **Sim — COMPLETO, 80/80 casos oficiais, dentro de `unshare -Urn`, contra serviço SSH/TLS real** | Nada — D2 está pronto para a análise |
 
-**Nada disto é "rodado oficialmente"** — tudo que diz "testado com dado
-real" foi validação pontual (alguns casos, manualmente, para provar que a
-ferramenta funciona), não o piloto de 5% que o protocolo exige antes de
-congelar. **Nenhum dado foi apagado** depois dos testes de validação — eu
-limpei os arquivos de `01_dados_brutos/` gerados nesses testes pontuais
-porque eram só prova de conceito, não coleta oficial; isso está registrado
-explicitamente onde aconteceu, para não ser confundido com "perda de
-dado bruto".
+**D1 e D2 já são "rodados oficialmente"** — com as 400 linhas do plano
+de D (320 de D1 + 80 de D2) gravadas em `01_dados_brutos/D_deteccao/`.
+M1, M2, V e C ainda não: o que dizem "testado com dado real" nessas
+linhas foi validação pontual (alguns casos, manualmente, para provar
+que a ferramenta funciona), não o piloto de 5% que o protocolo exige
+antes de congelar. **Nenhum dado foi apagado** depois dos testes de
+validação — eu limpei os arquivos de `01_dados_brutos/` gerados nesses
+testes pontuais de M1/M2/V porque eram só prova de conceito, não coleta
+oficial; isso está registrado explicitamente onde aconteceu, para não
+ser confundido com "perda de dado bruto".
 
 ---
 
@@ -174,14 +179,18 @@ levantei**, qual eu descartei e com que evidência, e qual ficou confirmada.
   `startswith()` é sempre falso, para qualquer versão.
 - **Por que isto é do NEXUS e não do meu script:** eu não escrevi nenhum
   desses três arquivos; só os li. Não há ambiguidade de origem aqui.
-- **Confirmação empírica posterior** (D2, `executor_d2.py`): rodei de
-  verdade contra um servidor TCP que manda um banner SSH real, 20 vezes
-  com versões diferentes (4.2 a 7.9, com sufixos reais tipo "p1",
-  "Ubuntu-..."). **Todas as 20 deram `detectado=False`.** Isso não é
-  mais leitura de código — é execução real do `main.py vuln` contra
-  serviço real, com resultado real gravado em
-  `01_dados_brutos/D_deteccao/saidas_d2/*.json` (nos testes pontuais que
-  rodei; a coleta oficial ainda vai gerar isso de novo, sistematicamente).
+- **Confirmação empírica, agora com os 80 casos OFICIAIS de D2 completos**
+  (`executor_d2.py`, dentro de `unshare -Urn`): rodei de verdade contra
+  um servidor TCP que manda um banner SSH real, 20 vezes com versões
+  diferentes (4.2 a 7.9, com sufixos reais tipo "p1", "Ubuntu-...").
+  **Todas as 20 deram `detectado=False` (revocação = 0%).** Isso não é
+  mais leitura de código nem amostra de validação — é a coleta oficial
+  de D2 (`D2-ssh-antiga-01` a `-20`), com resultado real gravado em
+  `01_dados_brutos/D_deteccao/D2.csv` e
+  `01_dados_brutos/D_deteccao/saidas_d2/*.json`. Os 20 casos
+  `D2-ssh-atual-*` (versão 8+, não deveriam disparar) também deram
+  `detectado=False` em 100%, o que é "correto" (zero falso positivo) só
+  pelo motivo errado, já que a regra nunca dispara para ninguém.
 - **Risco de interpretação a evitar:** isto é sobre **duas funções
   específicas** (`check_outdated_ssh` em `vuln/checks.py` e
   `check_old_ssh_version` em `assessment/security.py`). Não generalizar
@@ -208,6 +217,14 @@ levantei**, qual eu descartei e com que evidência, e qual ficou confirmada.
   consegui** confirmar empiricamente que a regra dispara ou não quando o
   handshake TLS 1.0/1.1 realmente completa, porque não há como completar
   esse handshake nesta máquina.
+- **Confirmado com os 80 casos oficiais de D2:** os 20 casos
+  `D2-tls-obsoleta-*` ficaram `status=falha_ambiente` em 100% (mesma
+  mensagem `NO_PROTOCOLS_AVAILABLE`), igual ao que os testes pontuais já
+  indicavam — agora é dado oficial, não amostra. Os 20 casos
+  `D2-tls-atual-*` (TLS 1.2/1.3, não deveriam disparar) deram
+  `detectado=False` em 100% — zero falso positivo, e aqui pelo motivo
+  certo (a conexão completou normalmente e a regra de fato não achou
+  nada de obsoleto).
 - **Risco de interpretação a evitar:** não escrever no relatório final
   "o NEXUS não detecta TLS obsoleto" como fato confirmado — escrever que
   o **caminho de código** indica isso, mas a confirmação empírica ficou
@@ -425,11 +442,11 @@ número estranho.
 - **Para quem retomar:** antes de escrever qualquer `BUG-xxx.md` (ainda
   não escrevi nenhum — só `LIM-001.md`, que é limitação, não bug), seguir
   o modelo exato da seção 8 do CLAUDE.md, reproduzindo 3x com a menor
-  entrada possível. Os candidatos a BUG real do NEXUS que já têm evidência
-  suficiente para virar `BUG-xxx.md` formal na Fase 3 (quando a coleta
-  oficial confirmar de novo, sistematicamente) são os da seção 5.1 desde
-  já — já tenho código+linha+reprodução mínima prontos, só falta
-  formalizar no template depois que D2 rodar oficialmente.
+  entrada possível. O candidato a BUG real do NEXUS da seção 5.1 agora
+  tem evidência completa e oficial (n=20, não mais amostra) para virar
+  `BUG-xxx.md` formal: código+linha+reprodução mínima+dado oficial de
+  D2. Ainda não escrevi o arquivo formal — só falta formalizar no
+  template da seção 8 do CLAUDE.md.
 
 ---
 
@@ -438,22 +455,26 @@ número estranho.
 1. ~~D1 (gerador + executor + rodar as 64 bases)~~ — **completo**.
    320/320 linhas em `D1.csv`, verificação exaustiva sem nenhuma
    divergência (seção 5.5). Nada pendente aqui.
-2. **Comparador C × TShark + executor de C** — os 10 geradores já
+2. ~~D2 (executor + rodar os 80 casos)~~ — **completo**. 80/80 linhas
+   em `D2.csv`, dentro de `unshare -Urn`, contra serviço real (SSH e
+   TLS). Confirma com n oficial: revocação 0% no SSH antigo
+   (seção 5.1), LIM-001 fechada nos 20 casos de TLS obsoleto
+   (seção 5.2), zero falso positivo nas duas classes negativas. Nada
+   pendente aqui.
+3. **Comparador C × TShark + executor de C** — os 10 geradores já
    produzem captura válida (testados contra NEXUS sem crash, contra
    TShark pontualmente); falta o script que roda os dois, compara campo
    a campo pelo mapa da seção 4 do PROTOCOLO.md, e classifica cada
    divergência por causa.
-3. **Rodar D2 oficialmente** (os 80 casos completos — só rodei amostras
-   pontuais de validação: os 20 SSH-antiga completos, parte dos
-   SSH-atual, e um par de TLS).
 4. **Módulo de análise** (Fase 5 adiantada o suficiente para testar
    contra erro injetado, seção 9 Fase 2 do CLAUDE.md): bootstrap
    agrupado, IC de Wilson, correção de Holm, segundo cálculo independente.
 5. **Piloto de 5% de cada campanha** em `01_dados_brutos/extras/` — note
    que M1/M2/V ainda não tiveram piloto FORMAL, só validação pontual; D1
-   já está 100% rodado (muito acima de 5%), mas isso não substitui o
-   piloto formal descrito no protocolo (são propósitos diferentes: piloto
-   é para calibrar tempo e destravar o congelamento, não é a coleta).
+   e D2 já estão 100% rodados (muito acima de 5%), mas isso não
+   substitui o piloto formal descrito no protocolo (são propósitos
+   diferentes: piloto é para calibrar tempo e destravar o congelamento,
+   não é a coleta).
 6. **Congelar o protocolo** (tag local `protocolo-congelado`).
 7. **Checkpoint obrigatório** com o autor (resumo do protocolo + tempo
    estimado pelo piloto) — só depois disso começa a Fase 3 de verdade.

@@ -1,0 +1,17 @@
+[
+ {
+  "vuln_id": "VULN-HTTPS-NO-CERT-127.0.0.1:443",
+  "cve_id": null,
+  "target": "127.0.0.1",
+  "port": 443,
+  "protocol": "tcp",
+  "title": "HTTPS sem validação de certificado",
+  "description": "A resposta HTTPS na porta 443 foi observada, mas o scanner não valida a cadeia de certificados TLS por design. Não é possível confirmar a identidade do servidor.",
+  "severity": "low",
+  "confidence": "confirmed",
+  "evidence": "HTTP/443: 200 — cadeia de certificados não validada",
+  "recommendation": "Valide independentemente o certificado TLS do servidor antes de confiar na identidade do servidor.",
+  "references": [],
+  "timestamp": "2027-01-01T18:20:51.325233+00:00"
+ }
+]

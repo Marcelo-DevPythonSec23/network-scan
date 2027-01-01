@@ -1,8 +1,7 @@
 # Estado da campanha
 
-**Última atualização:** 2027-01-01, Fase 2 em andamento (M, V, D2 e
-geradores de C completos; D1 com executor pronto e 40/64 bases já
-rodadas contra o NEXUS real).
+**Última atualização:** 2027-01-01, Fase 2 em andamento (M, V, D1 e D2
+completos; geradores de C completos, falta o comparador/executor).
 
 **Leia primeiro, se for uma sessão nova:**
 `/home/marcelo/projetos/scan/RELATORIO_CAMPANHA_400_CONTINUIDADE.md`
@@ -26,27 +25,25 @@ trás de cada achado, não só o resumo abaixo.
   fp=0 a 0% de perda em todas, sem exceção. Achado real de que a perda
   cria falso positivo em `tcp.connection_refused` também (não só nas
   regras já citadas no CLAUDE.md original).
-- Fase 2, D2: executor completo, já rodou de verdade contra serviço real
-  (revocação 0% confirmada para `check_outdated_ssh`/
-  `check_old_ssh_version`, 20/20 casos). LIM-001 registrada e fechada
-  (OpenSSL local não negocia TLS 1.0/1.1 — nem como cliente nem como
-  servidor, confirmado com teste isolado fora do NEXUS). **Falta:** rodar
-  os 80 casos completos oficialmente (só rodei amostras de validação +
-  os 20 SSH-antiga + parte dos SSH-atual).
+- Fase 2, D2: **completo** (80/80 casos, rodado oficialmente dentro de
+  `unshare -Urn`). Revocação de 0% confirmada para `check_outdated_ssh`/
+  `check_old_ssh_version` com n=20 oficial (não mais só amostra de
+  validação). Zero falsos positivos em SSH-atual (20/20) e TLS-atual
+  (20/20). Os 20 casos `D2-tls-obsoleta-*` ficam `status=falha_ambiente`
+  (LIM-001, OpenSSL local não negocia TLS 1.0/1.1).
 
 ## Próximo passo
 
-1. Rodar D2 por completo (80 casos — só rodei amostras de validação).
-2. Escrever o comparador C × TShark (campo a campo, mapa da seção 4 do
+1. Escrever o comparador C × TShark (campo a campo, mapa da seção 4 do
    PROTOCOLO.md) e o executor de C.
-3. Escrever a análise (Fase 5 adiantada): bootstrap agrupado, IC de
+2. Escrever a análise (Fase 5 adiantada): bootstrap agrupado, IC de
    Wilson, correção de Holm, segundo cálculo independente.
-4. Rodar 5% de cada campanha como piloto formal em `01_dados_brutos/extras/`
-   (M e V ainda não tiveram piloto formal — só validação pontual; D1 já
-   está 100% rodado, bem além do piloto).
-5. Testar a análise contra um erro injetado de propósito.
-6. Congelar o protocolo (tag local `protocolo-congelado`).
-7. Checkpoint obrigatório com o autor (resumo + tempo estimado) — só
+3. Rodar 5% de cada campanha como piloto formal em `01_dados_brutos/extras/`
+   (M e V ainda não tiveram piloto formal — só validação pontual; D1 e D2
+   já estão 100% rodados, bem além do piloto).
+4. Testar a análise contra um erro injetado de propósito.
+5. Congelar o protocolo (tag local `protocolo-congelado`).
+6. Checkpoint obrigatório com o autor (resumo + tempo estimado) — só
    depois disso começa a Fase 3 de coleta oficial.
 
 ## Decisões já tomadas (não reabrir sem registrar em DIARIO.md)
