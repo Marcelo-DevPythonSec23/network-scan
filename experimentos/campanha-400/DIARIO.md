@@ -492,3 +492,67 @@ vezes seguidas, porque eles nunca tinham sido rodados sistematicamente
   problemas DIFERENTES que produzem o mesmo sintoma superficial ("faltam
   pacotes") — por isso cada achado foi investigado e confirmado
   separadamente, em vez de assumir que corrigir um resolvia o outro.
+
+## 2027-01-01 — Fase 2, campanha C: executor rodado (400/400) + 2 achados em C06
+
+`executor_c.py --continuar` rodou os 400 testes oficiais de C (40 por
+família). 395/400 `status=ok`, determinismo confirmado em todos os 395
+(`traffic debug`/`app`/`read`, conforme a família, rodado duas vezes,
+saída byte-a-byte idêntica). Os 5 `falha_nexus` e uma divergência
+sistemática nos outros 35 de C06 levaram a dois achados, nenhum no
+NEXUS:
+
+### DESVIO-009: `comparador_c.comparar_c06` — bug de `.get()` com valor `None` e escopo errado do campo ALPN
+
+- **Sintoma 1 (crash, 5/40 casos de C06):** `AttributeError: 'NoneType'
+  object has no attribute 'get'`, sempre nos casos em que o certificado
+  TLS não é confiável (`confia=False` no gerador) ou está vencido — ou
+  seja, exatamente quando o handshake é abortado de propósito.
+- **Causa confirmada:** `sessao.get("negotiated", {})` só usa o valor
+  padrão `{}` quando a CHAVE `"negotiated"` está ausente. Quando o
+  handshake aborta, o NEXUS grava `"negotiated": null` explicitamente
+  (a chave existe, o valor é `None`) — `.get()` então devolve `None`
+  mesmo com o padrão `{}`, e a chamada seguinte (`negociado.get(...)`)
+  estoura. Reproduzido isolando C-237 (semente 343110793): o NEXUS
+  reporta corretamente `"negotiated": null` e um alerta TLS
+  `unknown_ca` enviado pelo cliente — comportamento correto do NEXUS,
+  bug só na leitura do meu comparador.
+- **Sintoma 2 (divergência sistemática, 27 registros nos outros 35/40
+  de C06, sem crash):** `negotiated.alpn` do NEXUS sempre `None` contra
+  o ALPN que a verdade do gerador diz ter sido negociado, mas **só** nas
+  sessões TLS 1.3.
+- **Causa confirmada:** não é bug, é limitação estrutural do protocolo
+  TLS 1.3 — documentada em `04_bugs_e_limitacoes/limitacoes/LIM-002.md`
+  com reprodução completa (NEXUS e TShark, os dois, não conseguem ver o
+  ALPN negociado em TLS 1.3, porque ele viaja dentro do
+  `EncryptedExtensions` cifrado; só o ALPN OFERECIDO, que vai em claro
+  no `ClientHello`, é visível). O bug real era do comparador: ele exigia
+  concordância nesse campo para TODA sessão TLS, sem exceção.
+- **Correção:** `comparador_c.comparar_c06` — `sessao.get("negotiated")
+  or {}` (cobre chave ausente E valor `None`); e o campo `alpn` só entra
+  em `campos_comparados`/`campos_concordantes` quando a versão NÃO é
+  TLS 1.3. `version` e `resumed` continuam comparados em toda sessão,
+  incluindo TLS 1.3.
+- **Bug adicional encontrado ao testar a correção:** o resumo final da
+  função ainda devolvia `"campos_comparados": len(verdade)` (código
+  antigo, de antes da reestruturação), em vez do acumulador `comparados`
+  novo — dava uma conta absurda (`concordantes > comparados`) num teste
+  de verificação manual antes de eu rodar de novo oficialmente. Corrigido
+  antes de qualquer nova coleta.
+- **Verificação pós-correção:** reproduzi C-237 (crash) e C-238 (ALPN
+  TLS 1.3) manualmente — os dois agora dão 100% de concordância, sem
+  itens divergentes.
+- **Classificação:** os dois bugs são do meu comparador
+  (`comparador_c.py`), não do NEXUS. A causa raiz do sintoma 2
+  (inacessibilidade do ALPN negociado em TLS 1.3) é uma limitação real e
+  documentada (LIM-002), não um bug de ninguém.
+- **Pendente, aguardando autorização do autor:** os 400 testes de C já
+  foram rodados oficialmente com o comparador ANTES dessas duas
+  correções. Isso deixa 40 linhas de C06 com números que não refletem
+  mais a lógica correta (5 marcadas `falha_nexus` por crash; as outras
+  35 com `campos_concordantes` subcontado por causa do ALPN). Pedi ao
+  autor autorização para mover essas 40 linhas (e as saídas
+  correspondentes) para `01_dados_brutos/C_confiabilidade/invalidados/`
+  e rodar de novo só a família C06 com o comparador corrigido — as
+  outras 360 linhas (C01-C05, C07-C10) não são afetadas por este desvio
+  e continuam válidas como estão.
