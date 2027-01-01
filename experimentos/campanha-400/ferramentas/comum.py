@@ -68,45 +68,93 @@ def temperatura_cpu() -> str:
     return ""
 
 
-def capturar_af_packet(interface: str, destino, duracao_s: float, *, bpf_porta_tcp: int | None = None) -> dict:
-    """Captura quadros brutos numa interface por ``duracao_s`` segundos e
-    grava em ``destino`` (pcap clássico). Substitui ``tcpdump -Z root``, que
-    falha ao tentar ceder privilégio dentro de um namespace de usuário sem
-    privilégio real (``PermissionError`` ao sinalizar o processo depois —
-    ver DIARIO.md). Roda no processo chamador, sem subprocesso."""
-    import socket
-    import threading
+class CapturaAFPacket:
+    """Captura quadros brutos numa interface via socket AF_PACKET. Substitui
+    ``tcpdump -Z root``, que falha ao tentar ceder privilégio dentro de um
+    namespace de usuário sem privilégio real (``PermissionError`` ao
+    sinalizar o processo depois — ver DIARIO.md, DESVIO-002).
 
-    quadros: list[bytes] = []
-    parar = threading.Event()
+    Uso: ``iniciar_captura_af_packet()`` (bloqueia até o socket estar de
+    fato vinculado e escutando) **antes** de começar a gerar tráfego, e só
+    depois ``.finalizar()`` (depois do tráfego terminar). Ver DESVIO-007 em
+    DIARIO.md: chamar a versão anterior (função única que dormia por
+    ``duracao_s`` a partir de quando era chamada) DEPOIS de já ter iniciado
+    o tráfego em outra thread é uma corrida — se o tráfego terminar antes
+    de a thread de captura terminar de montar o socket, a captura perde
+    tudo."""
 
-    def capturar() -> None:
-        rx = socket.socket(socket.AF_PACKET, socket.SOCK_RAW, socket.htons(3))
-        rx.bind((interface, 0))
-        rx.settimeout(0.2)
-        while not parar.is_set():
-            try:
-                dados = rx.recv(65536)
-            except socket.timeout:
-                continue
-            if bpf_porta_tcp is not None and not _parece_tcp_porta(dados, bpf_porta_tcp):
-                continue
-            quadros.append(dados)
+    _SOL_PACKET = 263  # socket.SOL_PACKET não existe no módulo socket do CPython
+    _PACKET_STATISTICS = 6
 
-    thread = threading.Thread(target=capturar, daemon=True)
-    thread.start()
-    time.sleep(duracao_s)
-    parar.set()
-    thread.join(timeout=2)
+    def __init__(self, interface: str, *, bpf_porta_tcp: int | None = None):
+        import socket
+        import threading
 
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    with open(destino, "wb") as arquivo:
-        arquivo.write(struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 262144, 1))
-        for indice, quadro in enumerate(quadros):
-            arquivo.write(struct.pack("<IIII", 1_700_000_000 + indice // 100_000,
-                                      indice % 100_000 * 10, len(quadro), len(quadro)))
-            arquivo.write(quadro)
-    return {"packets": len(quadros)}
+        self._quadros: list[bytes] = []
+        self._parar = threading.Event()
+        self._pronta = threading.Event()
+        self._bpf_porta_tcp = bpf_porta_tcp
+        self._rx: "socket.socket | None" = None
+
+        def capturar() -> None:
+            rx = socket.socket(socket.AF_PACKET, socket.SOCK_RAW, socket.htons(3))
+            # Buffer maior que o padrão (~208 KiB): várias conexões TCP em
+            # paralelo sobre loopback podem gerar rajadas que o padrão não
+            # absorve, causando descarte silencioso pelo kernel antes de a
+            # thread Python (que compete pelo GIL com as threads de tráfego)
+            # conseguir drenar — ver DESVIO-008 em DIARIO.md.
+            rx.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 8 * 1024 * 1024)
+            rx.bind((interface, 0))
+            rx.settimeout(0.2)
+            self._rx = rx
+            self._pronta.set()
+            while not self._parar.is_set():
+                try:
+                    dados = rx.recv(65536)
+                except socket.timeout:
+                    continue
+                if bpf_porta_tcp is not None and not _parece_tcp_porta(dados, bpf_porta_tcp):
+                    continue
+                self._quadros.append(dados)
+
+        self._thread = threading.Thread(target=capturar, daemon=True)
+        self._thread.start()
+        if not self._pronta.wait(timeout=2):
+            raise RuntimeError("captura AF_PACKET não ficou pronta a tempo (socket não vinculou)")
+
+    def estatisticas_kernel(self) -> dict:
+        """``tp_packets``/``tp_drops`` reportados pelo próprio kernel
+        (``PACKET_STATISTICS``) — zera a cada leitura. Chamar só depois de
+        ``finalizar()`` para saber se o KERNEL descartou quadros antes de a
+        thread Python consegui-los (descarte real, não erro de leitura)."""
+        import struct
+        if self._rx is None:
+            return {"tp_packets": None, "tp_drops": None}
+        bruto = self._rx.getsockopt(self._SOL_PACKET, self._PACKET_STATISTICS, 8)
+        tp_packets, tp_drops = struct.unpack("II", bruto)
+        return {"tp_packets": tp_packets, "tp_drops": tp_drops}
+
+    def finalizar(self, destino, *, espera_final_s: float = 0.0) -> dict:
+        """Espera ``espera_final_s`` (para pegar os últimos quadros, ex.:
+        FIN/ACK atravessando ``tc netem``), para a captura e grava o pcap."""
+        if espera_final_s:
+            time.sleep(espera_final_s)
+        self._parar.set()
+        self._thread.join(timeout=2)
+        estatisticas = self.estatisticas_kernel()
+
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        with open(destino, "wb") as arquivo:
+            arquivo.write(struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 262144, 1))
+            for indice, quadro in enumerate(self._quadros):
+                arquivo.write(struct.pack("<IIII", 1_700_000_000 + indice // 100_000,
+                                          indice % 100_000 * 10, len(quadro), len(quadro)))
+                arquivo.write(quadro)
+        return {"packets": len(self._quadros), "kernel_tp_drops": estatisticas["tp_drops"]}
+
+
+def iniciar_captura_af_packet(interface: str, *, bpf_porta_tcp: int | None = None) -> CapturaAFPacket:
+    return CapturaAFPacket(interface, bpf_porta_tcp=bpf_porta_tcp)
 
 
 def _parece_tcp_porta(quadro: bytes, porta: int) -> bool:

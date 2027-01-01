@@ -383,3 +383,112 @@ D2 está pronto para a análise (Fase 5). Faltam, na Fase 2: o
 comparador C × TShark + executor de C, o módulo de análise estatística,
 o piloto formal de M/V, o teste da análise contra erro injetado e o
 congelamento do protocolo.
+
+## 2027-01-01 — Fase 2, campanha C: executor + DESVIO-007 (corrida na captura)
+
+Antes de escrever o executor/comparador de C, testei de novo os
+geradores de C01-C06 (os que usam rede real) rodando cada um várias
+vezes seguidas, porque eles nunca tinham sido rodados sistematicamente
+— só validados pontualmente na Fase 2 anterior.
+
+### DESVIO-007: `capturar_af_packet` perde todos os pacotes quando o tráfego termina rápido demais (script de teste, não NEXUS)
+
+- **Sintoma:** `gerador_c_tcp.py C01 <semente> saida.pcap` devolvia
+  `{"packets": 0, ...}` em 2 de 3 execuções consecutivas, mesmo com as
+  conexões TCP completando normalmente (o `assert resposta ==
+  dados[::-1]` dentro do gerador nunca falhou — o tráfego aconteceu,
+  só não foi capturado).
+- **Reprodução:** isolada e confirmada 3/3 vezes rodando só `gerador_c_tcp.py
+  C01` repetidamente com sementes diferentes (ver histórico de comandos
+  nesta sessão); a taxa de falha girava em torno de 2/3.
+- **Causa:** a função antiga `comum.capturar_af_packet(interface, destino,
+  duracao_s, ...)` fazia: iniciar a thread de captura, e IMEDIATAMENTE
+  `time.sleep(duracao_s)` — sem esperar a thread de fato terminar de
+  criar o socket `AF_PACKET` e chamar `bind()`. Nos três pontos de
+  chamada (`gerador_c_tcp.py`, `gerador_c_app.py`, 4 funções no total),
+  o padrão era: iniciar uma thread separada de tráfego PRIMEIRO, e só
+  depois chamar `capturar_af_packet` (que bloqueia por `duracao_s`). Se
+  o tráfego (poucas conexões TCP pequenas em loopback, sem atraso
+  artificial em C01) terminasse antes de a thread de captura acabar de
+  montar o socket — o que é comum, já que criar um socket raw e dar
+  `bind()` nele envolve uma chamada de sistema não instantânea — todos
+  os pacotes daquele tráfego eram perdidos, sem erro nem aviso.
+- **Por que não apareceu antes:** a validação pontual da Fase 2 anterior
+  rodou cada gerador só 1-3 vezes e, por sorte, calhou de pegar execuções
+  em que a captura venceu a corrida (comum em máquina ociosa, mas não
+  garantido). Isso é exatamente o risco que a seção 1 regra 5 do
+  CLAUDE.md descreve: "é proibido repetir até dar certo e guardar só a
+  boa" — eu não fiz isso de propósito, mas o padrão de teste anterior
+  (rodar poucas vezes, aceitar se deu certo) tinha o mesmo efeito
+  estatístico de mascarar uma falha intermitente.
+- **Correção:** refatorei `comum.capturar_af_packet` em duas etapas —
+  `iniciar_captura_af_packet()` (bloqueia até o socket confirmar `bind()`
+  via um `threading.Event` interno, ou lança erro se isso não acontecer
+  em 2s) e `.finalizar()` (para a captura e grava o pcap). Os quatro
+  pontos de chamada (`gerador_c_tcp.gerar`, `gerador_c_app.gerar_c04/05/06`)
+  foram reordenados para iniciar a captura ANTES de começar o tráfego.
+- **Verificação pós-correção:** 10/10 execuções de C01, 3/3 de C02, 3/3
+  de C03, 3/3 de cada um de C04/C05/C06 — todas com pacotes > 0,
+  nenhuma corrida observada.
+- **Impacto nos dados desta campanha:** nenhum dado oficial foi afetado
+  — este desvio foi pego na construção do executor de C, antes de
+  qualquer coleta oficial de C. Os arquivos de teste usados para
+  reproduzir e confirmar a correção (em `/tmp/c_test/`, fora do
+  repositório) não fazem parte da campanha.
+- **Classificação:** origem = script de teste (meu, `comum.py`), não
+  NEXUS nem TShark.
+
+### DESVIO-008: descarte silencioso pelo kernel sob rajada (buffer padrão pequeno demais)
+
+- **Sintoma:** mesmo depois do DESVIO-007, uma execução isolada de
+  `gerador_c_tcp.py C01` produziu uma conexão (porta de cliente 43852)
+  cujo `client_to_server.bin` reconstruído pelo `traffic follow
+  --save-raw` tinha só 31.856 dos 35.424 bytes esperados pela verdade do
+  gerador (SHA-256 não batia), e a resposta do servidor (`server_to_client.bin`)
+  saiu **vazia** (0 bytes) nas 5 conexões daquela captura — apesar de o
+  `assert resposta == dados[::-1]` dentro do próprio gerador nunca ter
+  falhado (ou seja, o round-trip TCP aconteceu de verdade, só não foi
+  capturado por completo).
+- **Hipóteses testadas, em ordem:**
+  1. *"NEXUS reconstrói TCP errado"* — verificada com TShark direto no
+     pcap: somando `tcp.len` dos pacotes com `tcp.srcport==8080` (servidor
+     para cliente) para a porta 43852, o total é **zero** — ou seja, os
+     pacotes de resposta do servidor simplesmente não estão no arquivo.
+     Não é reconstrução errada do NEXUS; os bytes nunca chegaram ao
+     arquivo. **Descartada.**
+  2. *"A conexão não terminou a tempo do `espera_final_s`"* — descartada
+     também, porque nem um único pacote do servidor apareceu no pcap
+     para essa porta (não é uma questão de FIN faltando no fim, é
+     ausência total de uma direção inteira).
+  3. *"O socket `AF_PACKET` está descartando quadros por buffer cheio,
+     sob a rajada de 5 conexões TCP simultâneas em loopback"* —
+     confirmada com evidência direta do kernel: `getsockopt(SOL_PACKET,
+     PACKET_STATISTICS)` (`tp_drops`) é o contador oficial de quadros
+     perdidos pelo kernel antes de chegarem ao `recv()` da aplicação.
+- **Causa confirmada:** o socket `AF_PACKET` usava o buffer de recepção
+  padrão do sistema (`SO_RCVBUF` ≈ 208 KiB). Sob rajada — várias conexões
+  TCP gerando tráfego ao mesmo tempo em threads separadas, competindo
+  pelo GIL com a própria thread de captura — o buffer do kernel enche
+  mais rápido do que a thread Python consegue drenar com `recv()`, e o
+  kernel descarta os quadros excedentes silenciosamente (sem erro, sem
+  exceção — só um contador interno que ninguém olhava).
+- **Correção:** `setsockopt(SOL_SOCKET, SO_RCVBUF, 8 MiB)` no socket de
+  captura (`comum.CapturaAFPacket`), e exposição do contador de descarte
+  do kernel (`estatisticas_kernel()`/`kernel_tp_drops`) no resultado de
+  `finalizar()`, propagado até o JSON de verdade de cada gerador — assim,
+  se o descarte voltar a acontecer (ex.: sob carga de máquina muito maior),
+  fica registrado no próprio dado bruto, não escondido.
+- **Verificação pós-correção:** 8/8 execuções novas de `gerador_c_tcp.py
+  C01` com o buffer maior deram `kernel_tp_drops: 0` e **100% das
+  conexões batendo exatamente com o SHA-256 da verdade do gerador**
+  (`ferramentas/comum.py`, reconferido via `traffic follow --save-raw`
+  manualmente, script de verificação descartado depois de confirmar —
+  não fazia parte da campanha).
+- **Impacto nos dados desta campanha:** nenhum — pego antes de qualquer
+  coleta oficial de C.
+- **Classificação:** origem = script de teste (meu, `comum.py`), efeito
+  de buffer de SO, não NEXUS nem TShark. Mesma lição da seção 1 do
+  CLAUDE.md: a corrida do DESVIO-007 e o descarte do DESVIO-008 são dois
+  problemas DIFERENTES que produzem o mesmo sintoma superficial ("faltam
+  pacotes") — por isso cada achado foi investigado e confirmado
+  separadamente, em vez de assumir que corrigir um resolvia o outro.

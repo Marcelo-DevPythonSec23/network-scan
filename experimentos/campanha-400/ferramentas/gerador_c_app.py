@@ -32,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(RAIZ_REPO / "tests" / "tools"))
 import generate_app_captures as gac  # noqa: E402
 
-from comum import capturar_af_packet  # noqa: E402
+from comum import iniciar_captura_af_packet  # noqa: E402
 
 ENDERECO = "127.0.0.3"  # endereço de loopback distinto, para não colidir com outros testes
 
@@ -61,14 +61,18 @@ def gerar_c04(semente: int, saida: Path) -> dict:
         for indice, (nome, tipo) in enumerate(ordem, start=0x3000):
             tcp = gerador.random() < 0.2
             gac.ask(ENDERECO, indice, nome, tipo, tcp=tcp)
+
+    # Ver DESVIO-007 em DIARIO.md: a captura tem de estar pronta antes do
+    # tráfego começar, senão pode perder tudo.
+    captura = iniciar_captura_af_packet("lo", bpf_porta_tcp=53)
     thread = threading.Thread(target=enviar, daemon=True)
     thread.start()
-    resultado = capturar_af_packet("lo", saida, duracao_s=max(2.0, len(ordem) * 0.05 + 1.5),
-                                   bpf_porta_tcp=53)
-    thread.join(timeout=2)
+    thread.join(timeout=max(5.0, len(ordem) * 0.1 + 3))
+    resultado = captura.finalizar(saida, espera_final_s=0.5)
     saida.with_suffix(saida.suffix + ".json").write_text(
         json.dumps(gac.TRUTH["dns"], indent=1), encoding="utf-8")
-    return {"packets": resultado["packets"], "consultas": len(ordem)}
+    return {"packets": resultado["packets"], "kernel_tp_drops": resultado.get("kernel_tp_drops"),
+           "consultas": len(ordem)}
 
 
 def gerar_c05(semente: int, saida: Path) -> dict:
@@ -81,13 +85,16 @@ def gerar_c05(semente: int, saida: Path) -> dict:
     def enviar() -> None:
         for _ in range(gerador.randint(1, 3)):
             gac.http_traffic(ENDERECO)
+
+    captura = iniciar_captura_af_packet("lo", bpf_porta_tcp=80)
     thread = threading.Thread(target=enviar, daemon=True)
     thread.start()
-    resultado = capturar_af_packet("lo", saida, duracao_s=3.0, bpf_porta_tcp=80)
-    thread.join(timeout=3)
+    thread.join(timeout=8)
+    resultado = captura.finalizar(saida, espera_final_s=0.5)
     saida.with_suffix(saida.suffix + ".json").write_text(
         json.dumps(gac.TRUTH["http"], indent=1), encoding="utf-8")
-    return {"packets": resultado["packets"], "rodadas": len(gac.TRUTH["http"])}
+    return {"packets": resultado["packets"], "kernel_tp_drops": resultado.get("kernel_tp_drops"),
+           "rodadas": len(gac.TRUTH["http"])}
 
 
 def gerar_c06(semente: int, saida: Path) -> dict:
@@ -110,13 +117,16 @@ def gerar_c06(semente: int, saida: Path) -> dict:
                 arquivos = gac.certificate(pasta, "c", "host.test")
             gac.tls_session(ENDERECO, 9443, "c", arquivos, host="host.test", version=versao,
                             trust=confia, resume=gerador.random() < 0.5)
+
+    captura = iniciar_captura_af_packet("lo", bpf_porta_tcp=9443)
     thread = threading.Thread(target=enviar, daemon=True)
     thread.start()
-    resultado = capturar_af_packet("lo", saida, duracao_s=3.0, bpf_porta_tcp=9443)
-    thread.join(timeout=3)
+    thread.join(timeout=8)
+    resultado = captura.finalizar(saida, espera_final_s=0.5)
     saida.with_suffix(saida.suffix + ".json").write_text(
         json.dumps(gac.TRUTH["tls"], indent=1), encoding="utf-8")
-    return {"packets": resultado["packets"], "sessoes": len(gac.TRUTH["tls"]),
+    return {"packets": resultado["packets"], "kernel_tp_drops": resultado.get("kernel_tp_drops"),
+           "sessoes": len(gac.TRUTH["tls"]),
            "versao": str(versao), "vencido": vencido, "confia": confia}
 
 

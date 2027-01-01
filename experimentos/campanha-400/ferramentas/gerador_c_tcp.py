@@ -28,7 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from comum import capturar_af_packet  # noqa: E402
+from comum import iniciar_captura_af_packet  # noqa: E402
 
 PORTA_SERVIDOR = 8080
 
@@ -114,26 +114,28 @@ def gerar(familia: str, semente: int, saida: Path) -> dict:
                           "client_to_server_sha256": hashlib.sha256(dados).hexdigest(),
                           "server_to_client_sha256": hashlib.sha256(resposta).hexdigest()}
 
-    resultado_captura: dict = {}
-
     def gerar_trafego() -> None:
         clientes = [threading.Thread(target=cliente, args=(s,)) for s in range(p["conexoes"])]
         for t in clientes:
             t.start()
         for t in clientes:
             t.join()
-        time.sleep(1.5)  # deixa FIN/ACK finais atravessarem o netem
 
+    # Captura tem de estar pronta (socket já vinculado) ANTES de iniciar o
+    # tráfego — ver DESVIO-007 em DIARIO.md: começar o tráfego primeiro e só
+    # depois abrir a captura é uma corrida que pode perder tudo.
+    captura = iniciar_captura_af_packet("lo", bpf_porta_tcp=PORTA_SERVIDOR)
     thread_trafego = threading.Thread(target=gerar_trafego, daemon=True)
     thread_trafego.start()
-    resultado_captura.update(capturar_af_packet("lo", saida, duracao_s=p["conexoes"] * 0.5 + 4,
-                                                bpf_porta_tcp=PORTA_SERVIDOR))
-    thread_trafego.join(timeout=5)
+    thread_trafego.join(timeout=p["conexoes"] * 2 + 10)
+    resultado_captura = captura.finalizar(saida, espera_final_s=1.5)  # FIN/ACK atravessando o netem
 
     saida.with_suffix(saida.suffix + ".json").write_text(
-        json.dumps({"netem": p["netem"], "server_port": PORTA_SERVIDOR, "connections": verdade},
+        json.dumps({"netem": p["netem"], "server_port": PORTA_SERVIDOR, "connections": verdade,
+                   "kernel_tp_drops": resultado_captura.get("kernel_tp_drops")},
                   indent=2, sort_keys=True), encoding="utf-8")
     return {"packets": resultado_captura.get("packets", 0), "conexoes": p["conexoes"],
+           "kernel_tp_drops": resultado_captura.get("kernel_tp_drops"),
            "parametros": {k: v for k, v in p.items()}}
 
 
