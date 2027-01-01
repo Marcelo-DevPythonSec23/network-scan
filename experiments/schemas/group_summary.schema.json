@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "linha de processed/group_summary.csv",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "campaign_id",
+    "category",
+    "n_cases",
+    "n_passed",
+    "n_failed",
+    "n_error",
+    "n_skipped",
+    "n_timeout",
+    "n_not_executed",
+    "pass_rate"
+  ],
+  "properties": {
+    "campaign_id": {
+      "type": "string",
+      "description": "identificador único da campanha",
+      "minLength": 1
+    },
+    "category": {
+      "type": "string",
+      "description": "grupo",
+      "enum": [
+        "THR",
+        "MEM",
+        "DBG",
+        "LIV",
+        "LAT",
+        "SCA",
+        "ROB",
+        "PRE"
+      ]
+    },
+    "n_cases": {
+      "type": "integer",
+      "description": "casos do grupo no catálogo",
+      "minimum": 0
+    },
+    "n_passed": {
+      "type": "integer",
+      "description": "casos com todas as execuções PASSED",
+      "minimum": 0
+    },
+    "n_failed": {
+      "type": "integer",
+      "description": "casos com ao menos uma execução FAILED",
+      "minimum": 0
+    },
+    "n_error": {
+      "type": "integer",
+      "description": "casos com ao menos uma execução ERROR",
+      "minimum": 0
+    },
+    "n_skipped": {
+      "type": "integer",
+      "description": "casos com ao menos uma execução SKIPPED",
+      "minimum": 0
+    },
+    "n_timeout": {
+      "type": "integer",
+      "description": "casos com ao menos uma execução TIMEOUT",
+      "minimum": 0
+    },
+    "n_not_executed": {
+      "type": "integer",
+      "description": "casos sem nenhuma execução registrada",
+      "minimum": 0
+    },
+    "pass_rate": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "n_passed / n_cases"
+    }
+  }
+}

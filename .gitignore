@@ -22,3 +22,9 @@ env/
 venv/
 .vscode/
 .idea/
+.claude/
+.agents/
+
+# Dados experimentais (experiments/README.md): brutos e processados não são
+# versionados; só o código e a documentação em experiments/docs/.
+experiments/results/

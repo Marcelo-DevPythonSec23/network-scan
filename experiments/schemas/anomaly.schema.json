@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "linha de processed/anomalies.csv",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "campaign_id",
+    "test_id",
+    "metric",
+    "run_id",
+    "value",
+    "median",
+    "iqr",
+    "deviation_iqr",
+    "rule"
+  ],
+  "properties": {
+    "campaign_id": {
+      "type": "string",
+      "description": "identificador único da campanha",
+      "minLength": 1
+    },
+    "test_id": {
+      "type": "string",
+      "description": "ID estável do caso",
+      "pattern": "^(THR|MEM|DBG|LIV|LAT|SCA|ROB|PRE)-0(0[1-9]|[1-4][0-9]|50)$"
+    },
+    "metric": {
+      "type": "string",
+      "description": "métrica"
+    },
+    "run_id": {
+      "type": "string",
+      "description": "identificador único da execução",
+      "minLength": 1
+    },
+    "value": {
+      "type": "number",
+      "description": "valor observado"
+    },
+    "median": {
+      "type": "number",
+      "description": "mediana do caso/métrica"
+    },
+    "iqr": {
+      "type": "number",
+      "description": "Q3 - Q1 do caso/métrica"
+    },
+    "deviation_iqr": {
+      "type": "number",
+      "description": "distância à mediana, em IQRs (0 quando iqr=0)"
+    },
+    "rule": {
+      "type": "string",
+      "description": "critério de detecção",
+      "enum": [
+        "1.5x_iqr"
+      ]
+    }
+  }
+}

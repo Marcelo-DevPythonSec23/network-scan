@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "linha de processed/test_summary.csv",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "campaign_id",
+    "test_id",
+    "metric",
+    "unit",
+    "n_runs",
+    "n_missing",
+    "mean",
+    "median",
+    "min",
+    "max",
+    "stdev",
+    "variance",
+    "p50",
+    "p90",
+    "p95",
+    "p99",
+    "iqr",
+    "cv",
+    "ci95_low",
+    "ci95_high",
+    "source_run_ids"
+  ],
+  "properties": {
+    "campaign_id": {
+      "type": "string",
+      "description": "identificador único da campanha",
+      "minLength": 1
+    },
+    "test_id": {
+      "type": "string",
+      "description": "ID estável do caso",
+      "pattern": "^(THR|MEM|DBG|LIV|LAT|SCA|ROB|PRE)-0(0[1-9]|[1-4][0-9]|50)$"
+    },
+    "metric": {
+      "type": "string",
+      "description": "métrica"
+    },
+    "unit": {
+      "type": "string",
+      "description": "unidade"
+    },
+    "n_runs": {
+      "type": "integer",
+      "description": "execuções medidas usadas",
+      "minimum": 0
+    },
+    "n_missing": {
+      "type": "integer",
+      "description": "execuções sem a métrica",
+      "minimum": 0
+    },
+    "mean": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "média"
+    },
+    "median": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "mediana"
+    },
+    "min": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "mínimo"
+    },
+    "max": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "máximo"
+    },
+    "stdev": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "desvio amostral"
+    },
+    "variance": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "variância amostral"
+    },
+    "p50": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "posto mais próximo"
+    },
+    "p90": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "idem"
+    },
+    "p95": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "idem"
+    },
+    "p99": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "idem"
+    },
+    "iqr": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "Q3 - Q1"
+    },
+    "cv": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "stdev/mean"
+    },
+    "ci95_low": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "IC 95% da mediana (bootstrap sobre execuções)"
+    },
+    "ci95_high": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "idem"
+    },
+    "source_run_ids": {
+      "type": "string",
+      "description": "IDs de origem separados por espaço (rastreabilidade)"
+    }
+  }
+}

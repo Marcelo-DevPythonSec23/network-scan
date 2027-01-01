@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "metadata.json de uma execução",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "campaign_id",
+    "test_id",
+    "run_id",
+    "schema_version",
+    "case_sha256",
+    "started_utc",
+    "phase",
+    "repetition",
+    "order_index",
+    "seed",
+    "fixture_sha256",
+    "arguments",
+    "config_sha256",
+    "sampling_interval_ms",
+    "git_commit",
+    "git_branch",
+    "git_dirty_files",
+    "git_diff_sha256",
+    "framework_version",
+    "framework_sha256",
+    "nexus_version",
+    "dependencies",
+    "python",
+    "os",
+    "cpu_model",
+    "cpu_count",
+    "cpu_governor",
+    "ram_bytes",
+    "ram_available_bytes",
+    "disk_free_bytes",
+    "load_average",
+    "network_interface",
+    "background_load_note"
+  ],
+  "properties": {
+    "campaign_id": {
+      "type": "string",
+      "description": "identificador único da campanha",
+      "minLength": 1
+    },
+    "test_id": {
+      "type": "string",
+      "description": "ID estável do caso",
+      "pattern": "^(THR|MEM|DBG|LIV|LAT|SCA|ROB|PRE)-0(0[1-9]|[1-4][0-9]|50)$"
+    },
+    "run_id": {
+      "type": "string",
+      "description": "identificador único da execução",
+      "minLength": 1
+    },
+    "schema_version": {
+      "type": "string",
+      "description": "versão do esquema"
+    },
+    "case_sha256": {
+      "type": "string",
+      "description": "hash da definição do caso",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "started_utc": {
+      "type": "string",
+      "description": "início, ISO 8601 UTC"
+    },
+    "phase": {
+      "type": "string",
+      "description": "aquecimento ou medição",
+      "enum": [
+        "warmup",
+        "measured"
+      ]
+    },
+    "repetition": {
+      "type": "integer",
+      "description": "índice da repetição",
+      "minimum": 0
+    },
+    "order_index": {
+      "type": "integer",
+      "description": "posição na ordem aleatorizada",
+      "minimum": 0
+    },
+    "seed": {
+      "type": "integer",
+      "description": "semente"
+    },
+    "fixture_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "hash da entrada gerada"
+    },
+    "arguments": {
+      "type": "array",
+      "description": "linha de comando do runner",
+      "items": {
+        "type": "string"
+      }
+    },
+    "config_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "hash da configuração"
+    },
+    "sampling_interval_ms": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "intervalo do coletor; null se desligado"
+    },
+    "git_commit": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "commit do código medido"
+    },
+    "git_branch": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "branch"
+    },
+    "git_dirty_files": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "description": "saída de git status --porcelain",
+      "items": {
+        "type": "string"
+      }
+    },
+    "git_diff_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "hash do diff não commitado"
+    },
+    "framework_version": {
+      "type": "string",
+      "description": "versão do framework"
+    },
+    "framework_sha256": {
+      "type": "string",
+      "description": "hash do código do framework que executou",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nexus_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "versão do NEXUS"
+    },
+    "dependencies": {
+      "type": "object",
+      "description": "pacote → versão"
+    },
+    "python": {
+      "type": "string",
+      "description": "versão do Python"
+    },
+    "os": {
+      "type": "string",
+      "description": "sistema e kernel"
+    },
+    "cpu_model": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "modelo da CPU"
+    },
+    "cpu_count": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "CPUs lógicas"
+    },
+    "cpu_governor": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "governor de frequência"
+    },
+    "ram_bytes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "RAM total"
+    },
+    "ram_available_bytes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "RAM disponível no início"
+    },
+    "disk_free_bytes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "disco livre"
+    },
+    "load_average": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "description": "carga 1/5/15 min no início",
+      "items": {
+        "type": "number"
+      }
+    },
+    "network_interface": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "interface usada (casos ao vivo)"
+    },
+    "background_load_note": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "o que se sabe sobre outros processos"
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "result.json de uma execução",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "campaign_id",
+    "test_id",
+    "run_id",
+    "status",
+    "failure_class",
+    "reason",
+    "assertions",
+    "metrics",
+    "setup_seconds",
+    "finished_utc"
+  ],
+  "properties": {
+    "campaign_id": {
+      "type": "string",
+      "description": "identificador único da campanha",
+      "minLength": 1
+    },
+    "test_id": {
+      "type": "string",
+      "description": "ID estável do caso",
+      "pattern": "^(THR|MEM|DBG|LIV|LAT|SCA|ROB|PRE)-0(0[1-9]|[1-4][0-9]|50)$"
+    },
+    "run_id": {
+      "type": "string",
+      "description": "identificador único da execução",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "description": "desfecho",
+      "enum": [
+        "PASSED",
+        "FAILED",
+        "SKIPPED",
+        "ERROR",
+        "TIMEOUT",
+        "CANCELLED"
+      ]
+    },
+    "failure_class": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "classe da falha"
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "obrigatório quando o status não é PASSED"
+    },
+    "assertions": {
+      "type": "array",
+      "description": "resultado de cada critério",
+      "items": {
+        "type": "object"
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "description": "métricas escalares da execução"
+    },
+    "setup_seconds": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "preparação, fora da medida",
+      "minimum": 0
+    },
+    "finished_utc": {
+      "type": "string",
+      "description": "fim, ISO 8601 UTC"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "processed/dataset_manifest.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "campaign_id",
+    "generated_utc",
+    "analyzer_version",
+    "source_raw_path",
+    "n_runs_total",
+    "n_runs_valid",
+    "n_runs_invalid",
+    "validation_errors",
+    "outputs"
+  ],
+  "properties": {
+    "campaign_id": {
+      "type": "string",
+      "description": "identificador único da campanha",
+      "minLength": 1
+    },
+    "generated_utc": {
+      "type": "string",
+      "description": "quando o processamento rodou, ISO 8601 UTC"
+    },
+    "analyzer_version": {
+      "type": "string",
+      "description": "versão de experiments/analysis"
+    },
+    "source_raw_path": {
+      "type": "string",
+      "description": "caminho dos dados brutos de origem"
+    },
+    "n_runs_total": {
+      "type": "integer",
+      "description": "linhas result.json lidas",
+      "minimum": 0
+    },
+    "n_runs_valid": {
+      "type": "integer",
+      "description": "linhas que passaram na validação de esquema",
+      "minimum": 0
+    },
+    "n_runs_invalid": {
+      "type": "integer",
+      "description": "linhas rejeitadas, com motivo em validation_errors",
+      "minimum": 0
+    },
+    "validation_errors": {
+      "type": "array",
+      "description": "até 50 primeiros erros de validação",
+      "items": {
+        "type": "string"
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "description": "arquivos gerados nesta execução",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

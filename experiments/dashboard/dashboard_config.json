@@ -1,0 +1,9 @@
+{
+  "processed_root": "experiments/results/processed",
+  "default_section": "A. Visão geral",
+  "optional_dependencies": {
+    "streamlit": "interface interativa (experiments/dashboard/app.py)",
+    "plotly": "gráficos dentro do Streamlit"
+  },
+  "fallback": "experiments/dashboard/static_export.py gera um HTML estático sem nenhuma dependência opcional"
+}

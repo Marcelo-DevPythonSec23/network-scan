@@ -174,7 +174,9 @@ class DissectionEngine:
                     head, lambda item: isinstance(item, StreamDissector))
                 if isinstance(found, StreamDissector):
                     return found, "content"
-        found = self.registry.find(ports)
+        # só a porta do servidor identifica o serviço por convenção; a porta do
+        # cliente é efêmera e pode coincidir com uma porta conhecida por acaso.
+        found = self.registry.find((Binding("tcp.port", stream.server[1]),))
         if isinstance(found, StreamDissector) and any(side.end for side in conversation.sides):
             return found, "port"
         return None, "unknown"

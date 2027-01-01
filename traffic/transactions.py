@@ -82,7 +82,12 @@ class DnsTracker:
     def feed(self, fields: dict, source: Endpoint, target: Endpoint, transport: str,
              packet: int, timestamp: float) -> list[DnsTransaction]:
         """Processa uma mensagem e devolve as transações concluídas por ela."""
-        if "id" not in fields or {source[1], target[1]} & _MULTICAST_PORTS:
+        if "id" not in fields:
+            return []
+        # só a porta do servidor (quem responde) indica mDNS/LLMNR; a porta do
+        # cliente é efêmera e pode coincidir com 5353/5355 por acaso.
+        server_port = source[1] if fields["response"] else target[1]
+        if server_port in _MULTICAST_PORTS:
             return []
         question = fields["questions"][0] if fields["questions"] else {"name": "?", "type": "?"}
         name, kind, ident = question["name"], question["type"], fields["id"]

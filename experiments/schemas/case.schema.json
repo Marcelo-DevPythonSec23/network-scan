@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Definição de um caso experimental",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "category",
+    "description",
+    "objective",
+    "hypothesis",
+    "operation",
+    "input",
+    "controlled",
+    "independent",
+    "expected",
+    "acceptance",
+    "measurements",
+    "timeout_seconds",
+    "requires",
+    "failure_classes",
+    "reproducibility"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "ID estável",
+      "pattern": "^(THR|MEM|DBG|LIV|LAT|SCA|ROB|PRE)-0(0[1-9]|[1-4][0-9]|50)$"
+    },
+    "category": {
+      "type": "string",
+      "description": "grupo",
+      "enum": [
+        "THR",
+        "MEM",
+        "DBG",
+        "LIV",
+        "LAT",
+        "SCA",
+        "ROB",
+        "PRE"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "description": "o que o caso exercita",
+      "minLength": 5
+    },
+    "objective": {
+      "type": "string",
+      "description": "por que se mede",
+      "minLength": 5
+    },
+    "hypothesis": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "hipótese falseável, quando houver"
+    },
+    "operation": {
+      "type": "string",
+      "description": "operação do vocabulário"
+    },
+    "input": {
+      "type": "object",
+      "description": "gerador e parâmetros",
+      "required": [
+        "fixture",
+        "params"
+      ]
+    },
+    "controlled": {
+      "type": "object",
+      "description": "variáveis controladas"
+    },
+    "independent": {
+      "type": "object",
+      "description": "variáveis independentes"
+    },
+    "expected": {
+      "type": "string",
+      "description": "resultado esperado",
+      "minLength": 5
+    },
+    "acceptance": {
+      "type": "array",
+      "description": "triplas [métrica, operador, valor]",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3
+      }
+    },
+    "measurements": {
+      "type": "array",
+      "description": "métricas coletadas",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "timeout_seconds": {
+      "type": "integer",
+      "description": "limite por execução, s",
+      "minimum": 1
+    },
+    "requires": {
+      "type": "array",
+      "description": "capacidades exigidas; ausência gera SKIPPED",
+      "items": {
+        "type": "string"
+      }
+    },
+    "failure_classes": {
+      "type": "array",
+      "description": "classes de falha aplicáveis",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reproducibility": {
+      "type": "object",
+      "description": "semente e hash de entrada"
+    }
+  }
+}

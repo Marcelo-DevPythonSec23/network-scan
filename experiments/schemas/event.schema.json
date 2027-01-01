@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "uma linha de events.jsonl",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "t_monotonic_ns",
+    "level",
+    "kind",
+    "message"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "description": "identificador único da execução",
+      "minLength": 1
+    },
+    "t_monotonic_ns": {
+      "type": "integer",
+      "description": "relógio monotônico",
+      "minimum": 0
+    },
+    "level": {
+      "type": "string",
+      "description": "severidade",
+      "enum": [
+        "info",
+        "warning",
+        "error"
+      ]
+    },
+    "kind": {
+      "type": "string",
+      "description": "tipo do evento"
+    },
+    "message": {
+      "type": "string",
+      "description": "texto"
+    },
+    "data": {
+      "type": "object",
+      "description": "dados estruturados"
+    }
+  }
+}

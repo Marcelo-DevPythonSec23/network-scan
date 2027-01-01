@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "uma linha de samples.jsonl",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "t_monotonic_ns",
+    "metric",
+    "value",
+    "unit",
+    "source"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "description": "identificador único da execução",
+      "minLength": 1
+    },
+    "t_monotonic_ns": {
+      "type": "integer",
+      "description": "relógio monotônico",
+      "minimum": 0
+    },
+    "metric": {
+      "type": "string",
+      "description": "nome da métrica"
+    },
+    "value": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "valor; null se indisponível"
+    },
+    "unit": {
+      "type": "string",
+      "description": "unidade",
+      "enum": [
+        "s",
+        "bytes",
+        "count",
+        "percent",
+        "packets/s",
+        "records/s",
+        "bytes/s"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "description": "origem da medida, p.ex. /proc/self/status"
+    }
+  }
+}
