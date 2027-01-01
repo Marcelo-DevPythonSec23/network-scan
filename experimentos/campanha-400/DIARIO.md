@@ -169,6 +169,67 @@ Registro cronológico: decisões, problemas, desvios. Mais recente por último.
   com o TShark e o executor que rotula cada divergência por causa (NEXUS,
   TShark, convenção, gerador, inconclusiva).
 
+## 2027-01-01 — Fase 2, campanha D1 (geradores de base + perda pareada)
+
+`gerador_d1.py`: 8 regras-alvo (sessão positiva/negativa parametrizada por
+número, reaproveitando as sequências de `experiments/faults.py`) e 8
+perfis "normais" (que parecem anômalos mas não são), 40 sessões por base,
+perda pareada nos 5 níveis (mesmo sorteio, 1% ⊂ 5% ⊂ 10% ⊂ 20%).
+
+Dois bugs reais encontrados no meu próprio gerador ao testar contra o
+NEXUS (nenhum no NEXUS):
+
+### DESVIO-003: resposta DNS com IP de origem/destino trocados
+
+- **Sintoma:** o perfil "normal" `dns_repetido_legitimo` disparava
+  `dns.no_response` em 100% das sessões (deveria ser 0%, já que ele manda
+  2 consultas abaixo do limiar de repetição e uma resposta de verdade).
+- **Causa:** `udp(payload, sport, dport)` só recebe as PORTAS; os
+  endereços IP ficam no valor padrão da função (`src=CLIENT, dst=SERVER`,
+  ou seja, sempre "do cliente para o servidor"). Ao montar a resposta eu
+  só troquei as portas (`udp(resposta, 53, porta_cliente)`), esquecendo de
+  passar `src=SERVER, dst=CLIENT` — a resposta saía com o IP de origem do
+  cliente e destino do servidor, igual à consulta, então o rastreador de
+  transações DNS do NEXUS nunca casava consulta com resposta.
+- **Efeito mais grave:** as regras `dns.no_response` e `dns.servfail` (2
+  das 8 regras-alvo de D1) tinham exatamente o mesmo bug em
+  `_sessao_dns()` — ou seja, as bases dessas duas regras estavam
+  inválidas antes da correção, não só o perfil normal.
+- **Correção:** passar `src=CLIENT, dst=SERVER` na consulta e
+  `src=SERVER, dst=CLIENT` na resposta, explicitamente, nas três funções
+  afetadas (`_sessao_dns`, `_sessao_dns_repetida`).
+- **Verificação pós-correção:** `dns.no_response` e `dns.servfail` agora
+  batem exatamente 10/10 com a verdade nas bases de anomalia; o perfil
+  `dns_repetido_legitimo` não dispara mais nenhuma das 8 regras.
+
+### DESVIO-004: "reordenação leve" criava uma lacuna de sequência, não uma reordenação
+
+- **Sintoma:** o perfil "normal" `reordenacao_leve` disparava
+  `tcp.retransmission` (uma das 8 regras-alvo) em 36 de 40 sessões —
+  deveria ser 0, já que reordenação de rede sem perda não deveria parecer
+  retransmissão.
+- **Causa:** o código somava um deslocamento arbitrário ao número de
+  sequência (`seq=talk.seq["c"] + 3`) para simular troca de ordem,
+  deixando de reaproveitar o contador automático da classe
+  `Conversation`. Isso criava uma lacuna de bytes nunca preenchida (o
+  NEXUS via isso como dado reenviado cobrindo posições já vistas, não
+  como reordenação).
+- **Correção:** construir os três segmentos com o contador automático
+  (sequência correta e contígua, sem lacuna) e só trocar o **instante**
+  de chegada dos dois últimos segmentos (via `dataclasses.replace`, já
+  que `PcapPacket` é imutável), nunca o byte nem o número de sequência —
+  reordenação de rede de verdade não inventa nem omite dado.
+- **Verificação pós-correção:** o perfil passa a disparar só
+  `tcp.out_of_order` (fora da lista de 8 regras avaliadas) e
+  `app.port_mismatch` (idem); `tcp.retransmission` não aparece mais.
+
+Depois das duas correções, reconferi as 8 bases de anomalia (cada uma
+bate exatamente 10/10 com a verdade, incluindo os efeitos colaterais já
+previstos no protocolo: SYN repetido e sobreposição também contam como
+retransmissão) e os 8 perfis normais (zero falsos positivos nas 8 regras
+avaliadas, em todos).
+
+
 
 
 
