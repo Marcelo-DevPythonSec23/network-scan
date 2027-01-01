@@ -48,3 +48,27 @@ Registro cronológico: decisões, problemas, desvios. Mais recente por último.
   `00_protocolo/plano_execucao.csv` com as 1.600 linhas, determinístico
   (hash SHA-256 idêntico em duas execuções), 400 por campanha, ordem de
   execução sorteada dentro de cada campanha com semente própria.
+
+## 2027-01-01 — Fase 2 (em andamento)
+
+- `ferramentas/comum.py`, `amostrador_rss.py` (amostragem externa via
+  `/proc/PID/statm`, já que `max_rss_kib` do NEXUS nunca diminui),
+  `gerador_m1.py` (reaproveita `_connection`/`_interleave` de
+  `benchmarks/traffic_benchmark.py`, parametrizado por tamanho) e
+  `executor_m1.py` escritos e testados com 5 execuções reais (não piloto
+  oficial, só fumaça): tempos de 1,3 s a 26,4 s por teste, RSS de pico
+  coerente com o tamanho (ex.: ~832 MB para 200 mil pacotes em `um_fluxo`
+  com `traffic debug`, que carrega tudo). Tabela e saídas apagadas depois
+  (eram só teste de fumaça, não dado da campanha).
+- **Validação de infraestrutura para M2/V**: testado envio real via par
+  veth dentro de `unshare -Urn` (sem sudo). Primeiro teste, sem dreno
+  concorrente do lado receptor, mostrou perda artificial grande (60 mil
+  enviados a 20 mil pps, só 8.739 recebidos) — mas era **efeito do método
+  de teste** (buffer do socket de recepção estourando por falta de leitura
+  durante o envio), não do veth em si. Com dreno em thread separada
+  (exatamente como o `traffic monitor` real opera, com captura em thread
+  própria), os 60.009 quadros chegaram corretamente a 20.000 pps sem perda.
+  Confirma que o par veth é confiável para M2/V nas taxas do protocolo
+  (até 40.000 pps), desde que o executor real também drene continuamente
+  — o que o próprio NEXUS já faz.
+

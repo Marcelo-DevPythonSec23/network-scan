@@ -1,0 +1,73 @@
+"""Utilidades compartilhadas pelos geradores e pelo executor da campanha-400."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import struct
+import subprocess
+import time
+from pathlib import Path
+
+
+def escrever_pcap(caminho: Path, frames: list[bytes], *, linktype: int = 1) -> dict:
+    """Grava pcap clássico (não pcapng) e devolve {"packets", "bytes", "sha256"}."""
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    total_bytes = 0
+    with open(caminho, "wb") as arquivo:
+        arquivo.write(struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 262144, linktype))
+        for indice, quadro in enumerate(frames):
+            arquivo.write(struct.pack("<IIII", 1_700_000_000 + indice // 100_000,
+                                      indice % 100_000 * 10, len(quadro), len(quadro)))
+            arquivo.write(quadro)
+            total_bytes += len(quadro)
+    digest = hashlib.sha256(caminho.read_bytes()).hexdigest()
+    return {"packets": len(frames), "bytes": total_bytes, "sha256": digest}
+
+
+def sha256_arquivo(caminho: Path) -> str:
+    with open(caminho, "rb") as arquivo:
+        return hashlib.sha256(arquivo.read()).hexdigest()
+
+
+def sha256_texto(texto: str) -> str:
+    return hashlib.sha256(texto.encode("utf-8")).hexdigest()
+
+
+def rodar(comando: list[str], *, entrada: bytes | None = None, tempo_limite: float | None = None,
+         verificar: bool = False) -> subprocess.CompletedProcess:
+    return subprocess.run(comando, input=entrada, capture_output=True, timeout=tempo_limite,
+                          check=verificar)
+
+
+def gravar_json(caminho: Path, valor: object) -> None:
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    caminho.write_text(json.dumps(valor, ensure_ascii=False, indent=1, sort_keys=True),
+                       encoding="utf-8")
+
+
+def agora_utc_iso() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime()) + "Z"
+
+
+def carga_maquina() -> str:
+    try:
+        import os
+        return ",".join(f"{v:.2f}" for v in os.getloadavg())
+    except OSError:
+        return ""
+
+
+def temperatura_cpu() -> str:
+    for zona in sorted(Path("/sys/class/thermal").glob("thermal_zone*")):
+        try:
+            milicelsius = int((zona / "temp").read_text().strip())
+            return f"{milicelsius / 1000:.1f}"
+        except (OSError, ValueError):
+            continue
+    return ""
+
+
+def commit_nexus() -> str:
+    resultado = rodar(["git", "rev-parse", "HEAD"])
+    return resultado.stdout.decode().strip() if resultado.returncode == 0 else ""

@@ -1,19 +1,34 @@
 # Estado da campanha
 
-**Última atualização:** 2027-01-01, Fase 1 concluída.
+**Última atualização:** 2027-01-01, Fase 2 em andamento (M1 pronto, M2/V em construção).
 
 ## Onde parou
 
-Fase 1 (protocolo) concluída: `PROTOCOLO.md` e `00_protocolo/plano_execucao.csv`
-(1.600 linhas, 400 por campanha) escritos e prestes a ser commitados.
+- Fase 0 e Fase 1: concluídas e commitadas (`c866e17`).
+- Fase 2, M1: `ferramentas/{comum,amostrador_rss,gerador_m1,executor_m1}.py`
+  escritos e testados (execução real de fumaça, não o piloto oficial).
+  Faltam: rodar o piloto oficial de M1 (12 dos 240 testes, 5%).
+- Fase 2, M2/V: infraestrutura de rede validada (par veth dentro de
+  `unshare -Urn`, sem sudo, com dreno concorrente — ver DIARIO.md). Os
+  executores de M2 e V em si ainda não foram escritos.
+- Fase 2, C e D: nada escrito ainda além do levantamento de ferramentas
+  reaproveitáveis (ver PROTOCOLO.md e o registro do agente de exploração).
 
 ## Próximo passo
 
-Fase 2: construir geradores, executor e análise em `ferramentas/`. Testar
-geradores contra o TShark (não contra o NEXUS). Testar se a análise
-detecta erro injetado de propósito. Rodar piloto de 5% de cada campanha em
-`01_dados_brutos/extras/`. Depois, tag local `protocolo-congelado` e
-apresentar ao autor o resumo do protocolo + tempo estimado antes da Fase 3.
+1. Escrever o gerador/executor de M2 (captura ao vivo, par veth, emissor
+   em processo e núcleo separados via `taskset`).
+2. Escrever o gerador/executor de V (mesma infraestrutura de M2, métricas
+   de vazão e latência em vez de memória).
+3. Escrever os geradores de C (reaproveitando
+   `tests/tools/generate_tcp_captures.py` e `generate_app_captures.py`,
+   parametrizados por semente) e o comparador com o TShark.
+4. Escrever os geradores de D1 (tráfego com anomalia/normal + perda
+   simulada pós-captura) e D2 (serviços SSH/TLS falsos em namespace).
+5. Rodar 5% de cada campanha como piloto em `01_dados_brutos/extras/`,
+   testar a análise contra um erro injetado de propósito, congelar o
+   protocolo (tag local `protocolo-congelado`) e só então apresentar ao
+   autor o resumo + tempo estimado, antes da Fase 3.
 
 ## Decisões já tomadas (não reabrir sem registrar em DIARIO.md)
 
