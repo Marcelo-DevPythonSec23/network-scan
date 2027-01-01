@@ -277,6 +277,55 @@ Dois bugs no meu próprio executor, corrigidos:
 - **Correção:** guardar a referência da thread e dar `join(timeout=2)`
   nela logo depois de `parar.set()`, antes de prosseguir.
 
+## 2027-01-01 — Fase 2, executor de D1
+
+`executor_d1.py`: para cada uma das 64 bases, gera os 5 níveis de perda
+(`gerador_d1.gerar()`, usando a semente da linha `perda_pct=0` do plano
+como semente canônica da base — as 5 linhas de perda da mesma base
+compartilham a mesma semente, **não** a que `plano_execucao.csv` tem na
+coluna `semente` de cada linha individualmente, que varia por
+`id_teste`; isso é intencional, não um bug — ver nota abaixo), roda
+`traffic debug` em cada arquivo, mapeia cada achado de volta à sessão de
+origem (porta do cliente nas regras TCP/HTTP via o campo `flow`; `txid`
+nas regras DNS) e classifica VP/FP/FN/VN por par (sessão, regra).
+
+**Nota de design (registrar, não é desvio):** cada base tem 5 linhas no
+plano (uma por nível de perda), cada uma com sua PRÓPRIA semente (coluna
+`semente` de `plano_execucao.csv`, derivada do `id_teste`). Mas as 5
+capturas de uma base têm de vir da MESMA sessão sintética de 40
+conversas (só tirando quadros, nunca eram regenerado do zero) — senão o
+pareamento da seção 5.4 do protocolo não faz sentido. Por isso o
+executor usa só a semente da linha `perda_pct=0` como semente canônica
+de toda a base, e ignora as sementes das outras 4 linhas daquela mesma
+base. As 4 sementes "ignoradas" continuam gravadas em
+`plano_execucao.csv` (não foi alterado) — só não são usadas para gerar
+uma base nova cada uma.
+
+**Testado com as 40 primeiras bases (32 de anomalia + 8 normais,
+`keep_alive` e `meio_fechamento_legitimo`), 200 linhas de D1.csv:**
+
+- **Todas as 32 bases de anomalia, a 0% de perda: vp=10, fp=0, fn=0,
+  vn=30 — perfeito, sem exceção.**
+- **As 8 bases normais testadas, a 0% de perda: fp=0 em todas.**
+- **Achado real e coerente, ao subir o nível de perda em
+  `tcp.connection_refused`:** a revocação cai (esperado — menos
+  evidência, mais falso negativo) **e também aparecem falsos positivos**
+  (ex.: base 1, perda 20%: vp=5, fp=3, fn=5; base 2, perda 20%: vp=7,
+  fp=4, fn=3). Isso bate com a pista já registrada no CLAUDE.md original
+  (seção 2: "perda na captura cria alarmes falsos"), agora confirmada
+  com dado real, sistematicamente, para uma regra que a pista original
+  nem citava (a pista citava `tcp.no_syn_ack`, `http.no_response` e
+  `dns.no_response` — `tcp.connection_refused` é um achado novo desta
+  sessão, não estava na lista original).
+- Estes resultados de 40 bases **foram mantidos** (não apagados como os
+  testes de fumaça de outras campanhas) porque usam o plano oficial sem
+  nenhuma alteração de protocolo — não há motivo para descartar e
+  regerar, a não ser que o protocolo mude antes do congelamento. Faltam
+  as outras 24 bases (6 perfis normais restantes: `cliente_lento`,
+  `rajada`, `reordenacao_leve`, `handshake_lento`,
+  `dns_repetido_legitimo`, `conexao_curta`) para fechar D1 por completo.
+
+
 
 
 

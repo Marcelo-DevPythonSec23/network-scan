@@ -1,6 +1,9 @@
 # Regra do protocolo: não versionar PCAPs grandes, só semente+comando+SHA-256
 # (ver PROTOCOLO.md e CLAUDE.md seção "Git"). As saídas do NEXUS (.json.gz,
 # stderr, tabelas CSV) SÃO versionadas — são o dado bruto em si.
-**/entradas/*.pcap
-**/entradas/*.pcapng
-**/entradas/*.bin
+# "entradas*" cobre entradas/, entradas_d1/, entradas_m2/ etc. — qualquer
+# pasta de capturas de entrada geradas por um gerador desta campanha.
+**/entradas*/*.pcap
+**/entradas*/*.pcapng
+**/entradas*/*.bin
+**/entradas*/*.json

@@ -21,9 +21,10 @@ deu.
 - **Branch:** `experimentos/campanha-400`, criada a partir do commit
   `ecb8f97b3fc8062458c927f278e4499a2f289880` (= VERSAO desta campanha;
   ver seção 2 sobre por que não é `a563fb0`).
-- **Último commit no momento deste relatório:**
-  `0eb3d6bf38bf07fa98e65381933e9eba052a4c7a`.
-- **Histórico completo da campanha** (mais antigo primeiro):
+- **Histórico completo da campanha** (mais antigo primeiro; ver
+  `git log --oneline experimentos/campanha-400` para o hash mais recente
+  exato a qualquer momento — esta lista é atualizada a cada execução
+  relevante, mas o comando git é sempre a fonte de verdade):
   1. `c866e17` — Fase 0 e Fase 1: ambiente, PROTOCOLO.md, plano_execucao.csv
   2. `744610b` — ferramentas de M1 + validação de infraestrutura veth
   3. `9ca0d7c` — ferramentas de M2 completas; corrige bug de flush do executor
@@ -34,6 +35,10 @@ deu.
   8. `750ae9c` — gerador de D1 (64 bases + perda pareada), 2 bugs corrigidos
   9. `5e7be48` — executor de D2 (SSH/TLS reais), 1 limitação + 2 bugs
   10. `0eb3d6b` — atualização de ESTADO.md
+  11. `c614a16` — este relatório de continuidade (primeira versão)
+  12. *(após este commit)* — executor de D1 + 40/64 bases rodadas +
+     correção do `.gitignore` (`entradas_d1` não estava coberto) + este
+     relatório atualizado
 - **Working tree:** limpo, exceto `CLAUDE.md` com uma reformatação de
   markdown (headers `#` e tabelas `|` em vez de texto corrido) que **não
   muda o conteúdo semântico** — parece ter sido feita por uma ferramenta
@@ -129,7 +134,7 @@ como manda a seção 11 do protocolo, é este commit, não `a563fb0`.
 | C01-C03 (TCP IPv4/IPv6) | `gerador_c_tcp.py` ✅ | **não escrito** | Geradores sim; comparação com TShark só manual/pontual | Comparador + executor |
 | C04-C06 (DNS/HTTP/TLS) | `gerador_c_app.py` ✅ | **não escrito** | Geradores sim | Comparador + executor |
 | C07-C10 (estrutural) | `gerador_c_estrutural.py` ✅ | **não escrito** | Geradores sim | Comparador + executor |
-| D1 (falsos positivos/negativos, tráfego) | `gerador_d1.py` ✅ | **não escrito** | Geradores sim, exaustivamente (ver seção 5.3/5.4) | Executor (roda os 5 níveis de perda, classifica VP/FP/FN/VN) |
+| D1 (falsos positivos/negativos, tráfego) | `gerador_d1.py` ✅ | `executor_d1.py` ✅ | **Sim — 40 das 64 bases (200 das 320 linhas) já rodadas contra o NEXUS real, dados mantidos** | 24 bases restantes (6 perfis normais) |
 | D2 (falsos positivos/negativos, serviços) | não precisa (não gera captura) | `executor_d2.py` ✅ | **Sim, já rodou de verdade contra serviço real** | Rodar os 80 casos completos (só rodei uma amostra) |
 
 **Nada disto é "rodado oficialmente"** — tudo que diz "testado com dado
@@ -284,6 +289,45 @@ número estranho.
   reproduzir o sintoma, mudar uma coisa de cada vez, e ver o sintoma
   sumir. Não fiquei na primeira explicação plausível.
 
+### 5.5 Executor de D1: achado real de falso positivo em `tcp.connection_refused` sob perda
+
+- **O que fiz:** escrevi `executor_d1.py`, que roda o NEXUS (`traffic
+  debug`) nos 5 níveis de perda de cada base de D1 e mapeia cada achado
+  de volta à sessão de origem — por porta de cliente (campo `flow`,
+  regex `tcp:IP:PORTA->IP:PORTA`) nas regras TCP/HTTP, por `txid` nas
+  regras DNS (confirmei a estrutura exata do JSON de achado do NEXUS
+  antes de escrever o mapeamento, não assumi).
+- **Decisão de design que registrei explicitamente (não é bug):** as 5
+  linhas do plano para uma mesma base (uma por nível de perda) têm, cada
+  uma, sua própria semente individual em `plano_execucao.csv` (porque a
+  semente de cada linha é derivada do `id_teste`, que é único por linha).
+  Mas as 5 capturas de uma base **têm** que vir da mesma sessão sintética
+  de 40 conversas — senão o pareamento da seção 5.4 do protocolo (o
+  mesmo pacote que some a 1% também some a 5/10/20%) não faz sentido.
+  Resolvi isso usando só a semente da linha `perda_pct=0` como semente
+  canônica de toda a base, e as outras 4 sementes daquela base ficam
+  registradas no CSV mas não são usadas para gerar nada. Isto está
+  escrito no DIARIO.md para não ser confundido depois com "a campanha
+  ignora sementes do plano por engano".
+- **Validação exaustiva (não amostral) nas 40 bases já rodadas:** as 32
+  bases de anomalia deram **exatamente** vp=10, fp=0, fn=0, vn=30 a 0%
+  de perda, em todas, sem exceção. As 8 bases normais testadas deram
+  fp=0 a 0% de perda, em todas.
+- **Achado real, não estava no CLAUDE.md original:** subindo o nível de
+  perda em `tcp.connection_refused`, a revocação cai (esperado) **e
+  também aparecem falsos positivos** (ex.: base 1 a 20% de perda: vp=5,
+  fp=3, fn=5; base 2 a 20%: vp=7, fp=4, fn=3). O CLAUDE.md original
+  (seção 2) já citava esse padrão geral ("perda cria alarme falso") mas
+  só para `tcp.no_syn_ack`, `http.no_response` e `dns.no_response` — eu
+  encontrei o mesmo padrão numa quarta regra que não estava na lista.
+  **Isto é observação direta (uma tabela de números), não inferência
+  sobre a causa** — eu não investiguei ainda *por que* a perda causa
+  falso positivo especificamente nesta regra (seria preciso olhar os
+  pacotes exatos removidos em cada caso). Registrar como observação na
+  Fase 7 e, se houver tempo, investigar a causa antes do relatório final
+  — mas não escrever "a perda causa falso positivo em
+  connection_refused" como afirmação causal definitiva sem esse passo.
+
 ---
 
 ## 6. Mapeamento direto aos riscos que o autor pediu para reduzir
@@ -390,21 +434,25 @@ número estranho.
 
 ## 7. O que falta (em ordem recomendada)
 
-1. **Executor de D1** — aplica `gerador_d1.py` nos 5 níveis de perda de
-   cada uma das 64 bases, roda o NEXUS, classifica VP/FP/FN/VN por par
-   (sessão, regra), grava `D1.csv`. O gerador já está pronto e
-   exaustivamente validado (seção 5.4) — isto é "só" encanamento.
+1. ~~Executor de D1~~ — **feito** (`executor_d1.py`). Falta só rodar as
+   24 bases restantes: `python3 executor_d1.py --continuar` sem
+   `--limite-bases`.
 2. **Comparador C × TShark + executor de C** — os 10 geradores já
    produzem captura válida (testados contra NEXUS sem crash, contra
    TShark pontualmente); falta o script que roda os dois, compara campo
    a campo pelo mapa da seção 4 do PROTOCOLO.md, e classifica cada
    divergência por causa.
 3. **Rodar D2 oficialmente** (os 80 casos completos — só rodei amostras
-   pontuais de validação).
+   pontuais de validação: os 20 SSH-antiga completos, parte dos
+   SSH-atual, e um par de TLS).
 4. **Módulo de análise** (Fase 5 adiantada o suficiente para testar
    contra erro injetado, seção 9 Fase 2 do CLAUDE.md): bootstrap
    agrupado, IC de Wilson, correção de Holm, segundo cálculo independente.
-5. **Piloto de 5% de cada campanha** em `01_dados_brutos/extras/`.
+5. **Piloto de 5% de cada campanha** em `01_dados_brutos/extras/` — note
+   que M1/M2/V ainda não tiveram piloto FORMAL, só validação pontual; D1
+   já tem 40/64 bases reais, bem acima de 5%, mas isso não substitui o
+   piloto formal descrito no protocolo (são propósitos diferentes: piloto
+   é para calibrar tempo e destravar o congelamento, não é a coleta).
 6. **Congelar o protocolo** (tag local `protocolo-congelado`).
 7. **Checkpoint obrigatório** com o autor (resumo do protocolo + tempo
    estimado pelo piloto) — só depois disso começa a Fase 3 de verdade.
