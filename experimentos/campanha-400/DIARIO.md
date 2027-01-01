@@ -229,6 +229,55 @@ previstos no protocolo: SYN repetido e sobreposição também contam como
 retransmissão) e os 8 perfis normais (zero falsos positivos nas 8 regras
 avaliadas, em todos).
 
+## 2027-01-01 — Fase 2, campanha D2 (serviços SSH/TLS falsos)
+
+`executor_d2.py`: 40 banners SSH (20 versões 4-7, 20 versões 8+, com
+variações reais de sufixo) e 40 servidores TLS (20 em TLS 1.0/1.1, 20 em
+TLS 1.2/1.3), avaliados com o `vuln` real do NEXUS contra serviço de
+verdade — nenhuma resposta simulada.
+
+**Resultado real já confirmado empiricamente** (20 de 20 casos SSH-antiga
+testados): `detectado=False` em 100% dos casos, tanto nos 20 positivos
+(deveriam disparar) quanto nos 20 negativos (corretamente não disparam,
+mas por um motivo errado — a regra nunca dispara para ninguém). Revocação
+= 0% para `check_outdated_ssh`/`check_old_ssh_version`. Confirma
+empiricamente, com serviço real, o que a leitura de código da Fase 0 já
+indicava (`fingerprint/service.py` vs `vuln/checks.py` e
+`assessment/security.py`).
+
+**LIM-001** (`04_bugs_e_limitacoes/limitacoes/LIM-001.md`): o OpenSSL
+desta máquina não negocia TLS 1.0/1.1, nem como cliente nem como
+servidor (`NO_PROTOCOLS_AVAILABLE`), mesmo fora do NEXUS. Os 20 casos
+`D2-tls-obsoleta-*` ficam `status=falha_ambiente`, sem simular resposta.
+
+Dois bugs no meu próprio executor, corrigidos:
+
+### DESVIO-005: erro de versão TLS só aparecia dentro da thread do servidor, não era detectado
+
+- **Sintoma:** `servidor_tls()` não levantava exceção nenhuma mesmo
+  quando a versão TLS era impossível de negociar — o `try/except` em
+  volta da chamada nunca disparava, e o teste era gravado como `status=ok`
+  com zero conexões de verdade por trás.
+- **Causa:** o erro de `wrap_socket()` só acontece dentro do laço de
+  `accept()`, que roda em uma thread de fundo — por construção, uma
+  exceção lá não se propaga para quem chamou `servidor_tls()`.
+- **Correção:** adicionado um autoteste síncrono — logo depois de subir o
+  servidor, o próprio `servidor_tls()` faz um handshake de cliente contra
+  ele mesmo, com a mesma versão fixada, e deixa a exceção se propagar se
+  falhar. Isso foi o que revelou o LIM-001 de forma confiável.
+
+### DESVIO-006: porta não liberada a tempo entre testes sequenciais
+
+- **Sintoma:** `OSError: [Errno 98] Address already in use` ao iniciar o
+  servidor de banner SSH do teste seguinte.
+- **Causa:** o executor não esperava (`join`) a thread do servidor do
+  teste anterior terminar antes de seguir para o próximo — a thread
+  continuava de pé por até 0.5s depois de `parar.set()` (o tempo do
+  `socket.settimeout` no laço de `accept`).
+- **Correção:** guardar a referência da thread e dar `join(timeout=2)`
+  nela logo depois de `parar.set()`, antes de prosseguir.
+
+
 
 
 
