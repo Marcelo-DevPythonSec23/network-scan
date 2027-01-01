@@ -694,3 +694,42 @@ campanha).
   crescimento sem limite (não apenas alto, mas continuamente crescente
   além de qualquer timeout ou tamanho razoável), isso reabre a
   discussão sobre se é limitação ou bug.
+
+## 2027-01-01 — Teste da análise contra erro injetado (CLAUDE.md Fase 2)
+
+Exigência explícita do protocolo: "Teste também se a análise detecta
+erro: injete um resultado errado de propósito e veja se ela acusa."
+Isto é diferente de já ter testado `estatistica.py` isoladamente (feito
+antes, com injeção de erro na mediana/proporção) — aqui o teste é nos
+próprios scripts `analisar_*.py`, sobre dado de campanha de verdade.
+
+- **Procedimento:** copiei `D1.csv` para fora do repositório (não
+  editei o arquivo oficial), somei +5 ao `vp` da primeira linha com
+  `tipo=anomalia` (`D-001`, de 10 para 15 — mas a coluna também tem
+  `fn`/`fp`/`vn` inalteradas, então o total deixa de bater com as 40
+  sessões da base), e rodei `construir_matriz` +
+  `conferir_segundo_calculo` de `analisar_d1.py` contra essa versão
+  corrompida, mantendo `D1_pares_sessao_regra.csv` (a fonte
+  independente) intocado.
+- **Resultado: o teste PASSOU.** `conferir_segundo_calculo` acusou a
+  divergência: `('tcp.connection_refused', 0) [vp]: D1.csv (só
+  anomalia) tem 45, recalculado (anomalia+normal) tem 40 — deveria ser
+  >=`. O recálculo independente (direto de
+  `D1_pares_sessao_regra.csv`, sem reaproveitar a lógica do executor)
+  discordou do valor corrompido e isso foi sinalizado, exatamente como
+  deveria.
+- Nenhum arquivo oficial foi alterado neste teste — tudo rodou em
+  `/tmp`, apagado depois.
+
+## 2027-01-01 — Protocolo congelado (fim da Fase 2)
+
+Tag local `protocolo-congelado` criada. Nenhum ajuste de protocolo foi
+necessário depois do piloto de M1/M2/V — os executores já estavam
+corretos. Checkpoint apresentado ao autor (resumo das hipóteses,
+achados, tempo estimado). A partir daqui, qualquer mudança de
+hipótese/métrica/critério exigiria um desvio formal registrado na
+seção 6 do PROTOCOLO.md, não uma edição silenciosa.
+
+Início da Fase 3: coleta oficial de M1 (240), M2 (160) e V (400) — as
+únicas campanhas que faltam (D1, D2 e C já estão 100% completas e
+oficiais).

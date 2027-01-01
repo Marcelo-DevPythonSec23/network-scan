@@ -1,10 +1,8 @@
 # Estado da campanha
 
-**Última atualização:** 2027-01-01, Fase 2 quase completa (M e V têm
-ferramentas prontas mas sem piloto formal; C, D1 e D2 completos e com
-análise estatística já escrita para essas três; falta o módulo de
-análise de M/V, o piloto formal, o teste de erro injetado e o
-congelamento do protocolo).
+**Última atualização:** 2027-01-01, **Fase 2 concluída e protocolo
+congelado** (tag local `protocolo-congelado`). Checkpoint apresentado
+ao autor. Fase 3 (coleta oficial de M e V) em andamento.
 
 **Leia primeiro, se for uma sessão nova:**
 `/home/marcelo/projetos/scan/RELATORIO_CAMPANHA_400_CONTINUIDADE.md`
@@ -60,16 +58,18 @@ trás de cada achado, não só o resumo abaixo.
 
 ## Próximo passo
 
-1. Escrever `analisar_m.py`/`analisar_v.py`, usando o piloto em `extras/`
-   como dado de teste (agora existe dado real de M e V para isso, não
-   precisa mais ficar vazio).
-2. Testar os scripts de análise (`analisar_d1.py` etc.) contra um erro
-   injetado de propósito — diferente de já ter testado a biblioteca
-   `estatistica.py` isoladamente.
-3. Congelar o protocolo (tag local `protocolo-congelado`).
-4. Checkpoint obrigatório com o autor (resumo + tempo estimado pelo
-   piloto) — só depois disso começa a Fase 3 de coleta oficial dos 1.600
-   testes.
+**Fase 3 — coleta oficial de M e V** (D1/D2/C já completos):
+1. `python3 ferramentas/executor_m1.py --continuar` (240 testes, ≈56 min).
+2. `unshare -Urn python3 ferramentas/executor_m2.py --continuar`
+   (160 testes, ≈3h06) — NUNCA em paralelo com M1 nem com V.
+3. `unshare -Urn python3 ferramentas/executor_v.py --continuar`
+   (400 testes, ≈2h48) — sozinho, máquina ociosa.
+4. Os 3 testes prolongados de 30 min em `extras/` (ainda não rodados) —
+   importantes para entender se o achado de H3 (seção acima) satura ou
+   cresce sem limite.
+5. Depois: Fase 4 (fechar dados brutos, SHA256SUMS, somente leitura),
+   Fase 5 (análise final + dashboard), Fase 6 (releitura completa),
+   Fase 7 (relatório), Fase 8 (verificação final).
 
 ## Piloto formal de 5% (M e V) — concluído
 
