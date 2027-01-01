@@ -1,6 +1,6 @@
 # Estado da campanha
 
-**Última atualização:** 2027-01-01, Fase 2 em andamento (M completo e testado).
+**Última atualização:** 2027-01-01, Fase 2 em andamento (M, V e geradores de C completos e testados).
 
 ## Onde parou
 
@@ -14,25 +14,36 @@
   faltava `flush()` no arquivo principal após cada linha — uma interrupção
   podia perder dados "gravados". Corrigido nos dois executores.
   Falta: rodar o piloto oficial de M (5% = 12 de M1 + 8 de M2, 20 no total).
-- Fase 2, V: ainda não escrita, mas reaproveita toda a infraestrutura de
-  M2 (veth, `emissor_live.py`, `rede_isolada.py`) — deve ser rápida.
-- Fase 2, C e D: nada escrito ainda além do levantamento de ferramentas
-  reaproveitáveis (ver PROTOCOLO.md e o registro do agente de exploração).
+- Fase 2, V: completo e testado (`executor_v.py`), reaproveitando a
+  infraestrutura de M2.
+- Fase 2, C: os 10 geradores prontos e testados
+  (`gerador_c_tcp.py` para C01-C03, `gerador_c_app.py` para C04-C06,
+  `gerador_c_estrutural.py` para C07-C10). Falta o comparador campo a
+  campo com o TShark e o executor de C (que roda NEXUS + TShark na mesma
+  captura, classifica cada divergência por causa, grava C.csv).
+- Fase 2, D: nada escrito ainda.
 
 ## Próximo passo
 
-1. Escrever o executor de V (reaproveita a infra de M2; métricas de
-   vazão/latência em vez de memória; perfis `udp`/`tcp_http` em vez dos 4
-   cenários de M).
-2. Escrever os geradores de C (reaproveitando
-   `tests/tools/generate_tcp_captures.py` e `generate_app_captures.py`,
-   parametrizados por semente) e o comparador com o TShark.
-3. Escrever os geradores de D1 (tráfego com anomalia/normal + perda
-   simulada pós-captura) e D2 (serviços SSH/TLS falsos em namespace).
+1. Escrever o comparador C × TShark (campo a campo, mapa da seção 4 do
+   PROTOCOLO.md) e o executor de C.
+2. Escrever os geradores de D1 (tráfego com anomalia/normal + perda
+   simulada pós-captura) e D2 (serviços SSH/TLS falsos em namespace) e
+   seus executores.
+3. Escrever a análise (Fase 5): bootstrap agrupado, IC de Wilson,
+   correção de Holm, segundo cálculo independente das métricas principais.
 4. Rodar 5% de cada campanha como piloto em `01_dados_brutos/extras/`,
    testar a análise contra um erro injetado de propósito, congelar o
    protocolo (tag local `protocolo-congelado`) e só então apresentar ao
    autor o resumo + tempo estimado, antes da Fase 3.
+
+## Escopo restante (avaliação honesta)
+
+D1/D2 (fault injection determinística por regra de diagnóstico + serviços
+SSH/TLS falsos), a análise estatística completa e o dashboard em HTML
+único são as partes mais trabalhosas que ainda faltam. Cada uma precisa
+ser escrita E testada contra dado real antes de confiar nela — os dois
+desvios já encontrados (M2 e C) mostram que isso não é opcional.
 
 ## Lição da investigação de M2 (ver DESVIO-001 em DIARIO.md)
 
