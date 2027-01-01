@@ -36,9 +36,10 @@ deu.
   9. `5e7be48` — executor de D2 (SSH/TLS reais), 1 limitação + 2 bugs
   10. `0eb3d6b` — atualização de ESTADO.md
   11. `c614a16` — este relatório de continuidade (primeira versão)
-  12. *(após este commit)* — executor de D1 + 40/64 bases rodadas +
-     correção do `.gitignore` (`entradas_d1` não estava coberto) + este
-     relatório atualizado
+  12. `58ec5dd` — executor de D1 + 40/64 bases rodadas + correção do
+      `.gitignore` (`entradas_d1` não estava coberto)
+  13. *(após este commit)* — **D1 completo, 320/320 linhas** (as 24
+      bases restantes rodaram limpo, ~50s) + este relatório atualizado
 - **Working tree:** limpo, exceto `CLAUDE.md` com uma reformatação de
   markdown (headers `#` e tabelas `|` em vez de texto corrido) que **não
   muda o conteúdo semântico** — parece ter sido feita por uma ferramenta
@@ -134,7 +135,7 @@ como manda a seção 11 do protocolo, é este commit, não `a563fb0`.
 | C01-C03 (TCP IPv4/IPv6) | `gerador_c_tcp.py` ✅ | **não escrito** | Geradores sim; comparação com TShark só manual/pontual | Comparador + executor |
 | C04-C06 (DNS/HTTP/TLS) | `gerador_c_app.py` ✅ | **não escrito** | Geradores sim | Comparador + executor |
 | C07-C10 (estrutural) | `gerador_c_estrutural.py` ✅ | **não escrito** | Geradores sim | Comparador + executor |
-| D1 (falsos positivos/negativos, tráfego) | `gerador_d1.py` ✅ | `executor_d1.py` ✅ | **Sim — 40 das 64 bases (200 das 320 linhas) já rodadas contra o NEXUS real, dados mantidos** | 24 bases restantes (6 perfis normais) |
+| D1 (falsos positivos/negativos, tráfego) | `gerador_d1.py` ✅ | `executor_d1.py` ✅ | **Sim — COMPLETO, 320/320 linhas, todas as 64 bases rodadas contra o NEXUS real** | Nada — D1 está pronto para a análise |
 | D2 (falsos positivos/negativos, serviços) | não precisa (não gera captura) | `executor_d2.py` ✅ | **Sim, já rodou de verdade contra serviço real** | Rodar os 80 casos completos (só rodei uma amostra) |
 
 **Nada disto é "rodado oficialmente"** — tudo que diz "testado com dado
@@ -434,9 +435,9 @@ número estranho.
 
 ## 7. O que falta (em ordem recomendada)
 
-1. ~~Executor de D1~~ — **feito** (`executor_d1.py`). Falta só rodar as
-   24 bases restantes: `python3 executor_d1.py --continuar` sem
-   `--limite-bases`.
+1. ~~D1 (gerador + executor + rodar as 64 bases)~~ — **completo**.
+   320/320 linhas em `D1.csv`, verificação exaustiva sem nenhuma
+   divergência (seção 5.5). Nada pendente aqui.
 2. **Comparador C × TShark + executor de C** — os 10 geradores já
    produzem captura válida (testados contra NEXUS sem crash, contra
    TShark pontualmente); falta o script que roda os dois, compara campo
@@ -450,7 +451,7 @@ número estranho.
    agrupado, IC de Wilson, correção de Holm, segundo cálculo independente.
 5. **Piloto de 5% de cada campanha** em `01_dados_brutos/extras/` — note
    que M1/M2/V ainda não tiveram piloto FORMAL, só validação pontual; D1
-   já tem 40/64 bases reais, bem acima de 5%, mas isso não substitui o
+   já está 100% rodado (muito acima de 5%), mas isso não substitui o
    piloto formal descrito no protocolo (são propósitos diferentes: piloto
    é para calibrar tempo e destravar o congelamento, não é a coleta).
 6. **Congelar o protocolo** (tag local `protocolo-congelado`).

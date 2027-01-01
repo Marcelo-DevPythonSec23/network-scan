@@ -19,17 +19,13 @@ trás de cada achado, não só o resumo abaixo.
   pontualmente. **Falta:** o comparador campo a campo com o TShark e o
   executor de C (que roda NEXUS + TShark na mesma captura, classifica
   cada divergência por causa, grava C.csv).
-- Fase 2, D1: gerador E executor prontos (`gerador_d1.py`,
-  `executor_d1.py`). **Já rodei 40 das 64 bases (200 das 320 linhas de
-  D1) contra o NEXUS de verdade** — dados mantidos (não são teste de
-  fumaça, usam o plano oficial sem alteração de protocolo). Resultado:
-  todas as 32 bases de anomalia perfeitas a 0% de perda (vp=10,fp=0,fn=0,
-  vn=30); achado real de que a perda cria falso positivo em
-  `tcp.connection_refused` também (não só nas regras já citadas no
-  CLAUDE.md original). **Faltam 24 bases** (os 6 perfis normais restantes:
-  `cliente_lento`, `rajada`, `reordenacao_leve`, `handshake_lento`,
-  `dns_repetido_legitimo`, `conexao_curta` — rodar
-  `python3 executor_d1.py --continuar` sem `--limite-bases` completa).
+- Fase 2, D1: **completo** (`gerador_d1.py` + `executor_d1.py`, 320/320
+  linhas de D1.csv, todas as 64 bases rodadas contra o NEXUS de verdade).
+  Verificação exaustiva: as 32 bases de anomalia dão vp=10/fp=0/fn=0/vn=30
+  a 0% de perda em todas, sem exceção; as 32 réplicas de perfil normal dão
+  fp=0 a 0% de perda em todas, sem exceção. Achado real de que a perda
+  cria falso positivo em `tcp.connection_refused` também (não só nas
+  regras já citadas no CLAUDE.md original).
 - Fase 2, D2: executor completo, já rodou de verdade contra serviço real
   (revocação 0% confirmada para `check_outdated_ssh`/
   `check_old_ssh_version`, 20/20 casos). LIM-001 registrada e fechada
@@ -40,18 +36,17 @@ trás de cada achado, não só o resumo abaixo.
 
 ## Próximo passo
 
-1. Terminar D1: `python3 experiments/campanha-400/ferramentas/executor_d1.py --continuar`
-   (sem limite) completa as 24 bases restantes.
-2. Rodar D2 por completo (80 casos).
-3. Escrever o comparador C × TShark (campo a campo, mapa da seção 4 do
+1. Rodar D2 por completo (80 casos — só rodei amostras de validação).
+2. Escrever o comparador C × TShark (campo a campo, mapa da seção 4 do
    PROTOCOLO.md) e o executor de C.
-4. Escrever a análise (Fase 5 adiantada): bootstrap agrupado, IC de
+3. Escrever a análise (Fase 5 adiantada): bootstrap agrupado, IC de
    Wilson, correção de Holm, segundo cálculo independente.
-5. Rodar 5% de cada campanha como piloto formal em `01_dados_brutos/extras/`
-   (M e V ainda não tiveram piloto formal — só validação pontual).
-6. Testar a análise contra um erro injetado de propósito.
-7. Congelar o protocolo (tag local `protocolo-congelado`).
-8. Checkpoint obrigatório com o autor (resumo + tempo estimado) — só
+4. Rodar 5% de cada campanha como piloto formal em `01_dados_brutos/extras/`
+   (M e V ainda não tiveram piloto formal — só validação pontual; D1 já
+   está 100% rodado, bem além do piloto).
+5. Testar a análise contra um erro injetado de propósito.
+6. Congelar o protocolo (tag local `protocolo-congelado`).
+7. Checkpoint obrigatório com o autor (resumo + tempo estimado) — só
    depois disso começa a Fase 3 de coleta oficial.
 
 ## Decisões já tomadas (não reabrir sem registrar em DIARIO.md)

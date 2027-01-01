@@ -331,3 +331,21 @@ uma base nova cada uma.
 
 
 
+
+## 2027-01-01 — D1 completo (320/320 linhas)
+
+Rodei `executor_d1.py --continuar` sem limite: as 24 bases restantes
+(os 6 perfis normais que faltavam) terminaram em ~50s. **D1.csv agora
+tem as 320 linhas esperadas.**
+
+Verificação final, exaustiva (todas as linhas, não amostra):
+- **As 32 réplicas de perfil normal (8 perfis × 4 réplicas), a 0% de
+  perda: fp=0 em todas, sem exceção.**
+- **As 32 bases de anomalia (8 regras × 4 réplicas), a 0% de perda:
+  vp=10, fp=0, fn=0, vn=30 em todas, sem exceção.**
+
+D1 está pronto para a análise (Fase 5) assim que ela existir. Os 5
+níveis de perda de cada base já estão gravados em
+`01_dados_brutos/D_deteccao/D1.csv` (métricas agregadas) e
+`D1_pares_sessao_regra.csv` (todo par sessão×regra, individual, para
+reanálise sem precisar rodar o NEXUS de novo).
