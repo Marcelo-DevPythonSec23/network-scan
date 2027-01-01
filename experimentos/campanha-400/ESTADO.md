@@ -21,15 +21,24 @@
   `gerador_c_estrutural.py` para C07-C10). Falta o comparador campo a
   campo com o TShark e o executor de C (que roda NEXUS + TShark na mesma
   captura, classifica cada divergência por causa, grava C.csv).
-- Fase 2, D: nada escrito ainda.
+- Fase 2, D1: gerador completo e testado (`gerador_d1.py`) — as 8 bases
+  de anomalia batem exatamente 10/10 com a verdade; os 8 perfis normais
+  têm zero falsos positivos nas 8 regras avaliadas. Falta o EXECUTOR (que
+  roda o NEXUS nos 5 níveis de perda de cada base, classifica VP/FP/FN/VN
+  por (sessão, regra) e grava D1 em D.csv).
+- Fase 2, D2: executor completo e testado (`executor_d2.py`) — já rodou
+  de verdade contra serviço real (não precisa de gerador separado, D2 não
+  produz captura). Resultado real já obtido: revocação 0% confirmada para
+  `check_outdated_ssh`/`check_old_ssh_version` (20/20 casos testados).
+  LIM-001 registrada (OpenSSL local não negocia TLS 1.0/1.1).
 
 ## Próximo passo
 
-1. Escrever o comparador C × TShark (campo a campo, mapa da seção 4 do
+1. Escrever o executor de D1 (roda o NEXUS nos 5 níveis de perda de cada
+   uma das 64 bases, classifica VP/FP/FN/VN por par (sessão, regra),
+   grava D1.csv).
+2. Escrever o comparador C × TShark (campo a campo, mapa da seção 4 do
    PROTOCOLO.md) e o executor de C.
-2. Escrever os geradores de D1 (tráfego com anomalia/normal + perda
-   simulada pós-captura) e D2 (serviços SSH/TLS falsos em namespace) e
-   seus executores.
 3. Escrever a análise (Fase 5): bootstrap agrupado, IC de Wilson,
    correção de Holm, segundo cálculo independente das métricas principais.
 4. Rodar 5% de cada campanha como piloto em `01_dados_brutos/extras/`,
