@@ -1,0 +1,5 @@
+servico,classe,n_avaliado,n_falha_ambiente,n_detectado,taxa_deteccao,ic95_lo,ic95_hi
+ssh,antiga,20,0,0,0.0,0.0,0.16112515805281938
+ssh,atual,20,0,0,0.0,0.0,0.16112515805281938
+tls,atual,20,0,0,0.0,0.0,0.16112515805281938
+tls,obsoleta,0,20,0,indefinido,,
