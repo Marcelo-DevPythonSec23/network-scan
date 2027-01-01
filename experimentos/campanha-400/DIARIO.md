@@ -145,5 +145,30 @@ Registro cronológico: decisões, problemas, desvios. Mais recente por último.
   TShark confere exatamente os mesmos 160 quadros que o gerador reportou
   para C01, e o NEXUS identificou corretamente as 3 conexões da captura.
 
+## 2027-01-01 — Fase 2, campanha C (geradores das 10 famílias)
+
+- `gerador_c_app.py` (C04 DNS, C05 HTTP, C06 TLS): reaproveita as funções
+  de baixo nível de `generate_app_captures.py` (`ask`, `dns_servers`,
+  `http_traffic`, `certificate`, `tls_session`) via import, com
+  `capturar_af_packet` em vez de `tcpdump` (mesmo motivo do DESVIO-002).
+  Testado: NEXUS lê sem erro (`traffic app` retorna `dns`/`http`/`tls`);
+  TShark confirma os códigos HTTP esperados (200, 201, 404, 503) batendo
+  com as rotas conhecidas do gerador original.
+- `gerador_c_estrutural.py` (C07 VLAN/ARP/ICMP/fragmentação, C08 PCAPNG
+  multi-interface com resolução de nanossegundos, C09 truncamento por
+  snaplen, C10 pacotes malformados): sintético, sem rede real — reaproveita
+  `tests/tools/packets.py` (`ip`, `udp`) e `experiments/fixtures.py`
+  (`arp_frame`, `icmp_frame`, `icmp6_frame`, `vlan`). C08 tem escritor de
+  PCAPNG próprio (bloco IDB com a opção `if_tsresol=9`, ou seja, 10⁻⁹ s),
+  já que o escritor existente em `experiments/fixtures.py` só usa
+  resolução de microssegundos. Testado: TShark confirma a contagem de
+  pacotes por interface em C08 batendo exatamente com a verdade do
+  gerador (64/48 de 112); NEXUS lê C07/C09/C10 sem travar nem lançar
+  exceção (`traffic debug`, código de saída 0, sem traceback no stderr).
+- Os 10 geradores de C estão prontos. Falta: o comparador campo a campo
+  com o TShark e o executor que rotula cada divergência por causa (NEXUS,
+  TShark, convenção, gerador, inconclusiva).
+
+
 
 
