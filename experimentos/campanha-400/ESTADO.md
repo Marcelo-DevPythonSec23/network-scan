@@ -59,7 +59,7 @@ trás de cada achado, não só o resumo abaixo.
 ## Próximo passo
 
 **Fase 3 — coleta oficial de M e V** (D1/D2/C já completos):
-1. `python3 ferramentas/executor_m1.py --continuar` (240 testes, ≈56 min).
+1. ~~M1 (240 testes)~~ — **completo**. 240/240 `status=ok`.
 2. `unshare -Urn python3 ferramentas/executor_m2.py --continuar`
    (160 testes, ≈3h06) — NUNCA em paralelo com M1 nem com V.
 3. `unshare -Urn python3 ferramentas/executor_v.py --continuar`

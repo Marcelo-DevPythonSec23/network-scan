@@ -733,3 +733,9 @@ seção 6 do PROTOCOLO.md, não uma edição silenciosa.
 Início da Fase 3: coleta oficial de M1 (240), M2 (160) e V (400) — as
 únicas campanhas que faltam (D1, D2 e C já estão 100% completas e
 oficiais).
+
+## 2027-01-01 — M1 oficial completo (240/240)
+
+`executor_m1.py --continuar` rodou até o fim sem interrupção: 240/240
+`status=ok`. Próximo passo: M2 (dentro de `unshare -Urn`, nunca em
+paralelo com M1 ou V).
